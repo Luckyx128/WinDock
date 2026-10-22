@@ -17,7 +17,7 @@
         TextOptions.TextRenderingMode="Auto"
         TextOptions.TextHintingMode="Fixed"
         RenderOptions.ClearTypeHint="Auto"
-        FontFamily="{DynamicResource MainAppFont}"
+        FontFamily="{DynamicResource ConfigAppFont}"
         FontWeight="Normal">
 
     <WindowChrome.WindowChrome>
@@ -1409,7 +1409,7 @@
 
                     <!-- 2. TITLE & GLYPH -->
                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0">
-                        <TextBlock Text="{Binding IconGlyph}" FontSize="13" Margin="0,0,8,0" VerticalAlignment="Center" />
+                        <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="{Binding IconGlyph}" FontSize="13" Foreground="{DynamicResource AccentCyanBrush}" Margin="0,0,8,0" VerticalAlignment="Center" />
                         <StackPanel VerticalAlignment="Center">
                             <TextBlock Text="{Binding Title}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
                             <TextBlock Text="{Binding Description}" FontSize="9.5" Foreground="{DynamicResource TextSecondaryBrush}" MaxWidth="240" TextTrimming="CharacterEllipsis" />
@@ -1568,7 +1568,7 @@
                     <Border Grid.Column="0" Width="26" Height="26" CornerRadius="5" Background="#10141D" Margin="0,0,10,0" VerticalAlignment="Center">
                         <Grid>
                             <Image x:Name="AppIconImg" Source="{Binding Icon}" Width="20" Height="20" Stretch="Uniform" />
-                            <TextBlock x:Name="WidgetGlyphTxt" Text="{Binding IconGlyph}" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" />
+                            <TextBlock x:Name="WidgetGlyphTxt" FontFamily="{DynamicResource SegoeFluentIcons}" Text="{Binding IconGlyph}" FontSize="13" Foreground="{DynamicResource AccentCyanBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" />
                         </Grid>
                     </Border>
 
@@ -1601,7 +1601,10 @@
 
                         <!-- Open/Running Badge -->
                         <Border x:Name="OpenBadge" CornerRadius="4" Padding="6,2" Background="#1822C55E" Visibility="Collapsed">
-                            <TextBlock Text="● Aberto" FontSize="9" FontWeight="SemiBold" Foreground="{DynamicResource AccentGreenBrush}" />
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Border Width="5" Height="5" CornerRadius="2.5" Background="{DynamicResource AccentGreenBrush}" Margin="0,0,4,0" VerticalAlignment="Center" />
+                                <TextBlock Text="Aberto" FontSize="9" FontWeight="SemiBold" Foreground="{DynamicResource AccentGreenBrush}" VerticalAlignment="Center" />
+                            </StackPanel>
                         </Border>
                     </StackPanel>
 
@@ -1733,7 +1736,10 @@
                         <Border CornerRadius="4" Padding="6,2"
                                 Visibility="{Binding IsOpen, Converter={StaticResource BoolToVis}}"
                                 Background="#1822C55E">
-                            <TextBlock Text="● Aberto" FontSize="9" FontWeight="SemiBold" Foreground="{DynamicResource AccentGreenBrush}" />
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Border Width="5" Height="5" CornerRadius="2.5" Background="{DynamicResource AccentGreenBrush}" Margin="0,0,4,0" VerticalAlignment="Center" />
+                                <TextBlock Text="Aberto" FontSize="9" FontWeight="SemiBold" Foreground="{DynamicResource AccentGreenBrush}" VerticalAlignment="Center" />
+                            </StackPanel>
                         </Border>
                     </StackPanel>
 
