@@ -142,9 +142,11 @@ public sealed class SteamGameInfo
     public string? IconPath { get; init; }
     public string? HeaderImagePath { get; init; }
     public string? LogoImagePath { get; init; }
+    public string? CoverImagePath { get; init; }
     public ImageSource? IconImage { get; init; }
     public ImageSource? HeaderImage { get; init; }
     public ImageSource? LogoImage { get; init; }
+    public ImageSource? CoverImage { get; init; }
 
     public bool IsDownloading => StateFlags != 4 && BytesToDownload > 0 && BytesDownloaded < BytesToDownload;
     public double DownloadPercent => BytesToDownload > 0 ? Math.Clamp(BytesDownloaded * 100.0 / BytesToDownload, 0.0, 100.0) : 100.0;

@@ -416,14 +416,18 @@ public sealed class SteamIntegrationService : ISteamIntegrationService
         out string? logoPath,
         out ImageSource? iconImage,
         out ImageSource? headerImage,
-        out ImageSource? logoImage)
+        out ImageSource? logoImage,
+        out string? coverPath,
+        out ImageSource? coverImage)
     {
         iconPath = null;
         headerPath = null;
         logoPath = null;
+        coverPath = null;
         iconImage = null;
         headerImage = null;
         logoImage = null;
+        coverImage = null;
 
         try
         {
@@ -453,7 +457,19 @@ public sealed class SteamIntegrationService : ISteamIntegrationService
                     headerImage = SafeLoadBitmapImage(headerFile);
                 }
 
-                // 3. Square Icon (<hash>.jpg not starting with library_, header, logo)
+                // 3. Vertical Cover (600x900 or capsule)
+                string? coverFile = files.FirstOrDefault(f => Path.GetFileName(f).Equals("library_600x900.jpg", StringComparison.OrdinalIgnoreCase))
+                    ?? files.FirstOrDefault(f => Path.GetFileName(f).Equals("library_capsule.jpg", StringComparison.OrdinalIgnoreCase))
+                    ?? files.FirstOrDefault(f => Path.GetFileName(f).Equals("header.jpg", StringComparison.OrdinalIgnoreCase));
+
+                if (coverFile != null)
+                {
+                    coverPath = coverFile;
+                    coverImage = SafeLoadBitmapImage(coverFile);
+                }
+                coverImage ??= headerImage;
+
+                // 4. Square Icon (<hash>.jpg not starting with library_, header, logo)
                 string? iconFile = files.FirstOrDefault(f =>
                 {
                     string fn = Path.GetFileName(f);
@@ -633,7 +649,9 @@ public sealed class SteamIntegrationService : ISteamIntegrationService
                     out string? logoPath,
                     out ImageSource? iconImage,
                     out ImageSource? headerImage,
-                    out ImageSource? logoImage);
+                    out ImageSource? logoImage,
+                    out string? coverPath,
+                    out ImageSource? coverImage);
 
                 gameInfo = new SteamGameInfo
                 {
@@ -647,9 +665,11 @@ public sealed class SteamIntegrationService : ISteamIntegrationService
                     IconPath = iconPath,
                     HeaderImagePath = headerPath,
                     LogoImagePath = logoPath,
+                    CoverImagePath = coverPath,
                     IconImage = iconImage,
                     HeaderImage = headerImage,
-                    LogoImage = logoImage
+                    LogoImage = logoImage,
+                    CoverImage = coverImage
                 };
                 return true;
             }
