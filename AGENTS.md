@@ -26,3 +26,21 @@ Ao desenvolver e manter os módulos de Shell, AppBar, Interface e Serviços do W
 - **Ambiente de Sandbox e Job Objects**:
   - Sessões automatizadas de linha de comando operam em Job Objects que encerram processos filhos ao finalizar a execução do comando.
   - Para lançar o executável do WinDock na sessão interativa visível do usuário de forma persistente, utilize `Invoke-CimMethod -ClassName Win32_Process -MethodName Create` ou especifique `STARTUPINFO.lpDesktop = @"WinSta0\default"`.
+
+## 4. Arquitetura de Widgets de Desktop (Canvas & Transparência)
+- **Pass-Through de Cliques no Wallpaper e Explorer**:
+  - Em janelas de desktop de tela cheia que contêm widgets sobre o papel de parede, defina sempre `Background="{x:Null}"` e `AllowsTransparency="True"`. O valor `Transparent` no WPF registra um pincel transparente ativo que bloqueia cliques no Explorer.
+  - Malhas visuais de auxílio (ex: grade blueprint, molduras pontilhadas) devem possuir `IsHitTestVisible="False"`.
+- **Preservação de DataBindings durante o Arraste (`SetCurrentValue`)**:
+  - Nunca utilize `Canvas.SetLeft(...)` ou `Canvas.SetTop(...)` diretamente em elementos com ligação de dados, pois valores locais sobrescrevem e destroem os bindings XAML.
+  - Utilize `element.SetCurrentValue(Canvas.LeftProperty, valor)` ou atualize as coordenadas na propriedade do ViewModel vinculada.
+- **Gatilho de Edição e Travamento de Cards**:
+  - O arraste de cards no Canvas deve ser estritamente bloqueado fora do modo de edição (`IsDesktopWidgetEditMode == true`), garantindo que cliques normais em botões de controle de mídia e posters de jogos não desloquem os widgets acidentalmente.
+
+## 5. Padrões de Vitrine Steam e Rolagem Horizontal
+- **Proporção Oficial de Posters (2:3)**:
+  - Cards de vitrine de jogos devem seguir a proporção 2:3 vertical (ex: 118x177px), com `Stretch="UniformToFill"`, sombreamento em degradê no rodapé para legibilidade do título e `ClipToBounds="False"` no botão.
+- **Rolagem Horizontal com a Rodinha do Mouse**:
+  - Listas horizontais em `ScrollViewer` devem interceptar `PreviewMouseWheel` e acionar `scroller.ScrollToHorizontalOffset(...)` para navegação fluida com a rodinha do mouse.
+- **Prevenção de Ambiguidade de Tipos WPF vs WinForms**:
+  - Em projetos híbridos WPF/WinForms, qualifique explicitamente tipos ambíguos (ex: `System.Windows.Controls.Panel`) e use aliases como `using Point = System.Windows.Point;`.
