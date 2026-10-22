@@ -87,6 +87,188 @@
                 </Setter.Value>
             </Setter>
         </Style>
+        <!-- Steam Game Poster Card Button Style (92x138 - Aspect Ratio 2:3) -->
+        <Style x:Key="SteamGameCardButtonStyle" TargetType="Button">
+            <Setter Property="Width" Value="92" />
+            <Setter Property="Height" Value="138" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="ClipToBounds" Value="False" />
+            <Setter Property="RenderTransformOrigin" Value="0.5,0.5" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="CardBorder"
+                                Width="92"
+                                Height="138"
+                                CornerRadius="8"
+                                BorderThickness="1"
+                                BorderBrush="{DynamicResource BarBorderBrush}"
+                                Background="{DynamicResource WindowCardBrush}"
+                                ClipToBounds="False"
+                                RenderTransformOrigin="0.5,0.5">
+                            <Border.RenderTransform>
+                                <ScaleTransform x:Name="CardScale" ScaleX="1.0" ScaleY="1.0" />
+                            </Border.RenderTransform>
+
+                            <Grid ClipToBounds="False">
+                                <!-- a) Camada de imagem com cantos arredondados -->
+                                <Border CornerRadius="8" ClipToBounds="True">
+                                    <Grid>
+                                        <!-- Fallback placeholder se CoverImage for nula -->
+                                        <Border Background="#161B26">
+                                            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="6">
+                                                <TextBlock Text="🎮" FontSize="22" HorizontalAlignment="Center" Opacity="0.4" Margin="0,0,0,4" />
+                                                <TextBlock Text="{Binding Name}"
+                                                           FontSize="8.5"
+                                                           Foreground="{DynamicResource TextSecondaryBrush}"
+                                                           TextWrapping="Wrap"
+                                                           TextAlignment="Center"
+                                                           MaxHeight="48"
+                                                           TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                        </Border>
+                                        <!-- Capa Vertical Oficial (library_capsule 300x450 / library_600x900) -->
+                                        <Image Source="{Binding CoverImage}"
+                                               Stretch="UniformToFill"
+                                               RenderOptions.BitmapScalingMode="HighQuality" />
+                                    </Grid>
+                                </Border>
+
+                                <!-- b) Gradiente escuro no rodapé (altura 48, CornerRadius="0,0,8,8") com Nome do Jogo -->
+                                <Border Height="48"
+                                        VerticalAlignment="Bottom"
+                                        CornerRadius="0,0,8,8"
+                                        IsHitTestVisible="False">
+                                    <Border.Background>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                            <GradientStop Color="#00000000" Offset="0.0" />
+                                            <GradientStop Color="#B0090D14" Offset="0.4" />
+                                            <GradientStop Color="#E6090D14" Offset="1.0" />
+                                        </LinearGradientBrush>
+                                    </Border.Background>
+                                    <TextBlock Text="{Binding Name}"
+                                               FontSize="9.5"
+                                               FontWeight="Medium"
+                                               Foreground="#F8FAFC"
+                                               TextTrimming="CharacterEllipsis"
+                                               VerticalAlignment="Bottom"
+                                               Margin="6,0,6,6">
+                                        <TextBlock.Effect>
+                                            <DropShadowEffect BlurRadius="4" ShadowDepth="1" Direction="270" Color="#000000" Opacity="0.8" />
+                                        </TextBlock.Effect>
+                                    </TextBlock>
+                                </Border>
+
+                                <!-- c) Botão central de Play (x:Name="PlayBadge") -->
+                                <Border x:Name="PlayBadge"
+                                        Width="32"
+                                        Height="32"
+                                        CornerRadius="16"
+                                        Background="#D0111318"
+                                        BorderBrush="{DynamicResource AccentGreenBrush}"
+                                        BorderThickness="1.5"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center"
+                                        Opacity="0"
+                                        IsHitTestVisible="False">
+                                    <TextBlock Text="▶"
+                                               FontSize="13"
+                                               FontWeight="Bold"
+                                               Foreground="{DynamicResource AccentGreenBrush}"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"
+                                               Margin="2,0,0,0" />
+                                </Border>
+                            </Grid>
+                        </Border>
+
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Trigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="CardScale"
+                                                             Storyboard.TargetProperty="ScaleX"
+                                                             To="1.05" Duration="0:0:0.120">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <CubicEase EasingMode="EaseOut" />
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                            <DoubleAnimation Storyboard.TargetName="CardScale"
+                                                             Storyboard.TargetProperty="ScaleY"
+                                                             To="1.05" Duration="0:0:0.120">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <CubicEase EasingMode="EaseOut" />
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                            <DoubleAnimation Storyboard.TargetName="PlayBadge"
+                                                             Storyboard.TargetProperty="Opacity"
+                                                             To="1.0" Duration="0:0:0.120" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.EnterActions>
+                                <Trigger.ExitActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="CardScale"
+                                                             Storyboard.TargetProperty="ScaleX"
+                                                             To="1.0" Duration="0:0:0.120">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <CubicEase EasingMode="EaseOut" />
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                            <DoubleAnimation Storyboard.TargetName="CardScale"
+                                                             Storyboard.TargetProperty="ScaleY"
+                                                             To="1.0" Duration="0:0:0.120">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <CubicEase EasingMode="EaseOut" />
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                            <DoubleAnimation Storyboard.TargetName="PlayBadge"
+                                                             Storyboard.TargetProperty="Opacity"
+                                                             To="0.0" Duration="0:0:0.120" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.ExitActions>
+                                <Setter TargetName="CardBorder" Property="BorderThickness" Value="1.5" />
+                                <Setter TargetName="CardBorder" Property="BorderBrush" Value="{DynamicResource AccentCyanBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Trigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="CardScale"
+                                                             Storyboard.TargetProperty="ScaleX"
+                                                             To="0.98" Duration="0:0:0.050" />
+                                            <DoubleAnimation Storyboard.TargetName="CardScale"
+                                                             Storyboard.TargetProperty="ScaleY"
+                                                             To="0.98" Duration="0:0:0.050" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.EnterActions>
+                                <Trigger.ExitActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="CardScale"
+                                                             Storyboard.TargetProperty="ScaleX"
+                                                             To="1.05" Duration="0:0:0.050" />
+                                            <DoubleAnimation Storyboard.TargetName="CardScale"
+                                                             Storyboard.TargetProperty="ScaleY"
+                                                             To="1.05" Duration="0:0:0.050" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.ExitActions>
+                                <Setter TargetName="CardBorder" Property="BorderThickness" Value="1.5" />
+                                <Setter TargetName="CardBorder" Property="BorderBrush" Value="{DynamicResource AccentCyanBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </Window.Resources>
 
     <StackPanel Orientation="Vertical" Margin="6">
@@ -475,41 +657,44 @@
                     </Button>
                 </Grid>
 
-                <!-- Installed Steam Games Quick Launcher List -->
-                <ScrollViewer MaxHeight="110"
-                              VerticalScrollBarVisibility="Auto"
-                              HorizontalScrollBarVisibility="Disabled">
+                <!-- Installed Steam Games Carousel (Shelf / Vitrine de Posters 2:3) -->
+                <ScrollViewer HorizontalScrollBarVisibility="Auto"
+                              VerticalScrollBarVisibility="Disabled"
+                              PreviewMouseWheel="SteamScrollViewer_PreviewMouseWheel"
+                              Padding="2,4,2,8"
+                              ClipToBounds="False">
                     <ItemsControl ItemsSource="{Binding InstalledGames}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" ClipToBounds="False" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Border Background="{DynamicResource PillBackgroundBrush}"
-                                        CornerRadius="6"
-                                        Padding="8,3"
-                                        Margin="0,0,0,3">
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0"
-                                                   Text="{Binding Name}"
-                                                   FontSize="10.5"
-                                                   Foreground="{DynamicResource TextPrimaryBrush}"
-                                                   VerticalAlignment="Center"
-                                                   TextTrimming="CharacterEllipsis"
-                                                   Margin="0,0,6,0" />
-                                        <Button Grid.Column="1"
-                                                Style="{StaticResource WidgetPillButtonStyle}"
-                                                Padding="7,2"
-                                                Command="{Binding DataContext.LaunchSteamGameCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                CommandParameter="{Binding}">
-                                            <TextBlock Text="▶ Jogar"
-                                                       FontSize="9.5"
-                                                       FontWeight="Medium"
-                                                       Foreground="{DynamicResource AccentGreenBrush}" />
-                                        </Button>
-                                    </Grid>
-                                </Border>
+                                <Button Style="{StaticResource SteamGameCardButtonStyle}"
+                                        Command="{Binding DataContext.LaunchSteamGameCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                        CommandParameter="{Binding}"
+                                        Margin="0,0,8,0">
+                                    <Button.ToolTip>
+                                        <ToolTip Background="{DynamicResource WindowCardBrush}"
+                                                 BorderBrush="{DynamicResource BarBorderBrush}"
+                                                 BorderThickness="1"
+                                                 Padding="8,6">
+                                            <StackPanel MaxWidth="190">
+                                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="11" Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap" />
+                                                <Border Height="1" Background="{DynamicResource BarBorderBrush}" Margin="0,4,0,4" />
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Grid.Column="0" Text="{Binding LastPlayedText, StringFormat='Jogado: {0}'}" FontSize="9.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                                    <TextBlock Grid.Column="1" Text="{Binding SizeFormatted}" FontSize="9.5" FontWeight="Medium" Foreground="{DynamicResource AccentCyanBrush}" Margin="6,0,0,0" />
+                                                </Grid>
+                                            </StackPanel>
+                                        </ToolTip>
+                                    </Button.ToolTip>
+                                </Button>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>

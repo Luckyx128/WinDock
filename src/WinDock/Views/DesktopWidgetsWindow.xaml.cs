@@ -1,5 +1,6 @@
 using System;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
 using WinDock.Interop;
@@ -152,6 +153,15 @@ public partial class DesktopWidgetsWindow : Window
             {
                 // Ignore DragMove exceptions if mouse button was released quickly
             }
+        }
+    }
+
+    private void SteamScrollViewer_PreviewMouseWheel(object sender, MouseWheelEventArgs e)
+    {
+        if (sender is ScrollViewer scroller)
+        {
+            scroller.ScrollToHorizontalOffset(scroller.HorizontalOffset - (e.Delta * 0.6));
+            e.Handled = true;
         }
     }
 }
