@@ -30,6 +30,19 @@
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis" />
 
+        <!-- Typography & Crisp Rendering Defaults for CustomizationWindow (Segoe UI Variable cascade) -->
+        <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+            <Setter Property="FontFamily" Value="{DynamicResource ConfigAppFont}" />
+        </Style>
+
+        <Style TargetType="Control" BasedOn="{StaticResource {x:Type Control}}">
+            <Setter Property="FontFamily" Value="{DynamicResource ConfigAppFont}" />
+        </Style>
+
+        <Style TargetType="TextBox">
+            <Setter Property="FontFamily" Value="{DynamicResource ConfigAppFont}" />
+        </Style>
+
         <!-- Mini Progress Bar Gauge for Live Widget Previews -->
         <Style x:Key="MiniGaugeStyle" TargetType="ProgressBar">
             <Setter Property="Height" Value="3.5" />
@@ -505,12 +518,10 @@
                                         <!-- Titulo, Artista/Canal com Espaco Amplo -->
                                         <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,2,0">
                                             <TextBlock Text="{Binding DataContext.MediaTitle, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                       FontFamily="{DynamicResource CompactFontFamily}"
                                                        FontSize="8.0" FontWeight="SemiBold"
                                                        Foreground="{DynamicResource TextPrimaryBrush}"
                                                        TextTrimming="CharacterEllipsis" />
                                             <TextBlock Text="{Binding DataContext.MediaSubTitle, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                       FontFamily="{DynamicResource CompactFontFamily}"
                                                        FontSize="6.8"
                                                        Foreground="{DynamicResource TextSecondaryBrush}"
                                                        TextTrimming="CharacterEllipsis"
@@ -569,12 +580,10 @@
                                         <!-- Titulo, Artista/Canal com Espaco Total -->
                                         <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,3,0">
                                             <TextBlock Text="{Binding DataContext.MediaTitle, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                       FontFamily="{DynamicResource CompactFontFamily}"
                                                        FontSize="8.5" FontWeight="SemiBold"
                                                        Foreground="{DynamicResource TextPrimaryBrush}"
                                                        TextTrimming="CharacterEllipsis" />
                                             <TextBlock Text="{Binding DataContext.MediaSubTitle, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                       FontFamily="{DynamicResource CompactFontFamily}"
                                                        FontSize="7.0"
                                                        Foreground="{DynamicResource TextSecondaryBrush}"
                                                        TextTrimming="CharacterEllipsis"
@@ -639,12 +648,10 @@
                                         </Border>
                                         <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                             <TextBlock Text="{Binding DataContext.LastPlayedGameTitle, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                       FontFamily="{DynamicResource CompactFontFamily}"
                                                        FontSize="8.0" FontWeight="SemiBold"
                                                        Foreground="{DynamicResource TextPrimaryBrush}"
                                                        TextTrimming="CharacterEllipsis" />
                                             <TextBlock Text="CONTINUAR JOGANDO"
-                                                       FontFamily="{DynamicResource CompactFontFamily}"
                                                        FontSize="6.8" FontWeight="Bold"
                                                        Foreground="{DynamicResource AccentCyanBrush}"
                                                        TextTrimming="CharacterEllipsis" />
@@ -674,12 +681,10 @@
                                         </Border>
                                         <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                             <TextBlock Text="{Binding DataContext.LastPlayedGameTitle, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                       FontFamily="{DynamicResource CompactFontFamily}"
                                                        FontSize="8.5" FontWeight="SemiBold"
                                                        Foreground="{DynamicResource TextPrimaryBrush}"
                                                        TextTrimming="CharacterEllipsis" />
                                             <TextBlock Text="CONTINUAR JOGANDO"
-                                                       FontFamily="{DynamicResource CompactFontFamily}"
                                                        FontSize="7.0" FontWeight="Bold"
                                                        Foreground="{DynamicResource AccentCyanBrush}"
                                                        TextTrimming="CharacterEllipsis" />
@@ -1719,7 +1724,7 @@
                             </Border.Style>
                             <TextBlock FontSize="9" FontWeight="SemiBold">
                                 <TextBlock.Style>
-                                    <Style TargetType="TextBlock">
+                                    <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
                                         <Setter Property="Text" Value="Não fixado" />
                                         <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
                                         <Style.Triggers>

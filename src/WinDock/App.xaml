@@ -35,7 +35,7 @@
 
         <!-- Native Fluent Icons and Compact Font Families -->
         <FontFamily x:Key="SegoeFluentIcons">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
-        <FontFamily x:Key="ConfigAppFont">Segoe UI Variable Display, Plus Jakarta Sans, Poppins, Nunito, Segoe UI Variable Text, Segoe UI, sans-serif</FontFamily>
+        <FontFamily x:Key="ConfigAppFont">Segoe UI Variable Display, Segoe UI Variable Text, Segoe UI Variable, Plus Jakarta Sans, Poppins, Nunito, Segoe UI, sans-serif</FontFamily>
         <FontFamily x:Key="MainAppFont">JetBrains Mono, JetBrainsMonoNL NFP, JetBrainsMono Nerd Font, JetBrainsMono NF, Segoe UI Variable Text, Segoe UI, sans-serif</FontFamily>
         <FontFamily x:Key="CompactFontFamily">JetBrains Mono, JetBrainsMonoNL NFP, JetBrainsMono Nerd Font, JetBrainsMono NF, Segoe UI Variable Small, Segoe UI, sans-serif</FontFamily>
 
