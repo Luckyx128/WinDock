@@ -36,6 +36,12 @@ Ao desenvolver e manter os módulos de Shell, AppBar, Interface e Serviços do W
   - Utilize `element.SetCurrentValue(Canvas.LeftProperty, valor)` ou atualize as coordenadas na propriedade do ViewModel vinculada.
 - **Gatilho de Edição e Travamento de Cards**:
   - O arraste de cards no Canvas deve ser estritamente bloqueado fora do modo de edição (`IsDesktopWidgetEditMode == true`), garantindo que cliques normais em botões de controle de mídia e posters de jogos não desloquem os widgets acidentalmente.
+- **Imunidade contra `Win + D` (Show Desktop)**:
+  - Para garantir que a janela de widgets de desktop permaneça continuamente visível e nunca seja minimizada ou escondida atrás do papel de parede ao pressionar `Win + D`:
+    1. **Ancoragem ao Desktop (`GWLP_HWNDPARENT`)**: Vincule o HWND da janela ao desktop (`Progman` ou `WorkerW` ativo via `Win32Interop.FindDesktopHwnd()`). Sendo dependente do desktop, ela permanece visível quando o desktop é ativado.
+    2. **Remoção de Estilos de Minimização**: Remova `WS_MINIMIZEBOX`, `WS_MAXIMIZEBOX` e `WS_SYSMENU` do `GWL_STYLE`, instruindo o Explorer a ignorar a janela no comando de minimização geral.
+    3. **Interceptação de `SWP_HIDEWINDOW` em `WM_WINDOWPOSCHANGING`**: No gancho `HwndSourceHook`, intercepte `WM_WINDOWPOSCHANGING` (`0x0046`) e remova o flag `SWP_HIDEWINDOW` da estrutura `WINDOWPOS` antes de repassar ao `user32`.
+    4. **Resiliência de Estado no WPF**: Sobrescreva `OnStateChanged` na janela para forçar imediatamente `WindowState = WindowState.Normal` e `Visibility = Visibility.Visible` no despachante de UI caso qualquer evento do shell altere o estado.
 
 ## 5. Padrões de Vitrine Steam e Rolagem Horizontal
 - **Proporção Oficial de Posters (2:3)**:
