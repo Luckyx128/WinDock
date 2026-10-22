@@ -317,10 +317,27 @@ public sealed class AppBarService : IAppBarService
             return;
         }
 
+        // Attach owner to Desktop (Progman / WorkerW) so widgets remain anchored to the desktop layer on Win+D
+        IntPtr desktopHwnd = Win32Interop.FindDesktopHwnd();
+        if (desktopHwnd != IntPtr.Zero)
+        {
+            Win32Interop.SetWindowLongPtr(hwnd, Win32Interop.GWLP_HWNDPARENT, desktopHwnd);
+        }
+
+        // Strip minimize/maximize boxes so Windows Explorer does not consider this window minimizable
+        int style = Win32Interop.GetWindowLong(hwnd, Win32Interop.GWL_STYLE);
+        style &= ~(Win32Interop.WS_MINIMIZEBOX | Win32Interop.WS_MAXIMIZEBOX | Win32Interop.WS_SYSMENU);
+        Win32Interop.SetWindowLong(hwnd, Win32Interop.GWL_STYLE, style);
+
         int exStyle = Win32Interop.GetWindowLong(hwnd, Win32Interop.GWL_EXSTYLE);
         exStyle |= Win32Interop.WS_EX_TOOLWINDOW | Win32Interop.WS_EX_NOACTIVATE;
         exStyle &= ~Win32Interop.WS_EX_APPWINDOW;
         Win32Interop.SetWindowLong(hwnd, Win32Interop.GWL_EXSTYLE, exStyle);
+
+        if (widgetWindow.WindowState != WindowState.Normal)
+        {
+            widgetWindow.WindowState = WindowState.Normal;
+        }
 
         if (widgetWindow.Visibility != Visibility.Visible)
         {

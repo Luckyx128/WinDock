@@ -47,6 +47,13 @@ public partial class DesktopWidgetsWindow : Window
         var source = HwndSource.FromHwnd(hwnd);
         source?.AddHook(DesktopHook);
 
+        // Attach owner to Desktop (Progman / WorkerW) so widgets belong to the desktop shell tier and never minimize
+        IntPtr desktopHwnd = Win32Interop.FindDesktopHwnd();
+        if (desktopHwnd != IntPtr.Zero)
+        {
+            Win32Interop.SetWindowLongPtr(hwnd, Win32Interop.GWLP_HWNDPARENT, desktopHwnd);
+        }
+
         RepositionForBarEdge(_viewModel.CurrentEdge, _viewModel.BarHeightDip);
         PinToDesktopLayer();
     }
@@ -64,33 +71,70 @@ public partial class DesktopWidgetsWindow : Window
                 }
                 break;
 
+            case Win32Interop.WM_WINDOWPOSCHANGING:
+                // Intercept window position / state changes (e.g. Win+D attempting to hide or minimize)
+                if (lParam != IntPtr.Zero && _viewModel.AreWidgetsVisible)
+                {
+                    try
+                    {
+                        var pos = System.Runtime.InteropServices.Marshal.PtrToStructure<Win32Interop.WINDOWPOS>(lParam);
+                        if ((pos.flags & Win32Interop.SWP_HIDEWINDOW) != 0)
+                        {
+                            // Strip SWP_HIDEWINDOW so Explorer cannot hide widgets on Win+D!
+                            pos.flags &= ~Win32Interop.SWP_HIDEWINDOW;
+                            System.Runtime.InteropServices.Marshal.StructureToPtr(pos, lParam, true);
+                            handled = true;
+                        }
+                    }
+                    catch
+                    {
+                    }
+                }
+                break;
+
             case Win32Interop.WM_SHOWWINDOW:
                 // If wParam == IntPtr.Zero, Explorer is attempting to hide windows during Show Desktop (Win + D).
                 // Block the hide command while widgets are enabled so they stay visible on the desktop.
                 if (wParam == IntPtr.Zero && _viewModel.AreWidgetsVisible)
                 {
                     handled = true;
-                    if (Visibility != Visibility.Visible)
+                    Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Normal, new Action(() =>
                     {
-                        Visibility = Visibility.Visible;
-                    }
-                    Opacity = 1.0;
-
-                    // Ensure window stays visible and non-topmost (never sink to HWND_BOTTOM behind wallpaper)
-                    Win32Interop.SetWindowPos(
-                        hwnd,
-                        Win32Interop.HWND_NOTOPMOST,
-                        0,
-                        0,
-                        0,
-                        0,
-                        Win32Interop.SWP_NOMOVE | Win32Interop.SWP_NOSIZE | Win32Interop.SWP_NOACTIVATE | Win32Interop.SWP_SHOWWINDOW);
+                        if (WindowState != WindowState.Normal)
+                        {
+                            WindowState = WindowState.Normal;
+                        }
+                        if (Visibility != Visibility.Visible)
+                        {
+                            Visibility = Visibility.Visible;
+                        }
+                        Opacity = 1.0;
+                        PinToDesktopLayer();
+                    }));
                     return IntPtr.Zero;
                 }
                 break;
         }
 
         return IntPtr.Zero;
+    }
+
+    protected override void OnStateChanged(EventArgs e)
+    {
+        base.OnStateChanged(e);
+        if (WindowState == WindowState.Minimized && _viewModel.AreWidgetsVisible)
+        {
+            Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Normal, new Action(() =>
+            {
+                WindowState = WindowState.Normal;
+                if (Visibility != Visibility.Visible)
+                {
+                    Visibility = Visibility.Visible;
+                }
+                Opacity = 1.0;
+                PinToDesktopLayer();
+            }));
+        }
     }
 
     private void OnLoaded(object sender, RoutedEventArgs e)

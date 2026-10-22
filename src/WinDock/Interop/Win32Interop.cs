@@ -39,6 +39,8 @@ public static class Win32Interop
     public const int GWLP_HWNDPARENT = -8;
 
     // Window Messages & SysCommands
+    public const int WM_WINDOWPOSCHANGING = 0x0046;
+    public const int WM_WINDOWPOSCHANGED = 0x0047;
     public const int WM_SHOWWINDOW = 0x0018;
     public const int WM_SYSCOMMAND = 0x0112;
     public const int SC_MINIMIZE = 0xF020;
@@ -52,6 +54,9 @@ public static class Win32Interop
     public const int WS_MINIMIZE = 0x20000000;
     public const int WS_MAXIMIZE = 0x01000000;
     public const int WS_CAPTION = 0x00C00000;
+    public const int WS_SYSMENU = 0x00080000;
+    public const int WS_MINIMIZEBOX = 0x00020000;
+    public const int WS_MAXIMIZEBOX = 0x00010000;
 
     // Foreground Activation Constants
     public const int ASFW_ANY = -1;
@@ -163,6 +168,18 @@ public static class Win32Interop
 
         public readonly int Width => right - left;
         public readonly int Height => bottom - top;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct WINDOWPOS
+    {
+        public IntPtr hwnd;
+        public IntPtr hwndInsertAfter;
+        public int x;
+        public int y;
+        public int cx;
+        public int cy;
+        public uint flags;
     }
 
     [StructLayout(LayoutKind.Sequential)]
