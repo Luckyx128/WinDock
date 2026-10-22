@@ -2854,6 +2854,17 @@
                                                 </Button>
                                             </Grid>
 
+                                            <Grid Margin="0,0,0,10">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="Posicionamento Padrão dos Widgets" FontSize="11.5" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                                                <Button Grid.Column="1" Style="{StaticResource CardActionButtonStyle}" Command="{Binding ResetDesktopWidgetsLayoutCommand}">
+                                                    <TextBlock Text="↺ Restaurar Padrão" FontSize="11" />
+                                                </Button>
+                                            </Grid>
+
                                             <Grid Margin="0,0,0,4">
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="*" />

@@ -532,6 +532,26 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     private double _desktopWidgetsWidthDip = 380.0;
     private bool _isDesktopWidgetEditMode = false;
 
+    private double _desktopHardwareX = 1500.0;
+    private double _desktopHardwareY = 30.0;
+    private double _desktopHardwareWidth = 380.0;
+
+    private double _desktopMediaX = 1500.0;
+    private double _desktopMediaY = 290.0;
+    private double _desktopMediaWidth = 380.0;
+
+    private double _desktopSteamX = 30.0;
+    private double _desktopSteamY = 30.0;
+    private double _desktopSteamWidth = 680.0;
+
+    private double _desktopDiscordX = 1500.0;
+    private double _desktopDiscordY = 490.0;
+    private double _desktopDiscordWidth = 380.0;
+
+    private double _desktopAiX = 1500.0;
+    private double _desktopAiY = 620.0;
+    private double _desktopAiWidth = 380.0;
+
     private string _currentTimeText = DateTime.Now.ToString("HH:mm");
     private string _currentSecondsText = DateTime.Now.ToString("ss");
     private string _currentDateText = DateTime.Now.ToString("ddd, dd MMM");
@@ -679,6 +699,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     public ICommand ToggleDesktopWidgetEditModeCommand { get; }
     public ICommand IncreaseDesktopWidgetsWidthCommand { get; }
     public ICommand DecreaseDesktopWidgetsWidthCommand { get; }
+    public ICommand ResetDesktopWidgetsLayoutCommand { get; }
 
     public MainViewModel(
         IAppBarService appBarService,
@@ -802,6 +823,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         ToggleDesktopWidgetEditModeCommand = new RelayCommand(() => IsDesktopWidgetEditMode = !IsDesktopWidgetEditMode);
         IncreaseDesktopWidgetsWidthCommand = new RelayCommand(() => DesktopWidgetsWidthDip = Math.Min(600.0, DesktopWidgetsWidthDip + 20.0));
         DecreaseDesktopWidgetsWidthCommand = new RelayCommand(() => DesktopWidgetsWidthDip = Math.Max(320.0, DesktopWidgetsWidthDip - 20.0));
+        ResetDesktopWidgetsLayoutCommand = new RelayCommand(ExecuteResetDesktopWidgetsLayout);
 
         // Initialize Themes & Accents
         InitializeThemesAndAccents();
@@ -1282,6 +1304,41 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             _isDesktopWidgetEditMode = settings.IsDesktopWidgetEditMode;
             OnPropertyChanged(nameof(IsDesktopWidgetEditMode));
 
+            _desktopHardwareX = settings.DesktopHardwareX;
+            OnPropertyChanged(nameof(DesktopHardwareX));
+            _desktopHardwareY = settings.DesktopHardwareY;
+            OnPropertyChanged(nameof(DesktopHardwareY));
+            _desktopHardwareWidth = settings.DesktopHardwareWidth > 0 ? settings.DesktopHardwareWidth : 380.0;
+            OnPropertyChanged(nameof(DesktopHardwareWidth));
+
+            _desktopMediaX = settings.DesktopMediaX;
+            OnPropertyChanged(nameof(DesktopMediaX));
+            _desktopMediaY = settings.DesktopMediaY;
+            OnPropertyChanged(nameof(DesktopMediaY));
+            _desktopMediaWidth = settings.DesktopMediaWidth > 0 ? settings.DesktopMediaWidth : 380.0;
+            OnPropertyChanged(nameof(DesktopMediaWidth));
+
+            _desktopSteamX = settings.DesktopSteamX;
+            OnPropertyChanged(nameof(DesktopSteamX));
+            _desktopSteamY = settings.DesktopSteamY;
+            OnPropertyChanged(nameof(DesktopSteamY));
+            _desktopSteamWidth = settings.DesktopSteamWidth > 0 ? settings.DesktopSteamWidth : 680.0;
+            OnPropertyChanged(nameof(DesktopSteamWidth));
+
+            _desktopDiscordX = settings.DesktopDiscordX;
+            OnPropertyChanged(nameof(DesktopDiscordX));
+            _desktopDiscordY = settings.DesktopDiscordY;
+            OnPropertyChanged(nameof(DesktopDiscordY));
+            _desktopDiscordWidth = settings.DesktopDiscordWidth > 0 ? settings.DesktopDiscordWidth : 380.0;
+            OnPropertyChanged(nameof(DesktopDiscordWidth));
+
+            _desktopAiX = settings.DesktopAiX;
+            OnPropertyChanged(nameof(DesktopAiX));
+            _desktopAiY = settings.DesktopAiY;
+            OnPropertyChanged(nameof(DesktopAiY));
+            _desktopAiWidth = settings.DesktopAiWidth > 0 ? settings.DesktopAiWidth : 380.0;
+            OnPropertyChanged(nameof(DesktopAiWidth));
+
             // 3. Theme & Accent
             if (!string.IsNullOrWhiteSpace(settings.SelectedThemeId))
             {
@@ -1383,6 +1440,27 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             settings.ShowDesktopAiWidget = ShowDesktopAiWidget;
             settings.DesktopWidgetsWidthDip = DesktopWidgetsWidthDip;
             settings.IsDesktopWidgetEditMode = IsDesktopWidgetEditMode;
+
+            settings.DesktopHardwareX = DesktopHardwareX;
+            settings.DesktopHardwareY = DesktopHardwareY;
+            settings.DesktopHardwareWidth = DesktopHardwareWidth;
+
+            settings.DesktopMediaX = DesktopMediaX;
+            settings.DesktopMediaY = DesktopMediaY;
+            settings.DesktopMediaWidth = DesktopMediaWidth;
+
+            settings.DesktopSteamX = DesktopSteamX;
+            settings.DesktopSteamY = DesktopSteamY;
+            settings.DesktopSteamWidth = DesktopSteamWidth;
+
+            settings.DesktopDiscordX = DesktopDiscordX;
+            settings.DesktopDiscordY = DesktopDiscordY;
+            settings.DesktopDiscordWidth = DesktopDiscordWidth;
+
+            settings.DesktopAiX = DesktopAiX;
+            settings.DesktopAiY = DesktopAiY;
+            settings.DesktopAiWidth = DesktopAiWidth;
+
             settings.SelectedThemeId = CurrentTheme?.Id ?? "dark-modern";
             settings.SelectedAccentHex = CurrentAccent?.ColorHex ?? "#007ACC";
 
@@ -1647,6 +1725,216 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             if (_isDesktopWidgetEditMode != value)
             {
                 _isDesktopWidgetEditMode = value;
+                OnPropertyChanged();
+                SaveAllCustomizationsToDisk();
+            }
+        }
+    }
+
+    public double DesktopHardwareX
+    {
+        get => _desktopHardwareX;
+        set
+        {
+            if (Math.Abs(_desktopHardwareX - value) > 0.001)
+            {
+                _desktopHardwareX = value;
+                OnPropertyChanged();
+                SaveAllCustomizationsToDisk();
+            }
+        }
+    }
+
+    public double DesktopHardwareY
+    {
+        get => _desktopHardwareY;
+        set
+        {
+            if (Math.Abs(_desktopHardwareY - value) > 0.001)
+            {
+                _desktopHardwareY = value;
+                OnPropertyChanged();
+                SaveAllCustomizationsToDisk();
+            }
+        }
+    }
+
+    public double DesktopHardwareWidth
+    {
+        get => _desktopHardwareWidth;
+        set
+        {
+            if (Math.Abs(_desktopHardwareWidth - value) > 0.001)
+            {
+                _desktopHardwareWidth = value;
+                OnPropertyChanged();
+                SaveAllCustomizationsToDisk();
+            }
+        }
+    }
+
+    public double DesktopMediaX
+    {
+        get => _desktopMediaX;
+        set
+        {
+            if (Math.Abs(_desktopMediaX - value) > 0.001)
+            {
+                _desktopMediaX = value;
+                OnPropertyChanged();
+                SaveAllCustomizationsToDisk();
+            }
+        }
+    }
+
+    public double DesktopMediaY
+    {
+        get => _desktopMediaY;
+        set
+        {
+            if (Math.Abs(_desktopMediaY - value) > 0.001)
+            {
+                _desktopMediaY = value;
+                OnPropertyChanged();
+                SaveAllCustomizationsToDisk();
+            }
+        }
+    }
+
+    public double DesktopMediaWidth
+    {
+        get => _desktopMediaWidth;
+        set
+        {
+            if (Math.Abs(_desktopMediaWidth - value) > 0.001)
+            {
+                _desktopMediaWidth = value;
+                OnPropertyChanged();
+                SaveAllCustomizationsToDisk();
+            }
+        }
+    }
+
+    public double DesktopSteamX
+    {
+        get => _desktopSteamX;
+        set
+        {
+            if (Math.Abs(_desktopSteamX - value) > 0.001)
+            {
+                _desktopSteamX = value;
+                OnPropertyChanged();
+                SaveAllCustomizationsToDisk();
+            }
+        }
+    }
+
+    public double DesktopSteamY
+    {
+        get => _desktopSteamY;
+        set
+        {
+            if (Math.Abs(_desktopSteamY - value) > 0.001)
+            {
+                _desktopSteamY = value;
+                OnPropertyChanged();
+                SaveAllCustomizationsToDisk();
+            }
+        }
+    }
+
+    public double DesktopSteamWidth
+    {
+        get => _desktopSteamWidth;
+        set
+        {
+            if (Math.Abs(_desktopSteamWidth - value) > 0.001)
+            {
+                _desktopSteamWidth = value;
+                OnPropertyChanged();
+                SaveAllCustomizationsToDisk();
+            }
+        }
+    }
+
+    public double DesktopDiscordX
+    {
+        get => _desktopDiscordX;
+        set
+        {
+            if (Math.Abs(_desktopDiscordX - value) > 0.001)
+            {
+                _desktopDiscordX = value;
+                OnPropertyChanged();
+                SaveAllCustomizationsToDisk();
+            }
+        }
+    }
+
+    public double DesktopDiscordY
+    {
+        get => _desktopDiscordY;
+        set
+        {
+            if (Math.Abs(_desktopDiscordY - value) > 0.001)
+            {
+                _desktopDiscordY = value;
+                OnPropertyChanged();
+                SaveAllCustomizationsToDisk();
+            }
+        }
+    }
+
+    public double DesktopDiscordWidth
+    {
+        get => _desktopDiscordWidth;
+        set
+        {
+            if (Math.Abs(_desktopDiscordWidth - value) > 0.001)
+            {
+                _desktopDiscordWidth = value;
+                OnPropertyChanged();
+                SaveAllCustomizationsToDisk();
+            }
+        }
+    }
+
+    public double DesktopAiX
+    {
+        get => _desktopAiX;
+        set
+        {
+            if (Math.Abs(_desktopAiX - value) > 0.001)
+            {
+                _desktopAiX = value;
+                OnPropertyChanged();
+                SaveAllCustomizationsToDisk();
+            }
+        }
+    }
+
+    public double DesktopAiY
+    {
+        get => _desktopAiY;
+        set
+        {
+            if (Math.Abs(_desktopAiY - value) > 0.001)
+            {
+                _desktopAiY = value;
+                OnPropertyChanged();
+                SaveAllCustomizationsToDisk();
+            }
+        }
+    }
+
+    public double DesktopAiWidth
+    {
+        get => _desktopAiWidth;
+        set
+        {
+            if (Math.Abs(_desktopAiWidth - value) > 0.001)
+            {
+                _desktopAiWidth = value;
                 OnPropertyChanged();
                 SaveAllCustomizationsToDisk();
             }
@@ -2068,6 +2356,34 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         {
             CurrentAccent = accent;
         }
+    }
+
+    private void ExecuteResetDesktopWidgetsLayout()
+    {
+        double screenWidth = SystemParameters.PrimaryScreenWidth > 0 ? SystemParameters.PrimaryScreenWidth : 1920.0;
+        double rightColX = Math.Max(30.0, screenWidth - 410.0);
+
+        DesktopHardwareX = rightColX;
+        DesktopHardwareY = 30.0;
+        DesktopHardwareWidth = 380.0;
+
+        DesktopMediaX = rightColX;
+        DesktopMediaY = 290.0;
+        DesktopMediaWidth = 380.0;
+
+        DesktopSteamX = 30.0;
+        DesktopSteamY = 30.0;
+        DesktopSteamWidth = 680.0;
+
+        DesktopDiscordX = rightColX;
+        DesktopDiscordY = 490.0;
+        DesktopDiscordWidth = 380.0;
+
+        DesktopAiX = rightColX;
+        DesktopAiY = 620.0;
+        DesktopAiWidth = 380.0;
+
+        SaveAllCustomizationsToDisk();
     }
 
     /// <summary>

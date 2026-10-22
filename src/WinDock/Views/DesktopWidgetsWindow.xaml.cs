@@ -15,11 +15,14 @@ public partial class DesktopWidgetsWindow : Window
 {
     private readonly MainViewModel _viewModel;
     private readonly IAppBarService _appBarService;
-    private bool _hasUserDraggedPosition;
-    private bool _isResizing;
-    private Point _resizeStartPoint;
-    private double _resizeStartWidth;
-    private double _resizeStartLeft;
+
+    // Free-form Canvas Card Dragging
+    private FrameworkElement? _draggedCard;
+    private Point _dragStartPoint;
+    private double _cardStartLeft;
+    private double _cardStartTop;
+    private bool _isDraggingCard;
+    private int _highestZIndex = 10;
 
     public DesktopWidgetsWindow(MainViewModel viewModel, IAppBarService appBarService)
     {
@@ -124,103 +127,124 @@ public partial class DesktopWidgetsWindow : Window
 
     public void RepositionForBarEdge(BarEdge edge, double barHeightDip)
     {
-        if (_hasUserDraggedPosition)
-        {
-            PinToDesktopLayer();
-            return;
-        }
-
-        double screenWidth = SystemParameters.PrimaryScreenWidth;
-        double screenHeight = SystemParameters.PrimaryScreenHeight;
-        const double rightMargin = 16.0;
-        const double verticalMargin = 14.0;
-
-        Left = Math.Max(0, screenWidth - Width - rightMargin);
-        Top = edge == BarEdge.Top
-            ? barHeightDip + verticalMargin
-            : verticalMargin;
-
-        Height = Math.Max(480.0, screenHeight - barHeightDip - (verticalMargin * 2));
+        // Fullscreen Desktop Layer across the primary work area
+        Left = 0;
+        Top = 0;
+        Width = SystemParameters.PrimaryScreenWidth;
+        Height = SystemParameters.PrimaryScreenHeight;
 
         PinToDesktopLayer();
     }
 
-    private void HeaderCard_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    private void WidgetCard_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
-        if (e.ButtonState == MouseButtonState.Pressed)
+        // Only allow dragging when in edit mode to preserve normal click actions on buttons/controls
+        if (!_viewModel.IsDesktopWidgetEditMode)
         {
-            try
-            {
-                _hasUserDraggedPosition = true;
-                DragMove();
-                PinToDesktopLayer();
-            }
-            catch
-            {
-                // Ignore DragMove exceptions if mouse button was released quickly
-            }
+            return;
         }
-    }
 
-    private void WidgetCard_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
-    {
-        if (e.ButtonState == MouseButtonState.Pressed && _viewModel.IsDesktopWidgetEditMode)
+        if (sender is FrameworkElement card)
         {
-            try
-            {
-                _hasUserDraggedPosition = true;
-                DragMove();
-                PinToDesktopLayer();
-            }
-            catch
-            {
-            }
-        }
-    }
+            _draggedCard = card;
+            _isDraggingCard = true;
+            _dragStartPoint = e.GetPosition(DesktopCanvas);
 
-    private void LeftResizeGrip_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
-    {
-        if (e.ButtonState == MouseButtonState.Pressed)
-        {
-            _isResizing = true;
-            _resizeStartPoint = PointToScreen(e.GetPosition(this));
-            _resizeStartWidth = _viewModel.DesktopWidgetsWidthDip;
-            _resizeStartLeft = Left;
-            (sender as UIElement)?.CaptureMouse();
+            _cardStartLeft = Canvas.GetLeft(card);
+            _cardStartTop = Canvas.GetTop(card);
+
+            if (double.IsNaN(_cardStartLeft)) _cardStartLeft = 0;
+            if (double.IsNaN(_cardStartTop)) _cardStartTop = 0;
+
+            // Bring active card to the front of the canvas
+            _highestZIndex++;
+            System.Windows.Controls.Panel.SetZIndex(card, _highestZIndex);
+
+            card.CaptureMouse();
             e.Handled = true;
         }
     }
 
-    private void LeftResizeGrip_MouseMove(object sender, MouseEventArgs e)
+    private void WidgetCard_PreviewMouseMove(object sender, MouseEventArgs e)
     {
-        if (_isResizing && e.LeftButton == MouseButtonState.Pressed)
+        if (_isDraggingCard && _draggedCard != null && e.LeftButton == MouseButtonState.Pressed)
         {
-            Point currentPoint = PointToScreen(e.GetPosition(this));
-            double deltaX = _resizeStartPoint.X - currentPoint.X; // Dragging left increases width
-            double targetWidth = Math.Clamp(_resizeStartWidth + deltaX, 320.0, 600.0);
-            double actualDelta = targetWidth - _resizeStartWidth;
+            Point currentPoint = e.GetPosition(DesktopCanvas);
+            double deltaX = currentPoint.X - _dragStartPoint.X;
+            double deltaY = currentPoint.Y - _dragStartPoint.Y;
 
-            Left = _resizeStartLeft - actualDelta;
-            _viewModel.DesktopWidgetsWidthDip = targetWidth;
+            double targetLeft = _cardStartLeft + deltaX;
+            double targetTop = _cardStartTop + deltaY;
+
+            // Snap-to-Grid (20px intervals)
+            double snappedLeft = Math.Round(targetLeft / 20.0) * 20.0;
+            double snappedTop = Math.Round(targetTop / 20.0) * 20.0;
+
+            // Keep within visible screen boundaries (with 10px padding)
+            double cardWidth = _draggedCard.ActualWidth > 0 ? _draggedCard.ActualWidth : 380.0;
+            double cardHeight = _draggedCard.ActualHeight > 0 ? _draggedCard.ActualHeight : 200.0;
+            double maxLeft = Math.Max(10.0, ActualWidth - cardWidth - 10.0);
+            double maxTop = Math.Max(10.0, ActualHeight - cardHeight - 10.0);
+
+            double finalLeft = Math.Clamp(snappedLeft, 10.0, maxLeft);
+            double finalTop = Math.Clamp(snappedTop, 10.0, maxTop);
+
+            Canvas.SetLeft(_draggedCard, finalLeft);
+            Canvas.SetTop(_draggedCard, finalTop);
+
+            UpdateWidgetCoordinates(_draggedCard.Tag as string, finalLeft, finalTop);
             e.Handled = true;
         }
     }
 
-    private void LeftResizeGrip_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+    private void WidgetCard_PreviewMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
     {
-        if (_isResizing)
+        if (_isDraggingCard)
         {
-            _isResizing = false;
-            (sender as UIElement)?.ReleaseMouseCapture();
+            if (_draggedCard != null)
+            {
+                double finalLeft = Canvas.GetLeft(_draggedCard);
+                double finalTop = Canvas.GetTop(_draggedCard);
+                UpdateWidgetCoordinates(_draggedCard.Tag as string, finalLeft, finalTop);
+
+                _draggedCard.ReleaseMouseCapture();
+            }
+
+            _isDraggingCard = false;
+            _draggedCard = null;
+
             PinToDesktopLayer();
             e.Handled = true;
         }
     }
 
-    private void ResetPosition_Click(object sender, RoutedEventArgs e)
+    private void UpdateWidgetCoordinates(string? tag, double left, double top)
     {
-        _hasUserDraggedPosition = false;
-        RepositionForBarEdge(_viewModel.CurrentEdge, _viewModel.BarHeightDip);
+        if (string.IsNullOrEmpty(tag)) return;
+
+        switch (tag)
+        {
+            case "Hardware":
+                _viewModel.DesktopHardwareX = left;
+                _viewModel.DesktopHardwareY = top;
+                break;
+            case "Media":
+                _viewModel.DesktopMediaX = left;
+                _viewModel.DesktopMediaY = top;
+                break;
+            case "Steam":
+                _viewModel.DesktopSteamX = left;
+                _viewModel.DesktopSteamY = top;
+                break;
+            case "Discord":
+                _viewModel.DesktopDiscordX = left;
+                _viewModel.DesktopDiscordY = top;
+                break;
+            case "Ai":
+                _viewModel.DesktopAiX = left;
+                _viewModel.DesktopAiY = top;
+                break;
+        }
     }
 
     private void SteamScrollViewer_PreviewMouseWheel(object sender, MouseWheelEventArgs e)
@@ -234,9 +258,6 @@ public partial class DesktopWidgetsWindow : Window
 
     private void Window_SizeChanged(object sender, SizeChangedEventArgs e)
     {
-        if (e.WidthChanged && !_isResizing)
-        {
-            RepositionForBarEdge(_viewModel.CurrentEdge, _viewModel.BarHeightDip);
-        }
+        PinToDesktopLayer();
     }
 }

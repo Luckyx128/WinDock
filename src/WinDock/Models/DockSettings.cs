@@ -52,4 +52,24 @@ public sealed class DockSettings
     public bool ShowDesktopAiWidget { get; set; } = true;
     public double DesktopWidgetsWidthDip { get; set; } = 380.0;
     public bool IsDesktopWidgetEditMode { get; set; } = false;
+
+    public double DesktopHardwareX { get; set; } = 1500.0;
+    public double DesktopHardwareY { get; set; } = 30.0;
+    public double DesktopHardwareWidth { get; set; } = 380.0;
+
+    public double DesktopMediaX { get; set; } = 1500.0;
+    public double DesktopMediaY { get; set; } = 290.0;
+    public double DesktopMediaWidth { get; set; } = 380.0;
+
+    public double DesktopSteamX { get; set; } = 30.0;
+    public double DesktopSteamY { get; set; } = 30.0;
+    public double DesktopSteamWidth { get; set; } = 680.0;
+
+    public double DesktopDiscordX { get; set; } = 1500.0;
+    public double DesktopDiscordY { get; set; } = 490.0;
+    public double DesktopDiscordWidth { get; set; } = 380.0;
+
+    public double DesktopAiX { get; set; } = 1500.0;
+    public double DesktopAiY { get; set; } = 620.0;
+    public double DesktopAiWidth { get; set; } = 380.0;
 }
