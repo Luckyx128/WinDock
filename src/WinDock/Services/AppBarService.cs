@@ -70,7 +70,7 @@ public sealed class AppBarService : IAppBarService
                     return;
                 }
 
-                if (window.IsVisible && window.Visibility == Visibility.Visible)
+                if (window.Visibility == Visibility.Visible)
                 {
                     UpdateBarPosition(window, reg.HeightDip, reg.Edge);
                 }
@@ -137,7 +137,7 @@ public sealed class AppBarService : IAppBarService
         }
 
         // Only position and reserve workarea if the window is currently visible and not in fullscreen
-        if (window.IsVisible && window.Visibility == Visibility.Visible && !registration.IsFullscreenActive)
+        if (window.Visibility == Visibility.Visible && !registration.IsFullscreenActive)
         {
             UpdateBarPosition(window, heightDip, edge);
         }
@@ -170,7 +170,7 @@ public sealed class AppBarService : IAppBarService
             uint uEdge = edge == BarEdge.Bottom ? Win32Interop.ABE_BOTTOM : Win32Interop.ABE_TOP;
 
             // If the window is hidden, do NOT reserve space with ABM_SETPOS and do NOT show window!
-            if (!window.IsVisible || window.Visibility != Visibility.Visible)
+            if (window.Visibility != Visibility.Visible)
             {
                 if (registration?.IsFullscreenActive != true)
                 {
@@ -258,6 +258,8 @@ public sealed class AppBarService : IAppBarService
                 targetWidthPx,
                 targetHeightPx,
                 Win32Interop.SWP_NOACTIVATE | Win32Interop.SWP_SHOWWINDOW);
+
+            Win32Interop.ShowWindow(hwnd, Win32Interop.SW_SHOW);
         }
         finally
         {

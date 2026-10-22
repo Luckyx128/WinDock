@@ -50,6 +50,8 @@ public static class Win32Interop
 
     // Window Styles
     public const int WS_MINIMIZE = 0x20000000;
+    public const int WS_MAXIMIZE = 0x01000000;
+    public const int WS_CAPTION = 0x00C00000;
 
     // Foreground Activation Constants
     public const int ASFW_ANY = -1;
@@ -286,6 +288,9 @@ public static class Win32Interop
 
     [DllImport("user32.dll")]
     public static extern bool IsIconic(IntPtr hWnd);
+
+    [DllImport("user32.dll")]
+    public static extern bool IsZoomed(IntPtr hWnd);
 
     [DllImport("user32.dll")]
     public static extern bool IsWindowVisible(IntPtr hWnd);

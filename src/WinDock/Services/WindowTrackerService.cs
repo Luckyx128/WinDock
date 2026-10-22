@@ -311,6 +311,15 @@ public sealed class WindowTrackerService : IWindowTrackerService
             return false;
         }
 
+        int style = Win32Interop.GetWindowLong(fg, Win32Interop.GWL_STYLE);
+        bool isMaximized = Win32Interop.IsZoomed(fg) || ((style & Win32Interop.WS_MAXIMIZE) != 0);
+        bool hasCaption = (style & Win32Interop.WS_CAPTION) == Win32Interop.WS_CAPTION;
+
+        if (isMaximized || hasCaption)
+        {
+            return false;
+        }
+
         if (Win32Interop.GetWindowRect(fg, out var rect))
         {
             int screenWidth = Win32Interop.GetSystemMetrics(Win32Interop.SM_CXSCREEN);

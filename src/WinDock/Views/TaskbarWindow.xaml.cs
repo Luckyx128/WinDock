@@ -91,6 +91,7 @@ public partial class TaskbarWindow : Window
             {
                 Visibility = Visibility.Visible;
                 Topmost = true;
+                RegisterOrUpdateBar();
             }
         }
     }
