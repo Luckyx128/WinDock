@@ -1,4 +1,4 @@
-﻿<Window x:Class="WinDock.Views.TaskbarWindow"
+<Window x:Class="WinDock.Views.TaskbarWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="clr-namespace:WinDock.ViewModels"
@@ -94,8 +94,7 @@
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="FocusVisualStyle" Value="{x:Null}" />
-            <Setter Property="Margin" Value="3,2" />
-            <Setter Property="Padding" Value="2" />
+            <Setter Property="ClipToBounds" Value="False" />
             <Setter Property="Margin" Value="3,2" />
             <Setter Property="Padding" Value="2" />
             <Setter Property="Template">
@@ -158,9 +157,11 @@
                                 </Trigger.ExitActions>
                                 <Setter TargetName="PillBorder" Property="Background" Value="{DynamicResource PillHoverBrush}" />
                                 <Setter TargetName="PillBorder" Property="BorderBrush" Value="{DynamicResource BarBorderBrush}" />
+                                <Setter TargetName="PillBorder" Property="BorderThickness" Value="1.5" />
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter TargetName="PillBorder" Property="Background" Value="{DynamicResource PillActiveBrush}" />
+                                <Setter TargetName="PillBorder" Property="BorderThickness" Value="1.5" />
                                 <Setter TargetName="PillBorder" Property="Opacity" Value="0.85" />
                             </Trigger>
                         </ControlTemplate.Triggers>
@@ -179,6 +180,7 @@
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="ClipToBounds" Value="False" />
             <Setter Property="Margin" Value="3,2" />
             <Setter Property="Padding" Value="2" />
             <Setter Property="Template">
@@ -239,9 +241,12 @@
                                 </Trigger.ExitActions>
                                 <Setter TargetName="StartBorder" Property="Background" Value="{DynamicResource PillHoverBrush}" />
                                 <Setter TargetName="StartBorder" Property="BorderBrush" Value="{DynamicResource AccentColorBrush}" />
+                                <Setter TargetName="StartBorder" Property="BorderThickness" Value="1.5" />
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter TargetName="StartBorder" Property="Background" Value="{DynamicResource PillActiveBrush}" />
+                                <Setter TargetName="StartBorder" Property="BorderBrush" Value="{DynamicResource AccentColorBrush}" />
+                                <Setter TargetName="StartBorder" Property="BorderThickness" Value="1.5" />
                                 <Setter TargetName="StartBorder" Property="Opacity" Value="0.85" />
                             </Trigger>
                         </ControlTemplate.Triggers>
@@ -325,8 +330,7 @@
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="FocusVisualStyle" Value="{x:Null}" />
-            <Setter Property="Margin" Value="3,2" />
-            <Setter Property="Padding" Value="2" />
+            <Setter Property="ClipToBounds" Value="False" />
             <Setter Property="Margin" Value="3,2" />
             <Setter Property="Padding" Value="2" />
             <Setter Property="Template">
@@ -454,9 +458,11 @@
                                 </Trigger.ExitActions>
                                 <Setter TargetName="CardBorder" Property="Background" Value="{DynamicResource PillHoverBrush}" />
                                 <Setter TargetName="CardBorder" Property="BorderBrush" Value="{DynamicResource BarBorderBrush}" />
+                                <Setter TargetName="CardBorder" Property="BorderThickness" Value="1.5" />
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter TargetName="CardBorder" Property="Background" Value="{DynamicResource PillActiveBrush}" />
+                                <Setter TargetName="CardBorder" Property="BorderThickness" Value="1.5" />
                                 <Setter TargetName="CardBorder" Property="Opacity" Value="0.85" />
                             </Trigger>
                         </ControlTemplate.Triggers>
@@ -2207,10 +2213,10 @@
                       HorizontalAlignment="Center"
                       VerticalAlignment="Center"
                       ClipToBounds="False"
-                      Padding="4,2">
+                      Padding="4,0">
             
             <!-- ONE CLEAN UNIFIED HORIZONTAL STRIP: Open Apps + Pinned Apps (1x1 items) + One subtle gear button at the end! -->
-            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="6,2" ClipToBounds="False">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="6,0" ClipToBounds="False">
                 <StackPanel.LayoutTransform>
                     <ScaleTransform ScaleX="{Binding DockScale}" ScaleY="{Binding DockScale}" />
                 </StackPanel.LayoutTransform>
@@ -2221,7 +2227,8 @@
                         Command="{Binding OpenStartMenuCommand}"
                         Visibility="{Binding ShowStartButton, Converter={StaticResource BoolToVis}}"
                         ToolTip="Iniciar (Windows 11)"
-                        Margin="3,2">
+                        Margin="2,0"
+                        ClipToBounds="False">
                     <Grid Width="20" Height="20">
                         <!-- Windows 11 Fluent 4-Square Vector Logo -->
                         <Path Data="M2 2h7.2v7.2H2z M10.8 2H18v7.2h-7.2z M2 10.8h7.2V18H2z M10.8 10.8H18V18h-7.2z"
