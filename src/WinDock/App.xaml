@@ -6,6 +6,9 @@
         <!-- Theme & UI Brushes (Defined for DynamicResource support) -->
         <SolidColorBrush x:Key="BarBackgroundBrush" Color="#111318" />
         <SolidColorBrush x:Key="BarBorderBrush" Color="#223344" />
+        <SolidColorBrush x:Key="EffectiveBarBackgroundBrush" Color="#111318" />
+        <SolidColorBrush x:Key="EffectiveBarBorderBrush" Color="#223344" />
+        <Thickness x:Key="EffectiveBarBorderThickness">0,1,0,0</Thickness>
         <SolidColorBrush x:Key="PillBackgroundBrush" Color="#1A1E29" />
         <SolidColorBrush x:Key="PillHoverBrush" Color="#262F40" />
         <SolidColorBrush x:Key="PillActiveBrush" Color="#2E3A50" />
@@ -30,20 +33,31 @@
         <!-- Standard Converters -->
         <BooleanToVisibilityConverter x:Key="BoolToVis" />
 
+        <!-- Native Fluent Icons and Compact Font Families -->
+        <FontFamily x:Key="SegoeFluentIcons">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+        <FontFamily x:Key="MainAppFont">JetBrains Mono, JetBrainsMonoNL NFP, JetBrainsMono Nerd Font, JetBrainsMono NF, Segoe UI Variable Text, Segoe UI, sans-serif</FontFamily>
+        <FontFamily x:Key="CompactFontFamily">JetBrains Mono, JetBrainsMonoNL NFP, JetBrainsMono Nerd Font, JetBrainsMono NF, Segoe UI Variable Small, Segoe UI, sans-serif</FontFamily>
+
         <!-- Crisp Font & Rendering Defaults -->
         <Style TargetType="TextBlock">
-            <Setter Property="FontFamily" Value="Segoe UI Variable Text, Segoe UI, sans-serif" />
-            <Setter Property="TextOptions.TextFormattingMode" Value="Display" />
-            <Setter Property="TextOptions.TextRenderingMode" Value="ClearType" />
-            <Setter Property="RenderOptions.ClearTypeHint" Value="Enabled" />
+            <Setter Property="FontFamily" Value="{DynamicResource MainAppFont}" />
+            <Setter Property="TextOptions.TextFormattingMode" Value="Ideal" />
+            <Setter Property="TextOptions.TextRenderingMode" Value="Auto" />
+            <Setter Property="TextOptions.TextHintingMode" Value="Fixed" />
+            <Setter Property="RenderOptions.ClearTypeHint" Value="Auto" />
+            <Setter Property="UseLayoutRounding" Value="True" />
+            <Setter Property="SnapsToDevicePixels" Value="True" />
             <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
         </Style>
 
         <Style TargetType="Control">
-            <Setter Property="FontFamily" Value="Segoe UI Variable Text, Segoe UI, sans-serif" />
-            <Setter Property="TextOptions.TextFormattingMode" Value="Display" />
-            <Setter Property="TextOptions.TextRenderingMode" Value="ClearType" />
-            <Setter Property="RenderOptions.ClearTypeHint" Value="Enabled" />
+            <Setter Property="FontFamily" Value="{DynamicResource MainAppFont}" />
+            <Setter Property="TextOptions.TextFormattingMode" Value="Ideal" />
+            <Setter Property="TextOptions.TextRenderingMode" Value="Auto" />
+            <Setter Property="TextOptions.TextHintingMode" Value="Fixed" />
+            <Setter Property="RenderOptions.ClearTypeHint" Value="Auto" />
+            <Setter Property="UseLayoutRounding" Value="True" />
+            <Setter Property="SnapsToDevicePixels" Value="True" />
         </Style>
 
         <!-- Dark Glassmorphic ScrollBar Styles (Overrides Windows default grey/white scrollbar) -->

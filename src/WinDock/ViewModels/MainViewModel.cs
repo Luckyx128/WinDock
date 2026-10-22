@@ -478,6 +478,14 @@ public sealed class ThemePreset
     public required Color WindowCardColor { get; init; }
     public required Color WindowBorderColor { get; init; }
     public required Color DefaultAccent { get; init; }
+
+    public SolidColorBrush BarBackgroundBrush => new(BarBackgroundColor);
+    public SolidColorBrush BarBorderBrush => new(BarBorderColor);
+    public SolidColorBrush PillBackgroundBrush => new(PillBackgroundColor);
+    public SolidColorBrush WindowBackgroundBrush => new(WindowBackgroundColor);
+    public SolidColorBrush WindowCardBrush => new(WindowCardColor);
+    public SolidColorBrush DefaultAccentBrush => new(DefaultAccent);
+    public string DefaultAccentHex => $"#{DefaultAccent.R:X2}{DefaultAccent.G:X2}{DefaultAccent.B:X2}";
 }
 
 public sealed class AccentColorOption
@@ -518,6 +526,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     private IntPtr _excludeWindowHandle;
     private BarEdge _currentEdge = BarEdge.Bottom;
     private double _barHeightDip = DefaultBarHeight;
+    private bool _isBarTransparent;
     private bool _areWidgetsVisible = false; // Default clean: widgets OFF on startup
     private bool _isFullscreenActive = false;
     private bool _showStartButton = true;
@@ -695,6 +704,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     public ICommand MoveWidgetDownCommand { get; }
     public ICommand ApplyThemeCommand { get; }
     public ICommand ApplyAccentCommand { get; }
+    public ICommand ToggleBarTransparencyCommand { get; }
     public ICommand SetBarHeightCommand { get; }
     public ICommand ToggleDesktopWidgetEditModeCommand { get; }
     public ICommand IncreaseDesktopWidgetsWidthCommand { get; }
@@ -813,6 +823,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         MoveWidgetDownCommand = new RelayCommand(ExecuteMoveWidgetDown);
         ApplyThemeCommand = new RelayCommand(ExecuteApplyTheme);
         ApplyAccentCommand = new RelayCommand(ExecuteApplyAccent);
+        ToggleBarTransparencyCommand = new RelayCommand(() => IsBarTransparent = !IsBarTransparent);
         SetBarHeightCommand = new RelayCommand(param =>
         {
             if (param is double d) BarHeightDip = d;
@@ -889,6 +900,9 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         AvailableAccents.Add(new AccentColorOption { Name = "Âmbar Solar", Color = (Color)ColorConverter.ConvertFromString("#F59E0B") });
         AvailableAccents.Add(new AccentColorOption { Name = "Azul Safira", Color = (Color)ColorConverter.ConvertFromString("#3B82F6") });
         AvailableAccents.Add(new AccentColorOption { Name = "Laranja Chama", Color = (Color)ColorConverter.ConvertFromString("#F97316") });
+        AvailableAccents.Add(new AccentColorOption { Name = "Tokyo Blue", Color = (Color)ColorConverter.ConvertFromString("#7AA2F7") });
+        AvailableAccents.Add(new AccentColorOption { Name = "Gelo Nórdico", Color = (Color)ColorConverter.ConvertFromString("#88C0D0") });
+        AvailableAccents.Add(new AccentColorOption { Name = "Vermelho Carmesim", Color = (Color)ColorConverter.ConvertFromString("#EF4444") });
 
         AvailableThemes.Add(new ThemePreset
         {
@@ -924,6 +938,22 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
 
         AvailableThemes.Add(new ThemePreset
         {
+            Id = "frosted_glass",
+            Name = "Frosted Glass",
+            Description = "Vidro translúcido luminoso estilo aero moderno",
+            BarBackgroundColor = (Color)ColorConverter.ConvertFromString("#232B3A"),
+            BarBorderColor = (Color)ColorConverter.ConvertFromString("#3D4C64"),
+            PillBackgroundColor = (Color)ColorConverter.ConvertFromString("#2C374A"),
+            PillHoverColor = (Color)ColorConverter.ConvertFromString("#3A4860"),
+            PillActiveColor = (Color)ColorConverter.ConvertFromString("#475775"),
+            WindowBackgroundColor = (Color)ColorConverter.ConvertFromString("#1B2230"),
+            WindowCardColor = (Color)ColorConverter.ConvertFromString("#263143"),
+            WindowBorderColor = (Color)ColorConverter.ConvertFromString("#3E4D65"),
+            DefaultAccent = (Color)ColorConverter.ConvertFromString("#60A5FA")
+        });
+
+        AvailableThemes.Add(new ThemePreset
+        {
             Id = "cyberpunk",
             Name = "Cyberpunk Synth",
             Description = "Paleta vibrante com tons de neon, violeta e ciano",
@@ -952,6 +982,86 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             WindowCardColor = (Color)ColorConverter.ConvertFromString("#0F172A"),
             WindowBorderColor = (Color)ColorConverter.ConvertFromString("#1E293B"),
             DefaultAccent = (Color)ColorConverter.ConvertFromString("#3B82F6")
+        });
+
+        AvailableThemes.Add(new ThemePreset
+        {
+            Id = "forest_emerald",
+            Name = "Forest Emerald",
+            Description = "Tons profundos de esmeralda e floresta temperada",
+            BarBackgroundColor = (Color)ColorConverter.ConvertFromString("#091A13"),
+            BarBorderColor = (Color)ColorConverter.ConvertFromString("#163A2B"),
+            PillBackgroundColor = (Color)ColorConverter.ConvertFromString("#10261C"),
+            PillHoverColor = (Color)ColorConverter.ConvertFromString("#193D2C"),
+            PillActiveColor = (Color)ColorConverter.ConvertFromString("#214E3A"),
+            WindowBackgroundColor = (Color)ColorConverter.ConvertFromString("#06120D"),
+            WindowCardColor = (Color)ColorConverter.ConvertFromString("#0D2017"),
+            WindowBorderColor = (Color)ColorConverter.ConvertFromString("#1A4130"),
+            DefaultAccent = (Color)ColorConverter.ConvertFromString("#10B981")
+        });
+
+        AvailableThemes.Add(new ThemePreset
+        {
+            Id = "sunset_crimson",
+            Name = "Sunset Crimson",
+            Description = "Degradê suave crepúsculo avermelhado e rubi",
+            BarBackgroundColor = (Color)ColorConverter.ConvertFromString("#1A0C11"),
+            BarBorderColor = (Color)ColorConverter.ConvertFromString("#3B1724"),
+            PillBackgroundColor = (Color)ColorConverter.ConvertFromString("#241118"),
+            PillHoverColor = (Color)ColorConverter.ConvertFromString("#361924"),
+            PillActiveColor = (Color)ColorConverter.ConvertFromString("#482230"),
+            WindowBackgroundColor = (Color)ColorConverter.ConvertFromString("#12070B"),
+            WindowCardColor = (Color)ColorConverter.ConvertFromString("#1F0E14"),
+            WindowBorderColor = (Color)ColorConverter.ConvertFromString("#3D1B28"),
+            DefaultAccent = (Color)ColorConverter.ConvertFromString("#FB7185")
+        });
+
+        AvailableThemes.Add(new ThemePreset
+        {
+            Id = "tokyo_night",
+            Name = "Tokyo Night",
+            Description = "Inspirado nas noites iluminadas de Shibuya e Shinjuku",
+            BarBackgroundColor = (Color)ColorConverter.ConvertFromString("#16161E"),
+            BarBorderColor = (Color)ColorConverter.ConvertFromString("#272A3E"),
+            PillBackgroundColor = (Color)ColorConverter.ConvertFromString("#1F202E"),
+            PillHoverColor = (Color)ColorConverter.ConvertFromString("#2D3045"),
+            PillActiveColor = (Color)ColorConverter.ConvertFromString("#3B3F5B"),
+            WindowBackgroundColor = (Color)ColorConverter.ConvertFromString("#13131A"),
+            WindowCardColor = (Color)ColorConverter.ConvertFromString("#1A1B26"),
+            WindowBorderColor = (Color)ColorConverter.ConvertFromString("#2E324D"),
+            DefaultAccent = (Color)ColorConverter.ConvertFromString("#7AA2F7")
+        });
+
+        AvailableThemes.Add(new ThemePreset
+        {
+            Id = "nordic_frost",
+            Name = "Nordic Frost",
+            Description = "Azul ártico e ardósia boreal minimalista",
+            BarBackgroundColor = (Color)ColorConverter.ConvertFromString("#182026"),
+            BarBorderColor = (Color)ColorConverter.ConvertFromString("#2B3842"),
+            PillBackgroundColor = (Color)ColorConverter.ConvertFromString("#202B33"),
+            PillHoverColor = (Color)ColorConverter.ConvertFromString("#2D3C47"),
+            PillActiveColor = (Color)ColorConverter.ConvertFromString("#394B59"),
+            WindowBackgroundColor = (Color)ColorConverter.ConvertFromString("#12191E"),
+            WindowCardColor = (Color)ColorConverter.ConvertFromString("#1B242B"),
+            WindowBorderColor = (Color)ColorConverter.ConvertFromString("#303E4A"),
+            DefaultAccent = (Color)ColorConverter.ConvertFromString("#88C0D0")
+        });
+
+        AvailableThemes.Add(new ThemePreset
+        {
+            Id = "solar_amber",
+            Name = "Solar Amber",
+            Description = "Dourado aconchegante com tons terrosos quentes",
+            BarBackgroundColor = (Color)ColorConverter.ConvertFromString("#1A1409"),
+            BarBorderColor = (Color)ColorConverter.ConvertFromString("#3B2E15"),
+            PillBackgroundColor = (Color)ColorConverter.ConvertFromString("#241C0E"),
+            PillHoverColor = (Color)ColorConverter.ConvertFromString("#362B16"),
+            PillActiveColor = (Color)ColorConverter.ConvertFromString("#47391D"),
+            WindowBackgroundColor = (Color)ColorConverter.ConvertFromString("#120E06"),
+            WindowCardColor = (Color)ColorConverter.ConvertFromString("#1F170B"),
+            WindowBorderColor = (Color)ColorConverter.ConvertFromString("#3D3016"),
+            DefaultAccent = (Color)ColorConverter.ConvertFromString("#F59E0B")
         });
     }
 
@@ -1272,8 +1382,10 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         {
             var settings = _dockSettingsService.CurrentSettings;
 
-            // 1. Edge & BarHeightDip
+            // 1. Edge, BarHeightDip & Transparency
             CurrentEdge = settings.Edge;
+            _isBarTransparent = settings.IsBarTransparent;
+            OnPropertyChanged(nameof(IsBarTransparent));
             if (settings.BarHeightDip >= MinBarHeight && settings.BarHeightDip <= MaxBarHeight)
             {
                 _barHeightDip = settings.BarHeightDip;
@@ -1343,7 +1455,8 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             if (!string.IsNullOrWhiteSpace(settings.SelectedThemeId))
             {
                 var matchedTheme = AvailableThemes.FirstOrDefault(t =>
-                    string.Equals(t.Id, settings.SelectedThemeId, StringComparison.OrdinalIgnoreCase));
+                    string.Equals(t.Id, settings.SelectedThemeId, StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(t.Id.Replace("-", "_"), settings.SelectedThemeId.Replace("-", "_"), StringComparison.OrdinalIgnoreCase));
                 if (matchedTheme != null)
                 {
                     _currentTheme = matchedTheme;
@@ -1430,6 +1543,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             var settings = _dockSettingsService.CurrentSettings;
             settings.Edge = CurrentEdge;
             settings.BarHeightDip = BarHeightDip;
+            settings.IsBarTransparent = IsBarTransparent;
             settings.AreDesktopWidgetsVisible = AreWidgetsVisible;
             settings.ShowStartButton = ShowStartButton;
             settings.ShowSystemTrayCluster = ShowSystemTrayCluster;
@@ -1532,6 +1646,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(EdgeLabel));
                 OnPropertyChanged(nameof(IsAtBottom));
+                UpdateBarTransparencyResources();
                 EdgeChanged?.Invoke(this, EventArgs.Empty);
                 SaveAllCustomizationsToDisk();
             }
@@ -1563,6 +1678,21 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     public string BarHeightText => $"{BarHeightDip:0} px";
 
     public event EventHandler<double>? BarHeightChanged;
+
+    public bool IsBarTransparent
+    {
+        get => _isBarTransparent;
+        set
+        {
+            if (_isBarTransparent != value)
+            {
+                _isBarTransparent = value;
+                OnPropertyChanged();
+                UpdateBarTransparencyResources();
+                SaveAllCustomizationsToDisk();
+            }
+        }
+    }
 
     /// <summary>
     /// Requirement (1): AreWidgetsVisible = false by default on startup.
@@ -2335,6 +2465,41 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
 
             res["AccentColorBrush"] = new SolidColorBrush(accent);
             res["AccentCyanBrush"] = new SolidColorBrush(accent);
+
+            UpdateBarTransparencyResources();
+        }
+        catch
+        {
+            // Ignore resource update issues during shutdown
+        }
+    }
+
+    public void UpdateBarTransparencyResources()
+    {
+        try
+        {
+            var res = Application.Current?.Resources;
+            if (res == null) return;
+
+            if (_isBarTransparent)
+            {
+                res["EffectiveBarBackgroundBrush"] = System.Windows.Media.Brushes.Transparent;
+                res["EffectiveBarBorderBrush"] = System.Windows.Media.Brushes.Transparent;
+                res["EffectiveBarBorderThickness"] = new Thickness(0);
+            }
+            else
+            {
+                var bg = res["BarBackgroundBrush"] as System.Windows.Media.Brush 
+                    ?? new SolidColorBrush(_currentTheme?.BarBackgroundColor ?? (Color)ColorConverter.ConvertFromString("#111318"));
+                var border = res["BarBorderBrush"] as System.Windows.Media.Brush 
+                    ?? new SolidColorBrush(_currentTheme?.BarBorderColor ?? (Color)ColorConverter.ConvertFromString("#223344"));
+
+                res["EffectiveBarBackgroundBrush"] = bg;
+                res["EffectiveBarBorderBrush"] = border;
+                res["EffectiveBarBorderThickness"] = CurrentEdge == BarEdge.Top 
+                    ? new Thickness(0, 0, 0, 1) 
+                    : new Thickness(0, 1, 0, 0);
+            }
         }
         catch
         {

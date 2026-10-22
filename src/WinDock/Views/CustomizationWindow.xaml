@@ -13,10 +13,11 @@
         ResizeMode="CanResizeWithGrip"
         UseLayoutRounding="True"
         SnapsToDevicePixels="True"
-        TextOptions.TextFormattingMode="Display"
-        TextOptions.TextRenderingMode="ClearType"
-        RenderOptions.ClearTypeHint="Enabled"
-        FontFamily="Segoe UI Variable Text, Segoe UI, sans-serif"
+        TextOptions.TextFormattingMode="Ideal"
+        TextOptions.TextRenderingMode="Auto"
+        TextOptions.TextHintingMode="Fixed"
+        RenderOptions.ClearTypeHint="Auto"
+        FontFamily="{DynamicResource MainAppFont}"
         FontWeight="Normal">
 
     <WindowChrome.WindowChrome>
@@ -504,10 +505,12 @@
                                         <!-- Titulo, Artista/Canal com Espaco Amplo -->
                                         <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,2,0">
                                             <TextBlock Text="{Binding DataContext.MediaTitle, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                       FontSize="8" FontWeight="SemiBold"
+                                                       FontFamily="{DynamicResource CompactFontFamily}"
+                                                       FontSize="8.0" FontWeight="SemiBold"
                                                        Foreground="{DynamicResource TextPrimaryBrush}"
                                                        TextTrimming="CharacterEllipsis" />
                                             <TextBlock Text="{Binding DataContext.MediaSubTitle, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                       FontFamily="{DynamicResource CompactFontFamily}"
                                                        FontSize="6.8"
                                                        Foreground="{DynamicResource TextSecondaryBrush}"
                                                        TextTrimming="CharacterEllipsis"
@@ -517,9 +520,12 @@
                                         </StackPanel>
 
                                         <!-- Botao Compacto Play/Pause -->
-                                        <Path Grid.Column="2" Data="M3 2v10l7-5z M12 2h2v10h-2z"
-                                              Width="8" Height="8" Stretch="Uniform" Fill="{DynamicResource TextPrimaryBrush}"
-                                              VerticalAlignment="Center" Margin="1,0" />
+                                        <TextBlock Grid.Column="2"
+                                                   FontFamily="{DynamicResource SegoeFluentIcons}"
+                                                   Text="&#xE768;"
+                                                   FontSize="8.5"
+                                                   Foreground="{DynamicResource TextPrimaryBrush}"
+                                                   VerticalAlignment="Center" Margin="1,0" />
                                     </Grid>
                                 </Grid>
 
@@ -563,11 +569,13 @@
                                         <!-- Titulo, Artista/Canal com Espaco Total -->
                                         <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,3,0">
                                             <TextBlock Text="{Binding DataContext.MediaTitle, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                       FontFamily="{DynamicResource CompactFontFamily}"
                                                        FontSize="8.5" FontWeight="SemiBold"
                                                        Foreground="{DynamicResource TextPrimaryBrush}"
                                                        TextTrimming="CharacterEllipsis" />
                                             <TextBlock Text="{Binding DataContext.MediaSubTitle, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                       FontSize="7"
+                                                       FontFamily="{DynamicResource CompactFontFamily}"
+                                                       FontSize="7.0"
                                                        Foreground="{DynamicResource TextSecondaryBrush}"
                                                        TextTrimming="CharacterEllipsis"
                                                        Margin="0,-1,0,2" />
@@ -577,12 +585,20 @@
 
                                         <!-- Mini Controles Prev / Play / Next -->
                                         <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="1,0">
-                                            <Path Data="M14 2v10l-6-5z M8 2v10l-6-5z M2 2h-2v10h2z"
-                                                  Width="7" Height="7" Stretch="Uniform" Fill="{DynamicResource TextSecondaryBrush}" Margin="0,0,3,0" />
-                                            <Path Data="M3 2v10l7-5z M12 2h2v10h-2z"
-                                                  Width="8" Height="8" Stretch="Uniform" Fill="{DynamicResource TextPrimaryBrush}" Margin="0,0,3,0" />
-                                            <Path Data="M2 2v10l6-5z M8 2v10l6-5z M14 2h2v10h-2z"
-                                                  Width="7" Height="7" Stretch="Uniform" Fill="{DynamicResource TextSecondaryBrush}" />
+                                            <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}"
+                                                       Text="&#xE892;"
+                                                       FontSize="7.5"
+                                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                                       Margin="0,0,3,0" />
+                                            <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}"
+                                                       Text="&#xE768;"
+                                                       FontSize="8.5"
+                                                       Foreground="{DynamicResource TextPrimaryBrush}"
+                                                       Margin="0,0,3,0" />
+                                            <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}"
+                                                       Text="&#xE893;"
+                                                       FontSize="7.5"
+                                                       Foreground="{DynamicResource TextSecondaryBrush}" />
                                         </StackPanel>
                                     </Grid>
                                 </Grid>
@@ -622,10 +638,16 @@
                                             </Border.Background>
                                         </Border>
                                         <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                            <TextBlock Text="CONTINUAR" FontSize="7" FontWeight="Bold" Foreground="{DynamicResource AccentCyanBrush}" />
                                             <TextBlock Text="{Binding DataContext.LastPlayedGameTitle, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                       FontSize="8.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
-                                                       Foreground="{DynamicResource TextPrimaryBrush}" />
+                                                       FontFamily="{DynamicResource CompactFontFamily}"
+                                                       FontSize="8.0" FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource TextPrimaryBrush}"
+                                                       TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="CONTINUAR JOGANDO"
+                                                       FontFamily="{DynamicResource CompactFontFamily}"
+                                                       FontSize="6.8" FontWeight="Bold"
+                                                       Foreground="{DynamicResource AccentCyanBrush}"
+                                                       TextTrimming="CharacterEllipsis" />
                                         </StackPanel>
                                     </Grid>
                                 </Grid>
@@ -651,10 +673,16 @@
                                             </Border.Background>
                                         </Border>
                                         <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                            <TextBlock Text="CONTINUAR JOGANDO" FontSize="7" FontWeight="Bold" Foreground="{DynamicResource AccentCyanBrush}" />
                                             <TextBlock Text="{Binding DataContext.LastPlayedGameTitle, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                       FontSize="9" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
-                                                       Foreground="{DynamicResource TextPrimaryBrush}" />
+                                                       FontFamily="{DynamicResource CompactFontFamily}"
+                                                       FontSize="8.5" FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource TextPrimaryBrush}"
+                                                       TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="CONTINUAR JOGANDO"
+                                                       FontFamily="{DynamicResource CompactFontFamily}"
+                                                       FontSize="7.0" FontWeight="Bold"
+                                                       Foreground="{DynamicResource AccentCyanBrush}"
+                                                       TextTrimming="CharacterEllipsis" />
                                         </StackPanel>
                                     </Grid>
                                 </Grid>
@@ -872,7 +900,7 @@
                                                            RenderOptions.BitmapScalingMode="HighQuality" Stretch="UniformToFill" />
                                             </Border.Background>
                                         </Border>
-                                        <TextBlock Text="👥" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="&#xE779;" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                     </StackPanel>
                                 </Grid>
                                 <!-- 1x3: Games + Friends + Screenshots Icons -->
@@ -884,8 +912,8 @@
                                                            RenderOptions.BitmapScalingMode="HighQuality" Stretch="UniformToFill" />
                                             </Border.Background>
                                         </Border>
-                                        <TextBlock Text="👥" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,8,0" />
-                                        <TextBlock Text="📸" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="&#xE779;" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                        <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="&#xE722;" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                     </StackPanel>
                                 </Grid>
                             </Grid>
@@ -1439,12 +1467,12 @@
                         <Button Style="{StaticResource CardActionButtonStyle}" ToolTip="Mover para esquerda na Dock"
                                 Command="{Binding MoveLeftCommand}"
                                 Padding="7,3" Margin="0,0,3,0">
-                            <TextBlock Text="◄" FontSize="9" />
+                            <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="&#xE76B;" FontSize="9" />
                         </Button>
                         <Button Style="{StaticResource CardActionButtonStyle}" ToolTip="Mover para direita na Dock"
                                 Command="{Binding MoveRightCommand}"
                                 Padding="7,3">
-                            <TextBlock Text="►" FontSize="9" />
+                            <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="&#xE76C;" FontSize="9" />
                         </Button>
                     </StackPanel>
 
@@ -1565,7 +1593,10 @@
 
                         <!-- Pinned State Badge -->
                         <Border x:Name="PinnedBadge" CornerRadius="4" Padding="6,2" Margin="0,0,4,0" Background="#2238BDF8" Visibility="Collapsed">
-                            <TextBlock Text="📌 Fixado" FontSize="9" FontWeight="SemiBold" Foreground="{DynamicResource AccentCyanBrush}" />
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="&#xE718;" FontSize="8.5" VerticalAlignment="Center" Margin="0,0,3,0" Foreground="{DynamicResource AccentCyanBrush}" />
+                                <TextBlock Text="Fixado" FontSize="9" FontWeight="SemiBold" Foreground="{DynamicResource AccentCyanBrush}" />
+                            </StackPanel>
                         </Border>
 
                         <!-- Open/Running Badge -->
@@ -1580,13 +1611,13 @@
                                 ToolTip="Mover para a esquerda na barra"
                                 Command="{Binding MoveLeftCommand}"
                                 Padding="8,4" Margin="0,0,3,0">
-                            <TextBlock Text="◄" FontSize="10" />
+                            <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="&#xE76B;" FontSize="10" />
                         </Button>
                         <Button Style="{StaticResource CardActionButtonStyle}"
                                 ToolTip="Mover para a direita na barra"
                                 Command="{Binding MoveRightCommand}"
                                 Padding="8,4">
-                            <TextBlock Text="►" FontSize="10" />
+                            <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="&#xE76C;" FontSize="10" />
                         </Button>
                     </StackPanel>
 
@@ -1599,7 +1630,7 @@
                             VerticalAlignment="Center">
                         <Button.Style>
                             <Style TargetType="Button" BasedOn="{StaticResource CardActionButtonStyle}">
-                                <Setter Property="Content" Value="📌 Fixar" />
+                                <Setter Property="Content" Value="Fixar" />
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding IsPinned}" Value="True">
                                         <Setter Property="Content" Value="Desafixar" />
@@ -1619,7 +1650,7 @@
                     <Setter TargetName="AppIconImg" Property="Visibility" Value="Collapsed" />
                     <Setter TargetName="WidgetGlyphTxt" Property="Visibility" Value="Visible" />
                     <Setter TargetName="TypeBadge" Property="Background" Value="#25A855F7" />
-                    <Setter TargetName="TypeBadgeTxt" Property="Text" Value="🧩 Widget" />
+                    <Setter TargetName="TypeBadgeTxt" Property="Text" Value="Widget" />
                     <Setter TargetName="TypeBadgeTxt" Property="Foreground" Value="{DynamicResource AccentPurpleBrush}" />
                     <Setter TargetName="SubInfoTxt" Property="Text" Value="Item Modular da Dock" />
                     <Setter TargetName="PinActionBtn" Property="Visibility" Value="Collapsed" />
@@ -1690,7 +1721,7 @@
                                         <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
                                         <Style.Triggers>
                                             <DataTrigger Binding="{Binding IsPinned}" Value="True">
-                                                <Setter Property="Text" Value="📌 Fixado" />
+                                                <Setter Property="Text" Value="Fixado" />
                                                 <Setter Property="Foreground" Value="{DynamicResource AccentCyanBrush}" />
                                             </DataTrigger>
                                         </Style.Triggers>
@@ -1711,13 +1742,13 @@
                                 ToolTip="Mover aplicativo para a esquerda na Dock"
                                 Command="{Binding MoveLeftCommand}"
                                 Padding="8,4" Margin="0,0,3,0">
-                            <TextBlock Text="◄" FontSize="10" />
+                            <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="&#xE76B;" FontSize="10" />
                         </Button>
                         <Button Style="{StaticResource CardActionButtonStyle}"
                                 ToolTip="Mover aplicativo para a direita na Dock"
                                 Command="{Binding MoveRightCommand}"
                                 Padding="8,4">
-                            <TextBlock Text="►" FontSize="10" />
+                            <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="&#xE76C;" FontSize="10" />
                         </Button>
                     </StackPanel>
 
@@ -1728,7 +1759,7 @@
                             VerticalAlignment="Center">
                         <Button.Style>
                             <Style TargetType="Button" BasedOn="{StaticResource CardActionButtonStyle}">
-                                <Setter Property="Content" Value="📌 Fixar" />
+                                <Setter Property="Content" Value="Fixar" />
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding IsPinned}" Value="True">
                                         <Setter Property="Content" Value="Desafixar" />
@@ -1768,7 +1799,7 @@
                     <Border Width="18" Height="18" CornerRadius="9"
                             Background="{DynamicResource AccentColorBrush}"
                             Margin="0,0,8,0">
-                        <TextBlock Text="✦" FontSize="10" FontWeight="Bold" Foreground="#0B0E14"
+                        <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="&#xE946;" FontSize="10" FontWeight="Bold" Foreground="#0B0E14"
                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
                     <TextBlock Text="WinDock" FontWeight="SemiBold" FontSize="13" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,6,0" />
@@ -1781,14 +1812,14 @@
                             Padding="8,2" Margin="0,0,4,0"
                             Click="MinimizeButton_Click"
                             ToolTip="Minimizar">
-                        <TextBlock Text="─" FontSize="11" />
+                        <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="&#xE949;" FontSize="10" />
                     </Button>
                     <Button Style="{StaticResource CardActionButtonStyle}"
                             WindowChrome.IsHitTestVisibleInChrome="True"
                             Padding="8,2"
                             Click="CloseButton_Click"
                             ToolTip="Fechar Janela">
-                        <TextBlock Text="✕" FontSize="11" Foreground="{DynamicResource AccentRedBrush}" />
+                        <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="&#xE711;" FontSize="10" Foreground="{DynamicResource AccentRedBrush}" />
                     </Button>
                 </StackPanel>
             </Grid>
@@ -1852,7 +1883,7 @@
                                     Click="ClearSearchButton_Click"
                                     Visibility="Collapsed"
                                     ToolTip="Limpar busca">
-                                <TextBlock Text="✕" FontSize="9" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="&#xE711;" FontSize="8.5" Foreground="{DynamicResource TextSecondaryBrush}" />
                             </Button>
                         </Grid>
                     </Border>
@@ -2033,7 +2064,7 @@
                                         </Grid.ColumnDefinitions>
                                         <StackPanel Grid.Column="0">
                                             <TextBlock Text="Widgets Modulares da Dock" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
-                                            <TextBlock Text="Alterne tamanhos (1x1, 1x2, 1x3), ordene com ◄ / ► e visualize a prévia real e viva no mini-slot." FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                            <TextBlock Text="Alterne tamanhos (1x1, 1x2, 1x3), ordene os itens e visualize a prévia real e viva no mini-slot." FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" />
                                         </StackPanel>
                                         <Border Grid.Column="1" Background="#182334" BorderBrush="{DynamicResource BarBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="8,3" VerticalAlignment="Center">
                                             <TextBlock Text="{Binding ActiveWidgetsCount, StringFormat='{}{0} Ativos'}" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource AccentCyanBrush}" />
@@ -2531,23 +2562,26 @@
 
                                                             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                                                                 <Button Style="{StaticResource CardActionButtonStyle}"
-                                                                        Content="▲"
                                                                         ToolTip="Mover para cima"
                                                                         Command="{Binding DataContext.MoveShortcutUpCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                                                         CommandParameter="{Binding}"
-                                                                        Padding="6,2" Margin="0,0,3,0" />
+                                                                        Padding="6,2" Margin="0,0,3,0">
+                                                                    <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="&#xE70E;" FontSize="9" />
+                                                                </Button>
                                                                 <Button Style="{StaticResource CardActionButtonStyle}"
-                                                                        Content="▼"
                                                                         ToolTip="Mover para baixo"
                                                                         Command="{Binding DataContext.MoveShortcutDownCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                                                         CommandParameter="{Binding}"
-                                                                        Padding="6,2" Margin="0,0,6,0" />
+                                                                        Padding="6,2" Margin="0,0,6,0">
+                                                                    <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="&#xE70D;" FontSize="9" />
+                                                                </Button>
                                                                 <Button Style="{StaticResource CardActionButtonStyle}"
-                                                                        Content="🗑"
                                                                         ToolTip="Remover atalho"
                                                                         Command="{Binding DataContext.RemoveShortcutCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                                                         CommandParameter="{Binding}"
-                                                                        Padding="6,2" />
+                                                                        Padding="6,2">
+                                                                    <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="&#xE74D;" FontSize="9" Foreground="{DynamicResource AccentRedBrush}" />
+                                                                </Button>
                                                             </StackPanel>
                                                         </Grid>
                                                     </Border>
@@ -2613,9 +2647,50 @@
                     <TabItem>
                         <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                             <StackPanel>
-                                <Border Style="{StaticResource SettingsCardStyle}">
+                                <!-- Estilo & Aparência da Barra Inferior -->
+                                <Border Style="{StaticResource SettingsCardStyle}" Margin="0,0,0,10">
                                     <StackPanel>
-                                        <TextBlock Text="Temas Pré-definidos" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,4" />
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                            <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="&#xE790;" FontSize="13" Foreground="{DynamicResource AccentCyanBrush}" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                            <TextBlock Text="Estilo &amp; Aparência da Barra Inferior" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                        <TextBlock Text="Personalize a concha estrutural da WinDock e o acabamento visual da barra."
+                                                   FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,10" />
+
+                                        <Border Background="{DynamicResource PillBackgroundBrush}"
+                                                BorderBrush="{DynamicResource BarBorderBrush}"
+                                                BorderThickness="1"
+                                                CornerRadius="8"
+                                                Padding="12,10">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+
+                                                <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,12,0">
+                                                    <TextBlock Text="Modo Barra Transparente (Somente Ícones &amp; Widgets)"
+                                                               FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                                    <TextBlock Text="Remove a faixa de fundo e a borda da barra inferior, deixando apenas os ícones e widgets flutuando sobre o papel de parede."
+                                                               FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}"
+                                                               TextWrapping="Wrap" Margin="0,2,0,0" />
+                                                </StackPanel>
+
+                                                <CheckBox Grid.Column="1"
+                                                          Style="{StaticResource ModernToggleSwitchStyle}"
+                                                          IsChecked="{Binding IsBarTransparent}"
+                                                          VerticalAlignment="Center" />
+                                            </Grid>
+                                        </Border>
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Style="{StaticResource SettingsCardStyle}" Margin="0,0,0,10">
+                                    <StackPanel>
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                            <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="&#xE771;" FontSize="13" Foreground="{DynamicResource AccentCyanBrush}" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                            <TextBlock Text="Temas Pré-definidos" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                                        </StackPanel>
                                         <TextBlock Text="Selecione um estilo visual para aplicar instantaneamente na Dock e janelas."
                                                    FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,10" />
 
@@ -2630,21 +2705,38 @@
                                                             Margin="0,0,0,8">
                                                         <Grid>
                                                             <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="Auto" />
                                                                 <ColumnDefinition Width="*" />
                                                                 <ColumnDefinition Width="Auto" />
                                                             </Grid.ColumnDefinitions>
 
-                                                            <StackPanel Grid.Column="0">
+                                                            <!-- Mini Preview Visual da Paleta do Tema -->
+                                                            <Border Grid.Column="0"
+                                                                    Width="22" Height="14"
+                                                                    CornerRadius="3"
+                                                                    Background="{Binding BarBackgroundBrush}"
+                                                                    BorderBrush="{Binding BarBorderBrush}"
+                                                                    BorderThickness="1"
+                                                                    Margin="0,0,10,0"
+                                                                    VerticalAlignment="Center">
+                                                                <Ellipse Width="6" Height="6"
+                                                                         Fill="{Binding DefaultAccentBrush}"
+                                                                         HorizontalAlignment="Center"
+                                                                         VerticalAlignment="Center" />
+                                                            </Border>
+
+                                                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,8,0">
                                                                 <TextBlock Text="{Binding Name}" FontWeight="Medium" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" />
-                                                                <TextBlock Text="{Binding Description}" FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,2,0,0" />
+                                                                <TextBlock Text="{Binding Description}" FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,2,0,0" TextWrapping="Wrap" />
                                                             </StackPanel>
 
-                                                            <Button Grid.Column="1"
+                                                            <Button Grid.Column="2"
                                                                     Style="{StaticResource CardActionButtonStyle}"
                                                                     Content="Aplicar Tema"
                                                                     Command="{Binding DataContext.ApplyThemeCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                                                     CommandParameter="{Binding}"
-                                                                    VerticalAlignment="Center" />
+                                                                    VerticalAlignment="Center"
+                                                                    Padding="12,6" />
                                                         </Grid>
                                                     </Border>
                                                 </DataTemplate>
@@ -2655,7 +2747,10 @@
 
                                 <Border Style="{StaticResource SettingsCardStyle}">
                                     <StackPanel>
-                                        <TextBlock Text="Cor de Destaque (Accent)" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,4" />
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                            <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="&#xE790;" FontSize="13" Foreground="{DynamicResource AccentCyanBrush}" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                            <TextBlock Text="Cor de Destaque (Accent)" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,4" />
+                                        </StackPanel>
                                         <TextBlock Text="Escolha o tom de destaque para os indicadores de foco, gauges e badges."
                                                    FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,10" />
 
@@ -2861,7 +2956,10 @@
                                                 </Grid.ColumnDefinitions>
                                                 <TextBlock Text="Posicionamento Padrão dos Widgets" FontSize="11.5" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
                                                 <Button Grid.Column="1" Style="{StaticResource CardActionButtonStyle}" Command="{Binding ResetDesktopWidgetsLayoutCommand}">
-                                                    <TextBlock Text="↺ Restaurar Padrão" FontSize="11" />
+                                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                        <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="&#xE72C;" FontSize="10" Margin="0,0,5,0" VerticalAlignment="Center" />
+                                                        <TextBlock Text="Restaurar Padrão" FontSize="11" VerticalAlignment="Center" />
+                                                    </StackPanel>
                                                 </Button>
                                             </Grid>
 
@@ -2932,8 +3030,11 @@
                                 <StackPanel x:Name="AppsGroup" Margin="0,8,0,0">
                                     <Border Style="{StaticResource SettingsCardStyle}">
                                         <StackPanel>
-                                            <TextBlock Text="🚀 Faixa Unificada da Barra da Dock (Ícones + Widgets)" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,4" />
-                                            <TextBlock Text="Reordene com ◄ / ► qualquer item (widget ou app) misturado na barra."
+                                            <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                                <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="&#xE7C3;" FontSize="13" Foreground="{DynamicResource AccentCyanBrush}" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                                <TextBlock Text="Faixa Unificada da Barra da Dock (Ícones + Widgets)" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                            <TextBlock Text="Reordene com os botões de seta qualquer item (widget ou app) misturado na barra."
                                                        FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,8" />
                                             <ItemsControl ItemsSource="{Binding DockStripItems}"
                                                           ItemTemplate="{StaticResource UnifiedDockStripItemTemplate}" />
@@ -2945,7 +3046,10 @@
                                 <StackPanel x:Name="ShortcutsGroup" Margin="0,8,0,0">
                                     <Border Style="{StaticResource SettingsCardStyle}">
                                         <StackPanel>
-                                            <TextBlock Text="📌 Janelas Abertas (Fixação Rápida)" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,4" />
+                                            <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                                <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="&#xE718;" FontSize="13" Foreground="{DynamicResource AccentCyanBrush}" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                                <TextBlock Text="Janelas Abertas (Fixação Rápida)" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                                            </StackPanel>
                                             <TextBlock Text="Atalhos salvos e fixação com 1 clique." FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,8" />
                                             <ItemsControl ItemsSource="{Binding OpenAppsForPinning}">
                                                 <ItemsControl.ItemTemplate>
@@ -2984,8 +3088,99 @@
                                 <StackPanel x:Name="ThemesGroup" Margin="0,8,0,0">
                                     <Border Style="{StaticResource SettingsCardStyle}">
                                         <StackPanel>
-                                            <TextBlock Text="🎨 Temas &amp; Cores de Destaque" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,4" />
-                                            <TextBlock Text="Personalização visual da Dock." FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,8" />
+                                            <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                                <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="&#xE790;" FontSize="13" Foreground="{DynamicResource AccentCyanBrush}" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                                <TextBlock Text="Temas &amp; Cores de Destaque" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                            <TextBlock Text="Personalização visual da Dock, estilo da barra e temas." FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,10" />
+
+                                            <!-- Toggle: Modo Barra Transparente -->
+                                            <Border Background="{DynamicResource PillBackgroundBrush}"
+                                                    BorderBrush="{DynamicResource BarBorderBrush}"
+                                                    BorderThickness="1"
+                                                    CornerRadius="8"
+                                                    Padding="12,10"
+                                                    Margin="0,0,0,12">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+
+                                                    <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,12,0">
+                                                        <TextBlock Text="Modo Barra Transparente (Somente Ícones &amp; Widgets)"
+                                                                   FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                                        <TextBlock Text="Remove a faixa de fundo e a borda da barra inferior, deixando apenas os ícones e widgets flutuando sobre o papel de parede."
+                                                                   FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}"
+                                                                   TextWrapping="Wrap" Margin="0,2,0,0" />
+                                                    </StackPanel>
+
+                                                    <CheckBox Grid.Column="1"
+                                                              Style="{StaticResource ModernToggleSwitchStyle}"
+                                                              IsChecked="{Binding IsBarTransparent}"
+                                                              VerticalAlignment="Center" />
+                                                </Grid>
+                                            </Border>
+
+                                            <!-- Temas Pré-definidos -->
+                                            <TextBlock Text="Temas Pré-definidos" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,4" />
+                                            <TextBlock Text="Selecione um estilo visual para aplicar instantaneamente na Dock e janelas."
+                                                       FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,8" />
+
+                                            <ItemsControl ItemsSource="{Binding AvailableThemes}" Margin="0,0,0,12">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Border Background="{DynamicResource PillBackgroundBrush}"
+                                                                BorderBrush="{DynamicResource BarBorderBrush}"
+                                                                BorderThickness="1"
+                                                                CornerRadius="8"
+                                                                Padding="10,8"
+                                                                Margin="0,0,0,6">
+                                                            <Grid>
+                                                                <Grid.ColumnDefinitions>
+                                                                    <ColumnDefinition Width="Auto" />
+                                                                    <ColumnDefinition Width="*" />
+                                                                    <ColumnDefinition Width="Auto" />
+                                                                </Grid.ColumnDefinitions>
+
+                                                                <!-- Mini Preview Visual da Paleta do Tema -->
+                                                                <Border Grid.Column="0"
+                                                                        Width="22" Height="14"
+                                                                        CornerRadius="3"
+                                                                        Background="{Binding BarBackgroundBrush}"
+                                                                        BorderBrush="{Binding BarBorderBrush}"
+                                                                        BorderThickness="1"
+                                                                        Margin="0,0,8,0"
+                                                                        VerticalAlignment="Center">
+                                                                    <Ellipse Width="6" Height="6"
+                                                                             Fill="{Binding DefaultAccentBrush}"
+                                                                             HorizontalAlignment="Center"
+                                                                             VerticalAlignment="Center" />
+                                                                </Border>
+
+                                                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,8,0">
+                                                                    <TextBlock Text="{Binding Name}" FontWeight="Medium" FontSize="11.5" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                                                    <TextBlock Text="{Binding Description}" FontSize="9.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,1,0,0" TextWrapping="Wrap" />
+                                                                </StackPanel>
+
+                                                                <Button Grid.Column="2"
+                                                                        Style="{StaticResource CardActionButtonStyle}"
+                                                                        Content="Aplicar Tema"
+                                                                        Command="{Binding DataContext.ApplyThemeCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                        CommandParameter="{Binding}"
+                                                                        VerticalAlignment="Center"
+                                                                        Padding="10,4"
+                                                                        FontSize="10.5" />
+                                                            </Grid>
+                                                        </Border>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+
+                                            <!-- Cores de Destaque (Accent) -->
+                                            <TextBlock Text="Cores de Destaque (Accent)" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,4" />
+                                            <TextBlock Text="Escolha o tom de destaque para os indicadores de foco, gauges e badges."
+                                                       FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,8" />
 
                                             <ItemsControl ItemsSource="{Binding AvailableAccents}">
                                                 <ItemsControl.ItemsPanel>
@@ -3016,7 +3211,10 @@
                                 <StackPanel x:Name="BehaviorGroup" Margin="0,8,0,0">
                                     <Border Style="{StaticResource SettingsCardStyle}">
                                         <StackPanel>
-                                            <TextBlock Text="⚙ Comportamento &amp; Posição" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,4" />
+                                            <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                                <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="&#xE713;" FontSize="13" Foreground="{DynamicResource AccentCyanBrush}" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                                <TextBlock Text="Comportamento &amp; Posição" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                                            </StackPanel>
                                             <TextBlock Text="Posicionamento e integração nativa com o Windows." FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,8" />
 
                                             <Grid Margin="0,0,0,6">
@@ -3044,8 +3242,9 @@
                                                             <ColumnDefinition Width="Auto" />
                                                         </Grid.ColumnDefinitions>
                                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                            <TextBlock Text="📏 Tamanho da Dock &amp; Escala" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
-                                                            <TextBlock Text=" (arraste a borda ou Ctrl + Scroll)" FontSize="9.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="6,1,0,0" />
+                                                            <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="&#xE7B7;" FontSize="12" Foreground="{DynamicResource AccentCyanBrush}" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                                            <TextBlock Text="Tamanho da Dock &amp; Escala" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                                                            <TextBlock Text=" (arraste a borda ou Ctrl + Scroll)" FontSize="9.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="6,1,0,0" VerticalAlignment="Center" />
                                                         </StackPanel>
                                                         <TextBlock Grid.Column="1" Text="{Binding BarHeightText}" FontWeight="Bold" Foreground="{DynamicResource AccentColorBrush}" FontSize="11" VerticalAlignment="Center" />
                                                     </Grid>

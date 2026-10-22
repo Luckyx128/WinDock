@@ -19,8 +19,15 @@ Ao desenvolver e manter os módulos de Shell, AppBar, Interface e Serviços do W
   - Sempre defina `ClipToBounds="False"` em botões e slots que utilizam animações de escala (`RenderTransform` com `ScaleTransform`).
   - Containers de layout pais (como `ScrollViewer` e `StackPanel` da Dock) devem ter `ClipToBounds="False"` e margens/paddings verticais suficientes (mínimo `Padding="4,0"` e `Margin="6,0"`).
   - Em estados de hover com bordas de destaque, use `BorderThickness="1.5"` ou superior para garantir renderização nítida e contínua sem quebras provocadas por subpixel antialiasing.
-- **Tipografia**:
-  - Mantenha `TextOptions.TextFormattingMode="Display"`, `TextOptions.TextRenderingMode="ClearType"` e `RenderOptions.ClearTypeHint="Enabled"` para nitidez cristalina em telas de alta densidade.
+- **Tipografia Vetorial e Escala Dinâmica (Todas as Janelas e Widgets)**:
+  - Em janelas com transparência (`AllowsTransparency="True"`, incluindo `TaskbarWindow`, `DesktopWidgetsWindow` e `CustomizationWindow`), NUNCA utilize `TextFormattingMode="Display"` ou `ClearType` forçado. O modo `Display` quantiza métricas para inteiros a 1.0x e estica as fontes como bitmap borrado/pixelado, e o `ClearType` sobre superfícies transparentes degrada o antialiasing e esmaga as métricas dos caracteres (gerando o efeito de letras coladas/encavaladas).
+  - Utilize SEMPRE:
+    - `TextOptions.TextFormattingMode="Ideal"`
+    - `TextOptions.TextRenderingMode="Auto"`
+    - `TextOptions.TextHintingMode="Fixed"`
+    - `RenderOptions.ClearTypeHint="Auto"`
+    - `UseLayoutRounding="True"` e `SnapsToDevicePixels="True"`
+  - Isso garante que o motor do WPF calcule as curvas vetoriais das fontes e dos glifos *Segoe Fluent Icons* na resolução exata da escala final, mantendo nitidez absoluta de 38px a 80px e espaçamento suave (subpixel kerning).
 
 ## 3. Inicialização e Execução na Área de Trabalho Interativa
 - **Ambiente de Sandbox e Job Objects**:
@@ -50,3 +57,16 @@ Ao desenvolver e manter os módulos de Shell, AppBar, Interface e Serviços do W
   - Listas horizontais em `ScrollViewer` devem interceptar `PreviewMouseWheel` e acionar `scroller.ScrollToHorizontalOffset(...)` para navegação fluida com a rodinha do mouse.
 - **Prevenção de Ambiguidade de Tipos WPF vs WinForms**:
   - Em projetos híbridos WPF/WinForms, qualifique explicitamente tipos ambíguos (ex: `System.Windows.Controls.Panel`) e use aliases como `using Point = System.Windows.Point;`.
+
+## 6. Padrões de Ícones da Dock e Ações Nativas do Windows 11
+- **Harmonização de Fundo e Bordas dos Ícones**:
+  - Nenhum botão da barra (incluindo o Botão Iniciar e o Cluster de Quick Settings) deve possuir fundo escuro estático ou borda fixa em repouso.
+  - Estado Padrão: `Background="Transparent"`, `BorderBrush="Transparent"` e `BorderThickness="0"`.
+  - Estado de Hover: Exibe suavemente a pílula de destaque com `Background="{DynamicResource PillHoverBrush}"`, `BorderBrush="{DynamicResource BarBorderBrush}"` e `BorderThickness="1"`.
+  - Estado Pressionado: `Background="{DynamicResource PillActiveBrush}"`.
+- **Gatilhos Nativos do Windows 11 (Quick Settings & Calendário)**:
+  - O Cluster de Quick Settings (Bateria, Rede e Som) deve ser unificado como um único elemento clicável que aciona o atalho nativo `Win + A` (`Win32Interop.OpenQuickSettings()`), abrindo o flyout do Windows 11.
+  - O widget de Relógio/Data da dock deve interceptar o clique com botão esquerdo e acionar `Win + N` (`Win32Interop.OpenNotifications()`), abrindo instantaneamente o painel nativo de Calendário e Notificações do sistema operacional.
+- **Modo de Barra Transparente**:
+  - A concha da `TaskbarWindow` deve manter `AllowsTransparency="True"` e `Background="Transparent"` sem tags legadas de `WindowChrome`.
+  - O container principal `MainDockBorder` deve usar recursos dinâmicos (`EffectiveBarBackgroundBrush`, `EffectiveBarBorderBrush`, `EffectiveBarBorderThickness`), permitindo alternar em tempo real entre a barra contínua e a transparência total que destaca apenas os ícones e widgets flutuantes.

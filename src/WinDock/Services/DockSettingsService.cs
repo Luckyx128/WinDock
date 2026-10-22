@@ -89,6 +89,54 @@ public sealed class DockSettingsService : IDockSettingsService
             CardBackgroundColorHex = "#162E23",
             BlurRadius = 20.0,
             Opacity = 0.95
+        },
+        new()
+        {
+            Id = "sunset-crimson",
+            Name = "Sunset Crimson",
+            BackgroundColorHex = "#E61A0C11",
+            BorderColorHex = "#33FB7185",
+            AccentColorHex = "#FB7185",
+            TextColorHex = "#FFF1F2",
+            CardBackgroundColorHex = "#2B141C",
+            BlurRadius = 20.0,
+            Opacity = 0.95
+        },
+        new()
+        {
+            Id = "tokyo-night",
+            Name = "Tokyo Night",
+            BackgroundColorHex = "#E616161E",
+            BorderColorHex = "#337AA2F7",
+            AccentColorHex = "#7AA2F7",
+            TextColorHex = "#C0CAF5",
+            CardBackgroundColorHex = "#1F2335",
+            BlurRadius = 20.0,
+            Opacity = 0.95
+        },
+        new()
+        {
+            Id = "nordic-frost",
+            Name = "Nordic Frost",
+            BackgroundColorHex = "#E6182026",
+            BorderColorHex = "#3388C0D0",
+            AccentColorHex = "#88C0D0",
+            TextColorHex = "#ECEFF4",
+            CardBackgroundColorHex = "#242E38",
+            BlurRadius = 20.0,
+            Opacity = 0.95
+        },
+        new()
+        {
+            Id = "solar-amber",
+            Name = "Solar Amber",
+            BackgroundColorHex = "#E61A1409",
+            BorderColorHex = "#33F59E0B",
+            AccentColorHex = "#F59E0B",
+            TextColorHex = "#FFFBEB",
+            CardBackgroundColorHex = "#2E2310",
+            BlurRadius = 20.0,
+            Opacity = 0.95
         }
     };
 

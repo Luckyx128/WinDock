@@ -7,6 +7,7 @@ public sealed class DockSettings
 {
     public BarEdge Edge { get; set; } = BarEdge.Bottom;
     public double BarHeightDip { get; set; } = 48.0;
+    public bool IsBarTransparent { get; set; } = false;
     public bool AutoHideNativeTaskbar { get; set; } = true;
     public bool AutoHideOnFullscreen { get; set; } = true;
     public bool ShowStartButton { get; set; } = true;

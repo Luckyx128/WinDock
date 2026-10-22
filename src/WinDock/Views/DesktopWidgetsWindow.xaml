@@ -16,10 +16,11 @@
         ResizeMode="NoResize"
         UseLayoutRounding="True"
         SnapsToDevicePixels="True"
-        TextOptions.TextFormattingMode="Display"
-        TextOptions.TextRenderingMode="ClearType"
-        RenderOptions.ClearTypeHint="Enabled"
-        FontFamily="Segoe UI Variable Text, Segoe UI, sans-serif"
+        TextOptions.TextFormattingMode="Ideal"
+        TextOptions.TextRenderingMode="Auto"
+        TextOptions.TextHintingMode="Fixed"
+        RenderOptions.ClearTypeHint="Auto"
+        FontFamily="{DynamicResource MainAppFont}"
         FontWeight="Normal">
 
     <Window.Resources>
@@ -137,7 +138,7 @@
                                         <!-- Fallback placeholder se CoverImage for nula -->
                                         <Border Background="#161B26">
                                             <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="6">
-                                                <TextBlock Text="🎮" FontSize="24" HorizontalAlignment="Center" Opacity="0.4" Margin="0,0,0,4" />
+                                                <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="&#xE7FC;" FontSize="24" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center" Opacity="0.4" Margin="0,0,0,4" />
                                                 <TextBlock Text="{Binding Name}"
                                                            FontSize="9"
                                                            Foreground="{DynamicResource TextSecondaryBrush}"
@@ -191,9 +192,9 @@
                                         VerticalAlignment="Center"
                                         Opacity="0"
                                         IsHitTestVisible="False">
-                                    <TextBlock Text="▶"
-                                               FontSize="14"
-                                               FontWeight="Bold"
+                                    <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}"
+                                               Text="&#xE768;"
+                                               FontSize="13"
                                                Foreground="{DynamicResource AccentGreenBrush}"
                                                HorizontalAlignment="Center"
                                                VerticalAlignment="Center"
@@ -510,19 +511,21 @@
                         </Grid>
 
                         <TextBlock Text="{Binding MediaTitle}"
-                                   FontSize="12.5"
-                                   FontWeight="SemiBold"
+                                   FontFamily="{DynamicResource CompactFontFamily}"
+                                   FontSize="12"
+                                   FontWeight="Normal"
                                    Foreground="{DynamicResource TextPrimaryBrush}"
                                    TextTrimming="CharacterEllipsis"
                                    Margin="0,0,0,2" />
 
                         <TextBlock Text="{Binding MediaSubTitle}"
-                                   FontSize="10.5"
+                                   FontFamily="{DynamicResource CompactFontFamily}"
+                                   FontSize="10"
                                    Foreground="{DynamicResource TextSecondaryBrush}"
                                    TextTrimming="CharacterEllipsis"
                                    Margin="0,0,0,10" />
 
-                        <!-- Controles de Reprodução -->
+                        <!-- Controles de Reprodução com Ícones Nativos do Windows (Segoe Fluent Icons) -->
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
@@ -530,24 +533,82 @@
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
 
+                            <!-- Anterior -->
                             <Button Grid.Column="0"
                                     Style="{StaticResource WidgetPillButtonStyle}"
                                     Command="{Binding PreviousTrackCommand}"
                                     Margin="0,0,6,0"
-                                    Padding="10,4"
-                                    Content="⏮" />
+                                    Padding="11,5"
+                                    ToolTip="Faixa Anterior">
+                                <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}"
+                                           Text="&#xE892;"
+                                           FontSize="11.5"
+                                           Foreground="{DynamicResource TextPrimaryBrush}" />
+                            </Button>
+
+                            <!-- Play / Pause -->
                             <Button Grid.Column="1"
-                                    Style="{StaticResource WidgetPillButtonStyle}"
                                     Command="{Binding PlayPauseCommand}"
                                     Margin="0,0,6,0"
-                                    Padding="14,4"
-                                    Content="⏯ Play / Pause" />
+                                    Padding="14,5">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource WidgetPillButtonStyle}">
+                                        <Setter Property="ToolTip" Value="Reproduzir" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsMediaPlaying}" Value="True">
+                                                <Setter Property="ToolTip" Value="Pausar" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}"
+                                               FontSize="12"
+                                               Foreground="{DynamicResource TextPrimaryBrush}"
+                                               Margin="0,0,6,0"
+                                               VerticalAlignment="Center">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Text" Value="&#xE768;" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsMediaPlaying}" Value="True">
+                                                        <Setter Property="Text" Value="&#xE769;" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                    <TextBlock FontFamily="{DynamicResource CompactFontFamily}"
+                                               FontSize="10"
+                                               FontWeight="SemiBold"
+                                               Foreground="{DynamicResource TextPrimaryBrush}"
+                                               VerticalAlignment="Center">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Text" Value="Reproduzir" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsMediaPlaying}" Value="True">
+                                                        <Setter Property="Text" Value="Pausar" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </StackPanel>
+                            </Button>
+
+                            <!-- Próximo -->
                             <Button Grid.Column="2"
                                     Style="{StaticResource WidgetPillButtonStyle}"
                                     Command="{Binding NextTrackCommand}"
                                     Margin="0,0,6,0"
-                                    Padding="10,4"
-                                    Content="⏭" />
+                                    Padding="11,5"
+                                    ToolTip="Próxima Faixa">
+                                <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}"
+                                           Text="&#xE893;"
+                                           FontSize="11.5"
+                                           Foreground="{DynamicResource TextPrimaryBrush}" />
+                            </Button>
                         </Grid>
                     </StackPanel>
                 </Grid>
@@ -836,14 +897,16 @@
                 <DropShadowEffect BlurRadius="20" ShadowDepth="4" Direction="270" Color="#000000" Opacity="0.65" />
             </Border.Effect>
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                <TextBlock Text="📐" FontSize="14" Margin="0,0,8,0" VerticalAlignment="Center" />
+                <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="&#xE7B7;" FontSize="14" Foreground="{DynamicResource AccentCyanBrush}" Margin="0,0,8,0" VerticalAlignment="Center" />
                 <StackPanel VerticalAlignment="Center" Margin="0,0,18,0">
                     <TextBlock Text="ORGANIZAÇÃO LIVRE DOS WIDGETS"
-                               FontSize="10.5"
+                               FontFamily="{DynamicResource CompactFontFamily}"
+                               FontSize="10"
                                FontWeight="Bold"
                                Foreground="{DynamicResource AccentCyanBrush}" />
                     <TextBlock Text="Arraste qualquer card para posicionar livremente • Alinhamento Snap-to-Grid (20px)"
-                               FontSize="9"
+                               FontFamily="{DynamicResource CompactFontFamily}"
+                               FontSize="8.5"
                                Foreground="{DynamicResource TextSecondaryBrush}" />
                 </StackPanel>
 
@@ -853,8 +916,18 @@
                         Padding="12,5" Margin="0,0,8,0"
                         ToolTip="Restaurar layout e posições padrão dos widgets">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <TextBlock Text="↺" FontSize="11" Margin="0,0,5,0" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" />
-                        <TextBlock Text="Restaurar Padrão" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}"
+                                   Text="&#xE72C;"
+                                   FontSize="10.5"
+                                   Margin="0,0,6,0"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   VerticalAlignment="Center" />
+                        <TextBlock Text="Restaurar Padrão"
+                                   FontFamily="{DynamicResource CompactFontFamily}"
+                                   FontSize="9.5"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   VerticalAlignment="Center" />
                     </StackPanel>
                 </Button>
 
@@ -864,8 +937,19 @@
                         Padding="14,5"
                         ToolTip="Concluir e fechar modo de edição">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <TextBlock Text="✓" FontSize="11" Margin="0,0,5,0" FontWeight="Bold" Foreground="{DynamicResource AccentCyanBrush}" />
-                        <TextBlock Text="Concluir Edição" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource AccentCyanBrush}" />
+                        <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}"
+                                   Text="&#xE73E;"
+                                   FontSize="11"
+                                   FontWeight="Bold"
+                                   Margin="0,0,6,0"
+                                   Foreground="{DynamicResource AccentCyanBrush}"
+                                   VerticalAlignment="Center" />
+                        <TextBlock Text="Concluir Edição"
+                                   FontFamily="{DynamicResource CompactFontFamily}"
+                                   FontSize="10"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource AccentCyanBrush}"
+                                   VerticalAlignment="Center" />
                     </StackPanel>
                 </Button>
             </StackPanel>

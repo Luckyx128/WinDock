@@ -126,7 +126,7 @@ public partial class CustomizationWindow : Window
                               q.Contains("exec") || q.Contains("exe") || q.Contains("lnk") || q.Contains("adicion");
 
         bool matchThemes = q.Contains("tem") || q.Contains("cor") || q.Contains("accent") || q.Contains("palet") ||
-                           q.Contains("estil") || q.Contains("dark") || q.Contains("glass");
+                           q.Contains("estil") || q.Contains("dark") || q.Contains("glass") || q.Contains("transp");
 
         bool matchBehavior = q.Contains("comp") || q.Contains("pos") || q.Contains("top") || q.Contains("bas") ||
                              q.Contains("barr") || q.Contains("nativ") || q.Contains("sist");

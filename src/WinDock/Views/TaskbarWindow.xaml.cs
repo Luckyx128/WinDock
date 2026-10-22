@@ -311,10 +311,21 @@ public partial class TaskbarWindow : Window
         else
         {
             ResetDockItemDrag();
-            if (sender is FrameworkElement fe && fe.DataContext is DockAppItem app)
+            if (sender is FrameworkElement fe)
             {
-                App.LogDiagnostic($"[PreviewMouseUp] Executing ClickCommand for app: {app.Title}");
-                app.ClickCommand?.Execute(null);
+                if (fe.DataContext is DockAppItem app)
+                {
+                    App.LogDiagnostic($"[PreviewMouseUp] Executing ClickCommand for app: {app.Title}");
+                    app.ClickCommand?.Execute(null);
+                }
+                else if (fe.DataContext is DockWidgetItem widget)
+                {
+                    if (string.Equals(widget.Id, "clock", StringComparison.OrdinalIgnoreCase))
+                    {
+                        App.LogDiagnostic("[PreviewMouseUp] Clock widget clicked: opening Windows 11 notifications/calendar");
+                        _viewModel.OpenNotificationsCommand?.Execute(null);
+                    }
+                }
             }
         }
     }
