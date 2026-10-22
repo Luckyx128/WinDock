@@ -74,8 +74,27 @@ public partial class App : System.Windows.Application
         var dockSettingsService = new DockSettingsService();
         LogDiagnostic("[OnStartup] Services created.");
 
-        // Ensure native taskbar is always restored if process exits unexpectedly
-        AppDomain.CurrentDomain.ProcessExit += (_, _) => SafeRestoreTaskbar();
+        // Ensure native taskbar is always restored and customizations saved if process exits unexpectedly
+        AppDomain.CurrentDomain.ProcessExit += (_, _) =>
+        {
+            try
+            {
+                _mainViewModel?.SaveAllCustomizationsToDisk();
+            }
+            catch { }
+            SafeRestoreTaskbar();
+        };
+
+        SessionEnding += (_, args) =>
+        {
+            LogDiagnostic("[SessionEnding] Reason: " + args.ReasonSessionEnding);
+            try
+            {
+                _mainViewModel?.SaveAllCustomizationsToDisk();
+            }
+            catch { }
+            SafeRestoreTaskbar();
+        };
 
         // Automatically hide the native Windows taskbar on startup so WinDock takes its exact place
         try
@@ -146,6 +165,11 @@ public partial class App : System.Windows.Application
     protected override void OnExit(ExitEventArgs e)
     {
         LogDiagnostic("[OnExit] ExitCode: " + e.ApplicationExitCode);
+        try
+        {
+            _mainViewModel?.SaveAllCustomizationsToDisk();
+        }
+        catch { }
         SafeRestoreTaskbar();
         _mainViewModel?.Dispose();
         base.OnExit(e);

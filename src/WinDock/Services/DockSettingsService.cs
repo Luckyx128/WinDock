@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using WinDock.Models;
@@ -375,11 +376,23 @@ public sealed class DockSettingsService : IDockSettingsService
         settings.Theme ??= PredefinedThemes[0];
         settings.DockOrderKeys ??= new List<string>();
 
-        if (string.IsNullOrWhiteSpace(settings.SelectedThemeId))
+        if (string.IsNullOrWhiteSpace(settings.SelectedThemeId) && settings.Theme != null)
         {
             settings.SelectedThemeId = settings.Theme.Id ?? "dark-modern";
         }
-        if (string.IsNullOrWhiteSpace(settings.SelectedAccentHex))
+
+        if (!string.IsNullOrWhiteSpace(settings.SelectedThemeId))
+        {
+            var matchedTheme = PredefinedThemes.FirstOrDefault(t =>
+                string.Equals(t.Id, settings.SelectedThemeId, StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(t.Id.Replace("-", "_"), settings.SelectedThemeId.Replace("-", "_"), StringComparison.OrdinalIgnoreCase));
+            if (matchedTheme != null)
+            {
+                settings.Theme = matchedTheme;
+            }
+        }
+
+        if (string.IsNullOrWhiteSpace(settings.SelectedAccentHex) && settings.Theme != null)
         {
             settings.SelectedAccentHex = settings.Theme.AccentColorHex ?? "#007ACC";
         }

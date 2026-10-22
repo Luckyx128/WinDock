@@ -869,6 +869,9 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             }
         });
 
+        // Populate open windows and pinned apps BEFORE loading customizations so candidates are already present
+        RefreshOpenWindowsAndDockApps();
+
         // Restore and apply all saved user customizations (Theme, Accent, Edge, Widgets & Dock Order)
         LoadSavedCustomizations();
 
@@ -1577,6 +1580,21 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
 
             settings.SelectedThemeId = CurrentTheme?.Id ?? "dark-modern";
             settings.SelectedAccentHex = CurrentAccent?.ColorHex ?? "#007ACC";
+            if (CurrentTheme != null)
+            {
+                settings.Theme = new DockTheme
+                {
+                    Id = CurrentTheme.Id,
+                    Name = CurrentTheme.Name,
+                    BackgroundColorHex = CurrentTheme.BarBackgroundColor.ToString(),
+                    BorderColorHex = CurrentTheme.BarBorderColor.ToString(),
+                    AccentColorHex = CurrentAccent?.ColorHex ?? CurrentTheme.DefaultAccent.ToString(),
+                    TextColorHex = "#FFFFFFFF",
+                    CardBackgroundColorHex = CurrentTheme.WindowCardColor.ToString(),
+                    BlurRadius = 20,
+                    Opacity = 0.95
+                };
+            }
 
             settings.EnabledWidgets.Clear();
             foreach (var widget in DockWidgets)
@@ -2803,15 +2821,19 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         {
             return $"pinned:{item.ShortcutId}";
         }
-        if (item.WindowHandle != IntPtr.Zero)
-        {
-            return $"hwnd:{item.WindowHandle.ToInt64()}";
-        }
         if (!string.IsNullOrWhiteSpace(item.ExecutablePath))
         {
             return $"exe:{item.ExecutablePath.ToLowerInvariant()}";
         }
-        return $"proc:{item.ProcessName.ToLowerInvariant()}";
+        if (!string.IsNullOrWhiteSpace(item.ProcessName))
+        {
+            return $"proc:{item.ProcessName.ToLowerInvariant()}";
+        }
+        if (item.WindowHandle != IntPtr.Zero)
+        {
+            return $"hwnd:{item.WindowHandle.ToInt64()}";
+        }
+        return $"title:{item.Title.ToLowerInvariant()}";
     }
 
     /// <summary>
@@ -2948,26 +2970,26 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         }
 
         var orderedStrip = new List<IDockOrderableItem>();
-        var activeKeys = new List<string>();
 
+        // 1. Place candidates according to their persistent custom order in _customDockOrderKeys
         foreach (var key in _customDockOrderKeys)
         {
             if (candidateByKey.TryGetValue(key, out var item))
             {
                 orderedStrip.Add(item);
-                activeKeys.Add(key);
                 candidateByKey.Remove(key);
             }
         }
 
+        // 2. Any new candidates not yet tracked in _customDockOrderKeys are appended without losing existing keys
         foreach (var remaining in candidateByKey.Values)
         {
             orderedStrip.Add(remaining);
-            activeKeys.Add(remaining.DockOrderKey);
+            if (!_customDockOrderKeys.Contains(remaining.DockOrderKey, StringComparer.OrdinalIgnoreCase))
+            {
+                _customDockOrderKeys.Add(remaining.DockOrderKey);
+            }
         }
-
-        _customDockOrderKeys.Clear();
-        _customDockOrderKeys.AddRange(activeKeys);
 
         SyncDockStripItems(orderedStrip);
     }
@@ -3989,6 +4011,12 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         {
             return;
         }
+
+        try
+        {
+            SaveAllCustomizationsToDisk();
+        }
+        catch { }
 
         _isDisposed = true;
         _fastTimer.Stop();

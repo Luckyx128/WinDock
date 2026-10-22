@@ -233,8 +233,9 @@ public partial class DesktopWidgetsWindow : Window
             double finalLeft = Math.Clamp(snappedLeft, 10.0, maxLeft);
             double finalTop = Math.Clamp(snappedTop, 10.0, maxTop);
 
-            Canvas.SetLeft(_draggedCard, finalLeft);
-            Canvas.SetTop(_draggedCard, finalTop);
+            // Use SetCurrentValue to preserve TwoWay XAML DataBindings per AGENTS.md Rule 4
+            _draggedCard.SetCurrentValue(Canvas.LeftProperty, finalLeft);
+            _draggedCard.SetCurrentValue(Canvas.TopProperty, finalTop);
 
             UpdateWidgetCoordinates(_draggedCard.Tag as string, finalLeft, finalTop);
             e.Handled = true;
@@ -256,6 +257,9 @@ public partial class DesktopWidgetsWindow : Window
 
             _isDraggingCard = false;
             _draggedCard = null;
+
+            // Ensure coordinates are persistently saved to disk immediately
+            _viewModel.SaveAllCustomizationsToDisk();
 
             PinToDesktopLayer();
             e.Handled = true;
