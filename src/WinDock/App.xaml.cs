@@ -72,6 +72,7 @@ public partial class App : System.Windows.Application
         var aiUsageService = new AiUsageService();
         var discordService = new DiscordStatusService();
         var dockSettingsService = new DockSettingsService();
+        LogDiagnostic("[OnStartup] Services created.");
 
         // Ensure native taskbar is always restored if process exits unexpectedly
         AppDomain.CurrentDomain.ProcessExit += (_, _) => SafeRestoreTaskbar();
@@ -80,10 +81,11 @@ public partial class App : System.Windows.Application
         try
         {
             _nativeTaskbarService.HideNativeTaskbar();
+            LogDiagnostic("[OnStartup] HideNativeTaskbar called.");
         }
-        catch
+        catch (Exception ex)
         {
-            // Ignore handle issues on early startup
+            LogDiagnostic($"[OnStartup] HideNativeTaskbar ex: {ex}");
         }
 
         _mainViewModel = new MainViewModel(
@@ -96,11 +98,13 @@ public partial class App : System.Windows.Application
             aiUsageService,
             discordService,
             dockSettingsService);
+        LogDiagnostic("[OnStartup] MainViewModel created.");
 
         // Listen for user opening customization settings
         _mainViewModel.OpenCustomizationRequested += OnOpenCustomizationRequested;
 
         _widgetsWindow = new DesktopWidgetsWindow(_mainViewModel, _appBarService);
+        LogDiagnostic("[OnStartup] DesktopWidgetsWindow created.");
         // Clean startup: desktop widgets window starts hidden if AreWidgetsVisible is false
         if (_mainViewModel.AreWidgetsVisible)
         {
@@ -109,10 +113,13 @@ public partial class App : System.Windows.Application
             _widgetsWindow.Show();
             _widgetsWindow.RepositionForBarEdge(_mainViewModel.CurrentEdge, _mainViewModel.BarHeightDip);
             _widgetsWindow.PinToDesktopLayer();
+            LogDiagnostic("[OnStartup] DesktopWidgetsWindow shown.");
         }
 
         _taskbarWindow = new TaskbarWindow(_mainViewModel, _appBarService, _widgetsWindow);
+        LogDiagnostic("[OnStartup] TaskbarWindow created.");
         _taskbarWindow.Show();
+        LogDiagnostic("[OnStartup] TaskbarWindow.Show() called.");
     }
 
     private void OnOpenCustomizationRequested()

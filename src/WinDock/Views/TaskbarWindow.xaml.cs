@@ -4,6 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
+using WinDock.Interop;
 using WinDock.Models;
 using WinDock.ViewModels;
 using Point = System.Windows.Point;
@@ -71,28 +72,39 @@ public partial class TaskbarWindow : Window
 
     /// <summary>
     /// Requirement (3): FULLSCREEN AUTO-HIDE FIX.
-    /// When true (e.g. fullscreen game or fullscreen YouTube video), hide TaskbarWindow (Topmost = false; Visibility = Visibility.Collapsed)
-    /// so it NEVER stays on top of fullscreen games or videos!
-    /// When false, restore TaskbarWindow (Visibility = Visibility.Visible; Topmost = true).
+    /// When true (e.g. fullscreen game or fullscreen YouTube video), send TaskbarWindow to bottom (Topmost = false; HWND_BOTTOM)
+    /// so it NEVER stays on top of fullscreen games or videos, while keeping work area reservation intact!
+    /// When false, restore TaskbarWindow (Topmost = true; HWND_TOPMOST; RegisterOrUpdateBar()).
     /// </summary>
     private void OnFullscreenStateChanged(object? sender, bool isFullscreen)
     {
+        var helper = new WindowInteropHelper(this);
+        IntPtr hwnd = helper.Handle != IntPtr.Zero ? helper.Handle : helper.EnsureHandle();
+
         if (isFullscreen)
         {
-            if (Visibility != Visibility.Collapsed)
+            Topmost = false;
+            if (hwnd != IntPtr.Zero)
             {
-                Topmost = false;
-                Visibility = Visibility.Collapsed;
+                Win32Interop.SetWindowPos(
+                    hwnd,
+                    Win32Interop.HWND_BOTTOM,
+                    0, 0, 0, 0,
+                    Win32Interop.SWP_NOMOVE | Win32Interop.SWP_NOSIZE | Win32Interop.SWP_NOACTIVATE);
             }
         }
         else
         {
-            if (Visibility != Visibility.Visible)
+            Topmost = true;
+            if (hwnd != IntPtr.Zero)
             {
-                Visibility = Visibility.Visible;
-                Topmost = true;
-                RegisterOrUpdateBar();
+                Win32Interop.SetWindowPos(
+                    hwnd,
+                    Win32Interop.HWND_TOPMOST,
+                    0, 0, 0, 0,
+                    Win32Interop.SWP_NOMOVE | Win32Interop.SWP_NOSIZE | Win32Interop.SWP_NOACTIVATE);
             }
+            RegisterOrUpdateBar();
         }
     }
 
