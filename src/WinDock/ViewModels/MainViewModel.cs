@@ -524,6 +524,14 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     private bool _showSystemTrayCluster = true;
     private SystemTrayStatus _systemTrayStatus = new();
 
+    private bool _showDesktopHardwareWidget = true;
+    private bool _showDesktopMediaWidget = true;
+    private bool _showDesktopSteamWidget = true;
+    private bool _showDesktopDiscordWidget = true;
+    private bool _showDesktopAiWidget = true;
+    private double _desktopWidgetsWidthDip = 380.0;
+    private bool _isDesktopWidgetEditMode = false;
+
     private string _currentTimeText = DateTime.Now.ToString("HH:mm");
     private string _currentSecondsText = DateTime.Now.ToString("ss");
     private string _currentDateText = DateTime.Now.ToString("ddd, dd MMM");
@@ -668,6 +676,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     public ICommand ApplyThemeCommand { get; }
     public ICommand ApplyAccentCommand { get; }
     public ICommand SetBarHeightCommand { get; }
+    public ICommand ToggleDesktopWidgetEditModeCommand { get; }
 
     public MainViewModel(
         IAppBarService appBarService,
@@ -788,6 +797,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             else if (param is int i) BarHeightDip = i;
             else if (param is string s && double.TryParse(s, out double parsed)) BarHeightDip = parsed;
         });
+        ToggleDesktopWidgetEditModeCommand = new RelayCommand(() => IsDesktopWidgetEditMode = !IsDesktopWidgetEditMode);
 
         // Initialize Themes & Accents
         InitializeThemesAndAccents();
@@ -1253,6 +1263,21 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             _showSystemTrayCluster = settings.ShowSystemTrayCluster;
             OnPropertyChanged(nameof(ShowSystemTrayCluster));
 
+            _showDesktopHardwareWidget = settings.ShowDesktopHardwareWidget;
+            OnPropertyChanged(nameof(ShowDesktopHardwareWidget));
+            _showDesktopMediaWidget = settings.ShowDesktopMediaWidget;
+            OnPropertyChanged(nameof(ShowDesktopMediaWidget));
+            _showDesktopSteamWidget = settings.ShowDesktopSteamWidget;
+            OnPropertyChanged(nameof(ShowDesktopSteamWidget));
+            _showDesktopDiscordWidget = settings.ShowDesktopDiscordWidget;
+            OnPropertyChanged(nameof(ShowDesktopDiscordWidget));
+            _showDesktopAiWidget = settings.ShowDesktopAiWidget;
+            OnPropertyChanged(nameof(ShowDesktopAiWidget));
+            _desktopWidgetsWidthDip = Math.Clamp(settings.DesktopWidgetsWidthDip > 0 ? settings.DesktopWidgetsWidthDip : 380.0, 320.0, 600.0);
+            OnPropertyChanged(nameof(DesktopWidgetsWidthDip));
+            _isDesktopWidgetEditMode = settings.IsDesktopWidgetEditMode;
+            OnPropertyChanged(nameof(IsDesktopWidgetEditMode));
+
             // 3. Theme & Accent
             if (!string.IsNullOrWhiteSpace(settings.SelectedThemeId))
             {
@@ -1330,6 +1355,8 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         }
     }
 
+    public void LoadCustomizationsFromDisk() => LoadSavedCustomizations();
+
     public void SaveAllCustomizationsToDisk()
     {
         if (_isLoadingCustomizations || _isDisposed)
@@ -1345,6 +1372,13 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             settings.AreDesktopWidgetsVisible = AreWidgetsVisible;
             settings.ShowStartButton = ShowStartButton;
             settings.ShowSystemTrayCluster = ShowSystemTrayCluster;
+            settings.ShowDesktopHardwareWidget = ShowDesktopHardwareWidget;
+            settings.ShowDesktopMediaWidget = ShowDesktopMediaWidget;
+            settings.ShowDesktopSteamWidget = ShowDesktopSteamWidget;
+            settings.ShowDesktopDiscordWidget = ShowDesktopDiscordWidget;
+            settings.ShowDesktopAiWidget = ShowDesktopAiWidget;
+            settings.DesktopWidgetsWidthDip = DesktopWidgetsWidthDip;
+            settings.IsDesktopWidgetEditMode = IsDesktopWidgetEditMode;
             settings.SelectedThemeId = CurrentTheme?.Id ?? "dark-modern";
             settings.SelectedAccentHex = CurrentAccent?.ColorHex ?? "#007ACC";
 
@@ -1510,6 +1544,105 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             if (_showSystemTrayCluster != value)
             {
                 _showSystemTrayCluster = value;
+                OnPropertyChanged();
+                SaveAllCustomizationsToDisk();
+            }
+        }
+    }
+
+    public bool ShowDesktopHardwareWidget
+    {
+        get => _showDesktopHardwareWidget;
+        set
+        {
+            if (_showDesktopHardwareWidget != value)
+            {
+                _showDesktopHardwareWidget = value;
+                OnPropertyChanged();
+                SaveAllCustomizationsToDisk();
+            }
+        }
+    }
+
+    public bool ShowDesktopMediaWidget
+    {
+        get => _showDesktopMediaWidget;
+        set
+        {
+            if (_showDesktopMediaWidget != value)
+            {
+                _showDesktopMediaWidget = value;
+                OnPropertyChanged();
+                SaveAllCustomizationsToDisk();
+            }
+        }
+    }
+
+    public bool ShowDesktopSteamWidget
+    {
+        get => _showDesktopSteamWidget;
+        set
+        {
+            if (_showDesktopSteamWidget != value)
+            {
+                _showDesktopSteamWidget = value;
+                OnPropertyChanged();
+                SaveAllCustomizationsToDisk();
+            }
+        }
+    }
+
+    public bool ShowDesktopDiscordWidget
+    {
+        get => _showDesktopDiscordWidget;
+        set
+        {
+            if (_showDesktopDiscordWidget != value)
+            {
+                _showDesktopDiscordWidget = value;
+                OnPropertyChanged();
+                SaveAllCustomizationsToDisk();
+            }
+        }
+    }
+
+    public bool ShowDesktopAiWidget
+    {
+        get => _showDesktopAiWidget;
+        set
+        {
+            if (_showDesktopAiWidget != value)
+            {
+                _showDesktopAiWidget = value;
+                OnPropertyChanged();
+                SaveAllCustomizationsToDisk();
+            }
+        }
+    }
+
+    public double DesktopWidgetsWidthDip
+    {
+        get => _desktopWidgetsWidthDip;
+        set
+        {
+            double clamped = Math.Clamp(value, 320.0, 600.0);
+            if (Math.Abs(_desktopWidgetsWidthDip - clamped) > 0.001)
+            {
+                _desktopWidgetsWidthDip = clamped;
+                OnPropertyChanged();
+                SaveAllCustomizationsToDisk();
+            }
+        }
+    }
+
+    public bool IsDesktopWidgetEditMode
+    {
+        get => _isDesktopWidgetEditMode;
+        set
+        {
+            if (_isDesktopWidgetEditMode != value)
+            {
+                _isDesktopWidgetEditMode = value;
                 OnPropertyChanged();
                 SaveAllCustomizationsToDisk();
             }

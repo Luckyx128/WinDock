@@ -44,4 +44,12 @@ public sealed class DockSettings
         ["clock"] = WidgetSize.Size1x2
     };
     public bool AreDesktopWidgetsPinned { get; set; } = true;
+
+    public bool ShowDesktopHardwareWidget { get; set; } = true;
+    public bool ShowDesktopMediaWidget { get; set; } = true;
+    public bool ShowDesktopSteamWidget { get; set; } = true;
+    public bool ShowDesktopDiscordWidget { get; set; } = true;
+    public bool ShowDesktopAiWidget { get; set; } = true;
+    public double DesktopWidgetsWidthDip { get; set; } = 380.0;
+    public bool IsDesktopWidgetEditMode { get; set; } = false;
 }
