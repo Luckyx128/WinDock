@@ -6,6 +6,8 @@ using System.Windows.Interop;
 using WinDock.Interop;
 using WinDock.Models;
 using WinDock.ViewModels;
+using Point = System.Windows.Point;
+using MouseEventArgs = System.Windows.Input.MouseEventArgs;
 
 namespace WinDock.Views;
 
@@ -14,6 +16,10 @@ public partial class DesktopWidgetsWindow : Window
     private readonly MainViewModel _viewModel;
     private readonly IAppBarService _appBarService;
     private bool _hasUserDraggedPosition;
+    private bool _isResizing;
+    private Point _resizeStartPoint;
+    private double _resizeStartWidth;
+    private double _resizeStartLeft;
 
     public DesktopWidgetsWindow(MainViewModel viewModel, IAppBarService appBarService)
     {
@@ -134,7 +140,7 @@ public partial class DesktopWidgetsWindow : Window
             ? barHeightDip + verticalMargin
             : verticalMargin;
 
-        Height = Math.Min(740.0, Math.Max(480.0, screenHeight - barHeightDip - (verticalMargin * 2)));
+        Height = Math.Max(480.0, screenHeight - barHeightDip - (verticalMargin * 2));
 
         PinToDesktopLayer();
     }
@@ -156,12 +162,81 @@ public partial class DesktopWidgetsWindow : Window
         }
     }
 
+    private void WidgetCard_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (e.ButtonState == MouseButtonState.Pressed && _viewModel.IsDesktopWidgetEditMode)
+        {
+            try
+            {
+                _hasUserDraggedPosition = true;
+                DragMove();
+                PinToDesktopLayer();
+            }
+            catch
+            {
+            }
+        }
+    }
+
+    private void LeftResizeGrip_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (e.ButtonState == MouseButtonState.Pressed)
+        {
+            _isResizing = true;
+            _resizeStartPoint = PointToScreen(e.GetPosition(this));
+            _resizeStartWidth = _viewModel.DesktopWidgetsWidthDip;
+            _resizeStartLeft = Left;
+            (sender as UIElement)?.CaptureMouse();
+            e.Handled = true;
+        }
+    }
+
+    private void LeftResizeGrip_MouseMove(object sender, MouseEventArgs e)
+    {
+        if (_isResizing && e.LeftButton == MouseButtonState.Pressed)
+        {
+            Point currentPoint = PointToScreen(e.GetPosition(this));
+            double deltaX = _resizeStartPoint.X - currentPoint.X; // Dragging left increases width
+            double targetWidth = Math.Clamp(_resizeStartWidth + deltaX, 320.0, 600.0);
+            double actualDelta = targetWidth - _resizeStartWidth;
+
+            Left = _resizeStartLeft - actualDelta;
+            _viewModel.DesktopWidgetsWidthDip = targetWidth;
+            e.Handled = true;
+        }
+    }
+
+    private void LeftResizeGrip_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+    {
+        if (_isResizing)
+        {
+            _isResizing = false;
+            (sender as UIElement)?.ReleaseMouseCapture();
+            PinToDesktopLayer();
+            e.Handled = true;
+        }
+    }
+
+    private void ResetPosition_Click(object sender, RoutedEventArgs e)
+    {
+        _hasUserDraggedPosition = false;
+        RepositionForBarEdge(_viewModel.CurrentEdge, _viewModel.BarHeightDip);
+    }
+
     private void SteamScrollViewer_PreviewMouseWheel(object sender, MouseWheelEventArgs e)
     {
         if (sender is ScrollViewer scroller)
         {
             scroller.ScrollToHorizontalOffset(scroller.HorizontalOffset - (e.Delta * 0.6));
             e.Handled = true;
+        }
+    }
+
+    private void Window_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        if (e.WidthChanged && !_isResizing)
+        {
+            RepositionForBarEdge(_viewModel.CurrentEdge, _viewModel.BarHeightDip);
         }
     }
 }

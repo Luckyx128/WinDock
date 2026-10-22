@@ -2,8 +2,10 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="WinDock Desktop Widgets"
-        Width="360"
-        Height="740"
+        Width="{Binding DesktopWidgetsWidthDip, Mode=TwoWay}"
+        MinWidth="320"
+        MaxWidth="600"
+        SizeChanged="Window_SizeChanged"
         WindowStyle="None"
         AllowsTransparency="True"
         Background="Transparent"
@@ -29,6 +31,13 @@
             <Setter Property="CornerRadius" Value="14" />
             <Setter Property="Padding" Value="14,12" />
             <Setter Property="Margin" Value="0,0,0,10" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsDesktopWidgetEditMode}" Value="True">
+                    <Setter Property="BorderBrush" Value="{DynamicResource AccentCyanBrush}" />
+                    <Setter Property="BorderThickness" Value="1.5" />
+                    <Setter Property="Cursor" Value="SizeAll" />
+                </DataTrigger>
+            </Style.Triggers>
         </Style>
 
         <!-- Widget Action Pill Button Style -->
@@ -87,10 +96,11 @@
                 </Setter.Value>
             </Setter>
         </Style>
-        <!-- Steam Game Poster Card Button Style (92x138 - Aspect Ratio 2:3) -->
+
+        <!-- Steam Game Poster Card Button Style (118x177 - Aspect Ratio 2:3) -->
         <Style x:Key="SteamGameCardButtonStyle" TargetType="Button">
-            <Setter Property="Width" Value="92" />
-            <Setter Property="Height" Value="138" />
+            <Setter Property="Width" Value="118" />
+            <Setter Property="Height" Value="177" />
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderThickness" Value="0" />
             <Setter Property="Cursor" Value="Hand" />
@@ -101,8 +111,8 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
                         <Border x:Name="CardBorder"
-                                Width="92"
-                                Height="138"
+                                Width="118"
+                                Height="177"
                                 CornerRadius="8"
                                 BorderThickness="1"
                                 BorderBrush="{DynamicResource BarBorderBrush}"
@@ -120,13 +130,13 @@
                                         <!-- Fallback placeholder se CoverImage for nula -->
                                         <Border Background="#161B26">
                                             <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="6">
-                                                <TextBlock Text="🎮" FontSize="22" HorizontalAlignment="Center" Opacity="0.4" Margin="0,0,0,4" />
+                                                <TextBlock Text="🎮" FontSize="24" HorizontalAlignment="Center" Opacity="0.4" Margin="0,0,0,4" />
                                                 <TextBlock Text="{Binding Name}"
-                                                           FontSize="8.5"
+                                                           FontSize="9"
                                                            Foreground="{DynamicResource TextSecondaryBrush}"
                                                            TextWrapping="Wrap"
                                                            TextAlignment="Center"
-                                                           MaxHeight="48"
+                                                           MaxHeight="54"
                                                            TextTrimming="CharacterEllipsis" />
                                             </StackPanel>
                                         </Border>
@@ -137,36 +147,36 @@
                                     </Grid>
                                 </Border>
 
-                                <!-- b) Gradiente escuro no rodapé (altura 48, CornerRadius="0,0,8,8") com Nome do Jogo -->
-                                <Border Height="48"
+                                <!-- b) Gradiente escuro no rodapé com Nome do Jogo -->
+                                <Border Height="52"
                                         VerticalAlignment="Bottom"
                                         CornerRadius="0,0,8,8"
                                         IsHitTestVisible="False">
                                     <Border.Background>
                                         <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
                                             <GradientStop Color="#00000000" Offset="0.0" />
-                                            <GradientStop Color="#B0090D14" Offset="0.4" />
+                                            <GradientStop Color="#B0090D14" Offset="0.35" />
                                             <GradientStop Color="#E6090D14" Offset="1.0" />
                                         </LinearGradientBrush>
                                     </Border.Background>
                                     <TextBlock Text="{Binding Name}"
-                                               FontSize="9.5"
-                                               FontWeight="Medium"
+                                               FontSize="10"
+                                               FontWeight="SemiBold"
                                                Foreground="#F8FAFC"
                                                TextTrimming="CharacterEllipsis"
                                                VerticalAlignment="Bottom"
-                                               Margin="6,0,6,6">
+                                               Margin="7,0,7,7">
                                         <TextBlock.Effect>
-                                            <DropShadowEffect BlurRadius="4" ShadowDepth="1" Direction="270" Color="#000000" Opacity="0.8" />
+                                            <DropShadowEffect BlurRadius="4" ShadowDepth="1" Direction="270" Color="#000000" Opacity="0.85" />
                                         </TextBlock.Effect>
                                     </TextBlock>
                                 </Border>
 
                                 <!-- c) Botão central de Play (x:Name="PlayBadge") -->
                                 <Border x:Name="PlayBadge"
-                                        Width="32"
-                                        Height="32"
-                                        CornerRadius="16"
+                                        Width="38"
+                                        Height="38"
+                                        CornerRadius="19"
                                         Background="#D0111318"
                                         BorderBrush="{DynamicResource AccentGreenBrush}"
                                         BorderThickness="1.5"
@@ -175,7 +185,7 @@
                                         Opacity="0"
                                         IsHitTestVisible="False">
                                     <TextBlock Text="▶"
-                                               FontSize="13"
+                                               FontSize="14"
                                                FontWeight="Bold"
                                                Foreground="{DynamicResource AccentGreenBrush}"
                                                HorizontalAlignment="Center"
@@ -271,435 +281,579 @@
         </Style>
     </Window.Resources>
 
-    <StackPanel Orientation="Vertical" Margin="6">
-
-        <!-- ================= WIDGET 1: HEADER & HARDWARE GAUGES ================= -->
-        <Border Style="{StaticResource WidgetCardStyle}"
-                MouseLeftButtonDown="HeaderCard_MouseLeftButtonDown"
-                Cursor="SizeAll"
-                ToolTip="Arraste para reposicionar os widgets no desktop">
-            <StackPanel>
-                <!-- Header Row -->
-                <Grid Margin="0,0,0,10">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <StackPanel Grid.Column="0">
-                        <TextBlock Text="{Binding GreetingText}"
-                                   FontSize="13.5"
-                                   FontWeight="SemiBold"
-                                   Foreground="{DynamicResource TextPrimaryBrush}" />
-                        <TextBlock Text="TELEMETRIA DO SISTEMA"
-                                   FontSize="9"
-                                   FontWeight="Medium"
-                                   Foreground="{DynamicResource TextSecondaryBrush}"
-                                   Margin="0,1,0,0" />
-                    </StackPanel>
-                    <Button Grid.Column="1"
-                            Style="{StaticResource WidgetPillButtonStyle}"
-                            Command="{Binding RefreshAllCommand}"
-                            Padding="8,3"
-                            ToolTip="Atualizar métricas agora">
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <Path Data="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46A7.93 7.93 0 0 0 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74A7.93 7.93 0 0 0 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"
-                                  Fill="{DynamicResource AccentColorBrush}"
-                                  Stretch="Uniform"
-                                  Width="10" Height="10"
-                                  Margin="0,0,5,0"
-                                  VerticalAlignment="Center" />
-                            <TextBlock Text="Sincronizar"
-                                   FontSize="10"
-                                   FontWeight="Medium"
-                                   Foreground="{DynamicResource AccentColorBrush}" />
-                        </StackPanel>
-                    </Button>
-                </Grid>
-
-                <!-- CPU Gauge -->
-                <Grid Margin="0,0,0,4">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <TextBlock Text="Processador (CPU)"
-                               FontSize="11"
-                               Foreground="{DynamicResource TextSecondaryBrush}" />
-                    <TextBlock Grid.Column="1"
-                               Text="{Binding CpuText}"
-                               FontSize="11"
-                               FontWeight="Medium"
-                               Foreground="{DynamicResource AccentCyanBrush}" />
-                </Grid>
-                <ProgressBar Style="{StaticResource WidgetGaugeBarStyle}"
-                             Value="{Binding CpuPercent, Mode=OneWay}"
-                             Foreground="{DynamicResource AccentCyanBrush}"
-                             Margin="0,0,0,8" />
-
-                <!-- GPU Gauge -->
-                <Grid Margin="0,0,0,4">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <TextBlock Text="Placa Gráfica (GPU)"
-                               FontSize="11"
-                               Foreground="{DynamicResource TextSecondaryBrush}" />
-                    <TextBlock Grid.Column="1"
-                               Text="{Binding GpuText}"
-                               FontSize="11"
-                               FontWeight="Medium"
-                               Foreground="{DynamicResource AccentPurpleBrush}" />
-                </Grid>
-                <ProgressBar Style="{StaticResource WidgetGaugeBarStyle}"
-                             Value="{Binding GpuPercent, Mode=OneWay}"
-                             Foreground="{DynamicResource AccentPurpleBrush}"
-                             Margin="0,0,0,8" />
-
-                <!-- RAM Gauge -->
-                <Grid Margin="0,0,0,4">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <TextBlock Text="Memória (RAM)"
-                               FontSize="11"
-                               Foreground="{DynamicResource TextSecondaryBrush}" />
-                    <TextBlock Grid.Column="1"
-                               Text="{Binding RamDetailText}"
-                               FontSize="10.5"
-                               FontWeight="Medium"
-                               Foreground="{DynamicResource AccentGreenBrush}" />
-                </Grid>
-                <ProgressBar Style="{StaticResource WidgetGaugeBarStyle}"
-                             Value="{Binding RamPercent, Mode=OneWay}"
-                             Foreground="{DynamicResource AccentGreenBrush}" />
-            </StackPanel>
+    <Grid>
+        <!-- Background Grid Pattern for Edit Mode (Visible only during Edit Mode) -->
+        <Border Visibility="{Binding IsDesktopWidgetEditMode, Converter={StaticResource BoolToVis}}"
+                IsHitTestVisible="False"
+                Opacity="0.18"
+                Margin="3">
+            <Border.Background>
+                <DrawingBrush Viewport="0,0,24,24" ViewportUnits="Absolute" TileMode="Tile">
+                    <DrawingBrush.Drawing>
+                        <DrawingGroup>
+                            <GeometryDrawing Brush="{DynamicResource AccentCyanBrush}">
+                                <GeometryDrawing.Geometry>
+                                    <EllipseGeometry Center="12,12" RadiusX="1.2" RadiusY="1.2" />
+                                </GeometryDrawing.Geometry>
+                            </GeometryDrawing>
+                        </DrawingGroup>
+                    </DrawingBrush.Drawing>
+                </DrawingBrush>
+            </Border.Background>
         </Border>
 
-        <!-- ================= WIDGET 2: MEDIA & YOUTUBE HUB ================= -->
-        <Border Style="{StaticResource WidgetCardStyle}" Padding="0" ClipToBounds="True">
-            <Grid>
-                <!-- Background com a Thumbnail da Mídia (Estilo Steam, Opacidade 0.30) -->
-                <Border CornerRadius="12">
-                    <Border.Background>
-                        <ImageBrush ImageSource="{Binding MediaThumbnail}"
-                                    Stretch="UniformToFill" Opacity="0.30"
-                                    RenderOptions.BitmapScalingMode="HighQuality" />
-                    </Border.Background>
-                </Border>
-                <!-- Overlay escuro translúcido para contraste perfeito de leitura -->
-                <Border CornerRadius="12" Background="#770A0E18" />
+        <!-- Outer Dashed Edit Bounding Frame -->
+        <Rectangle Stroke="{DynamicResource AccentCyanBrush}"
+                   StrokeThickness="1.5"
+                   StrokeDashArray="4 2"
+                   RadiusX="14" RadiusY="14"
+                   Margin="1"
+                   IsHitTestVisible="False"
+                   Visibility="{Binding IsDesktopWidgetEditMode, Converter={StaticResource BoolToVis}}" />
 
-                <!-- Conteúdo do Card com Espaçamento Limpo -->
-                <StackPanel Margin="14">
-                    <Grid Margin="0,0,0,8">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Text="MÍDIA &amp; YOUTUBE"
-                                   FontSize="9.5"
-                                   FontWeight="SemiBold"
-                                   Foreground="{DynamicResource TextSecondaryBrush}"
-                                   VerticalAlignment="Center" />
+        <!-- Vertical Container Grid with Edit Header (Row 0) and Scrollable Cards (Row 1) -->
+        <Grid Margin="4">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
 
-                        <Border Grid.Column="1" CornerRadius="5" Padding="6,2">
-                            <Border.Style>
-                                <Style TargetType="Border">
-                                    <Setter Property="Background" Value="#2838BDF8" />
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding IsYouTubeActive}" Value="True">
-                                            <Setter Property="Background" Value="#D9EF4444" />
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </Border.Style>
-                            <TextBlock Text="{Binding MediaSourceBadge}"
-                                       FontSize="9"
-                                       FontWeight="SemiBold"
-                                       Foreground="{DynamicResource TextPrimaryBrush}" />
-                        </Border>
-                    </Grid>
-
-                    <TextBlock Text="{Binding MediaTitle}"
-                               FontSize="12.5"
-                               FontWeight="SemiBold"
-                               Foreground="{DynamicResource TextPrimaryBrush}"
-                               TextTrimming="CharacterEllipsis"
-                               Margin="0,0,0,2" />
-
-                    <TextBlock Text="{Binding MediaSubTitle}"
-                               FontSize="10.5"
-                               Foreground="{DynamicResource TextSecondaryBrush}"
-                               TextTrimming="CharacterEllipsis"
-                               Margin="0,0,0,10" />
-
-                    <!-- Controles de Reprodução Limpos (Botão YouTube removido para foco total na mídia) -->
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-
-                        <Button Grid.Column="0"
-                                Style="{StaticResource WidgetPillButtonStyle}"
-                                Command="{Binding PreviousTrackCommand}"
-                                Margin="0,0,6,0"
-                                Padding="10,4"
-                                Content="⏮" />
-                        <Button Grid.Column="1"
-                                Style="{StaticResource WidgetPillButtonStyle}"
-                                Command="{Binding PlayPauseCommand}"
-                                Margin="0,0,6,0"
-                                Padding="14,4"
-                                Content="⏯ Play / Pause" />
-                        <Button Grid.Column="2"
-                                Style="{StaticResource WidgetPillButtonStyle}"
-                                Command="{Binding NextTrackCommand}"
-                                Margin="0,0,6,0"
-                                Padding="10,4"
-                                Content="⏭" />
-                    </Grid>
-                </StackPanel>
-            </Grid>
-        </Border>
-
-        <!-- ================= WIDGET 3: AI USAGE SUMMARY ================= -->
-        <Border Style="{StaticResource WidgetCardStyle}">
-            <StackPanel>
-                <Grid Margin="0,0,0,8">
+            <!-- Edit Mode Floating Header Banner -->
+            <Border Grid.Row="0"
+                    Visibility="{Binding IsDesktopWidgetEditMode, Converter={StaticResource BoolToVis}}"
+                    Background="#F00D1117"
+                    BorderBrush="{DynamicResource AccentCyanBrush}"
+                    BorderThickness="1"
+                    CornerRadius="10"
+                    Padding="10,6"
+                    Margin="2,2,2,8"
+                    MouseLeftButtonDown="HeaderCard_MouseLeftButtonDown"
+                    Cursor="SizeAll"
+                    ToolTip="Arraste para mover o painel de widgets pela tela">
+                <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
+
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <Border Width="7" Height="7" CornerRadius="3.5"
-                                Background="{DynamicResource AccentPurpleBrush}"
-                                Margin="0,0,6,0" />
-                        <TextBlock Text="USO DE IA LOCAL (HOJE)"
-                                   FontSize="9.5"
-                                   FontWeight="SemiBold"
-                                   Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <TextBlock Text="📐" FontSize="11" Margin="0,0,6,0" VerticalAlignment="Center" />
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="GRADE &amp; LIMITES DOS WIDGETS"
+                                       FontSize="9.5"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource AccentCyanBrush}" />
+                            <TextBlock Text="Arraste para mover • Puxe borda esquerda para redimensionar"
+                                       FontSize="8"
+                                       Foreground="{DynamicResource TextSecondaryBrush}" />
+                        </StackPanel>
                     </StackPanel>
 
-                    <Border Grid.Column="1"
-                            Background="#28A855F7"
-                            CornerRadius="5"
-                            Padding="6,2">
-                        <TextBlock Text="{Binding AiActiveModelSummary}"
-                                   FontSize="9"
-                                   FontWeight="Medium"
-                                   Foreground="{DynamicResource AccentPurpleBrush}" />
-                    </Border>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <!-- Quick Width Adjust -->
+                        <Button Style="{StaticResource WidgetPillButtonStyle}"
+                                Command="{Binding DecreaseDesktopWidgetsWidthCommand}"
+                                Padding="6,2" Margin="0,0,2,0"
+                                ToolTip="Diminuir largura (-20px)">
+                            <TextBlock Text="−" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                        </Button>
+                        <Border Background="{DynamicResource PillBackgroundBrush}"
+                                CornerRadius="4" Padding="5,2" Margin="0,0,2,0" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding DesktopWidgetsWidthDip, StringFormat='{}{0:0}px'}"
+                                       FontSize="9" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource AccentCyanBrush}" />
+                        </Border>
+                        <Button Style="{StaticResource WidgetPillButtonStyle}"
+                                Command="{Binding IncreaseDesktopWidgetsWidthCommand}"
+                                Padding="6,2" Margin="0,0,4,0"
+                                ToolTip="Aumentar largura (+20px)">
+                            <TextBlock Text="+" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                        </Button>
+
+                        <!-- Reset Default Position Button -->
+                        <Button Style="{StaticResource WidgetPillButtonStyle}"
+                                Click="ResetPosition_Click"
+                                Padding="6,2" Margin="0,0,4,0"
+                                ToolTip="Restaurar posição padrão (lado direito)">
+                            <TextBlock Text="↺ Padrão" FontSize="9" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        </Button>
+
+                        <!-- Concluir Button -->
+                        <Button Style="{StaticResource WidgetPillButtonStyle}"
+                                Command="{Binding ToggleDesktopWidgetEditModeCommand}"
+                                Padding="7,2"
+                                ToolTip="Concluir e fechar modo de edição">
+                            <TextBlock Text="✕ Concluir" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentCyanBrush}" />
+                        </Button>
+                    </StackPanel>
                 </Grid>
+            </Border>
 
-                <!-- Total Interactions Counter -->
-                <Border Background="{DynamicResource PillBackgroundBrush}"
-                        CornerRadius="8"
-                        Padding="10,6"
-                        Margin="0,0,0,8">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Text="Interações registradas hoje"
-                                   FontSize="11"
-                                   Foreground="{DynamicResource TextSecondaryBrush}"
-                                   VerticalAlignment="Center" />
-                        <TextBlock Grid.Column="1"
-                                   Text="{Binding TotalAiInteractionsToday}"
-                                   FontSize="15"
-                                   FontWeight="SemiBold"
-                                   Foreground="{DynamicResource TextPrimaryBrush}"
-                                   VerticalAlignment="Center" />
-                    </Grid>
-                </Border>
+            <!-- ScrollViewer for Widget Cards -->
+            <ScrollViewer Grid.Row="1"
+                          VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled"
+                          Focusable="False">
+                <StackPanel Orientation="Vertical" Margin="2,0,2,6">
 
-                <!-- Per-Provider Breakdown -->
-                <ItemsControl ItemsSource="{Binding AiProviders}">
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                            <Border Background="#12FFFFFF"
-                                    CornerRadius="6"
-                                    Padding="8,4"
-                                    Margin="0,0,0,4">
-                                <Grid>
+                    <!-- ================= WIDGET 1: HEADER & HARDWARE GAUGES ================= -->
+                    <Border Style="{StaticResource WidgetCardStyle}"
+                            Visibility="{Binding ShowDesktopHardwareWidget, Converter={StaticResource BoolToVis}}"
+                            MouseLeftButtonDown="HeaderCard_MouseLeftButtonDown"
+                            Cursor="SizeAll"
+                            ToolTip="Arraste para reposicionar os widgets no desktop">
+                        <StackPanel>
+                            <!-- Header Row -->
+                            <Grid Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="{Binding GreetingText}"
+                                               FontSize="13.5"
+                                               FontWeight="SemiBold"
+                                               Foreground="{DynamicResource TextPrimaryBrush}" />
+                                    <TextBlock Text="TELEMETRIA DO SISTEMA"
+                                               FontSize="9"
+                                               FontWeight="Medium"
+                                               Foreground="{DynamicResource TextSecondaryBrush}"
+                                               Margin="0,1,0,0" />
+                                </StackPanel>
+                                <Button Grid.Column="1"
+                                        Style="{StaticResource WidgetPillButtonStyle}"
+                                        Command="{Binding RefreshAllCommand}"
+                                        Padding="8,3"
+                                        ToolTip="Atualizar métricas agora">
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Path Data="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46A7.93 7.93 0 0 0 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74A7.93 7.93 0 0 0 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"
+                                              Fill="{DynamicResource AccentColorBrush}"
+                                              Stretch="Uniform"
+                                              Width="10" Height="10"
+                                              Margin="0,0,5,0"
+                                              VerticalAlignment="Center" />
+                                        <TextBlock Text="Sincronizar"
+                                               FontSize="10"
+                                               FontWeight="Medium"
+                                               Foreground="{DynamicResource AccentColorBrush}" />
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+
+                            <!-- CPU Gauge -->
+                            <Grid Margin="0,0,0,4">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Processador (CPU)"
+                                           FontSize="11"
+                                           Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <TextBlock Grid.Column="1"
+                                           Text="{Binding CpuText}"
+                                           FontSize="11"
+                                           FontWeight="Medium"
+                                           Foreground="{DynamicResource AccentCyanBrush}" />
+                            </Grid>
+                            <ProgressBar Style="{StaticResource WidgetGaugeBarStyle}"
+                                         Value="{Binding CpuPercent, Mode=OneWay}"
+                                         Foreground="{DynamicResource AccentCyanBrush}"
+                                         Margin="0,0,0,8" />
+
+                            <!-- GPU Gauge -->
+                            <Grid Margin="0,0,0,4">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Placa Gráfica (GPU)"
+                                           FontSize="11"
+                                           Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <TextBlock Grid.Column="1"
+                                           Text="{Binding GpuText}"
+                                           FontSize="11"
+                                           FontWeight="Medium"
+                                           Foreground="{DynamicResource AccentPurpleBrush}" />
+                            </Grid>
+                            <ProgressBar Style="{StaticResource WidgetGaugeBarStyle}"
+                                         Value="{Binding GpuPercent, Mode=OneWay}"
+                                         Foreground="{DynamicResource AccentPurpleBrush}"
+                                         Margin="0,0,0,8" />
+
+                            <!-- RAM Gauge -->
+                            <Grid Margin="0,0,0,4">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Memória (RAM)"
+                                           FontSize="11"
+                                           Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <TextBlock Grid.Column="1"
+                                           Text="{Binding RamDetailText}"
+                                           FontSize="10.5"
+                                           FontWeight="Medium"
+                                           Foreground="{DynamicResource AccentGreenBrush}" />
+                            </Grid>
+                            <ProgressBar Style="{StaticResource WidgetGaugeBarStyle}"
+                                         Value="{Binding RamPercent, Mode=OneWay}"
+                                         Foreground="{DynamicResource AccentGreenBrush}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- ================= WIDGET 2: MEDIA & YOUTUBE HUB ================= -->
+                    <Border Style="{StaticResource WidgetCardStyle}" Padding="0" ClipToBounds="True"
+                            Visibility="{Binding ShowDesktopMediaWidget, Converter={StaticResource BoolToVis}}"
+                            MouseLeftButtonDown="WidgetCard_MouseLeftButtonDown">
+                        <Grid>
+                            <!-- Background com a Thumbnail da Mídia (Estilo Steam, Opacidade 0.30) -->
+                            <Border CornerRadius="12">
+                                <Border.Background>
+                                    <ImageBrush ImageSource="{Binding MediaThumbnail}"
+                                                Stretch="UniformToFill" Opacity="0.30"
+                                                RenderOptions.BitmapScalingMode="HighQuality" />
+                                </Border.Background>
+                            </Border>
+                            <!-- Overlay escuro translúcido para contraste perfeito de leitura -->
+                            <Border CornerRadius="12" Background="#770A0E18" />
+
+                            <!-- Conteúdo do Card com Espaçamento Limpo -->
+                            <StackPanel Margin="14">
+                                <Grid Margin="0,0,0,8">
                                     <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
+                                    <TextBlock Text="MÍDIA &amp; YOUTUBE"
+                                               FontSize="9.5"
+                                               FontWeight="SemiBold"
+                                               Foreground="{DynamicResource TextSecondaryBrush}"
+                                               VerticalAlignment="Center" />
 
-                                    <Border Grid.Column="0"
-                                            Width="6" Height="6"
-                                            CornerRadius="3"
-                                            VerticalAlignment="Center"
-                                            Margin="0,0,6,0">
+                                    <Border Grid.Column="1" CornerRadius="5" Padding="6,2">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="Background" Value="#2838BDF8" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsYouTubeActive}" Value="True">
+                                                        <Setter Property="Background" Value="#D9EF4444" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <TextBlock Text="{Binding MediaSourceBadge}"
+                                                   FontSize="9"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource TextPrimaryBrush}" />
+                                    </Border>
+                                </Grid>
+
+                                <TextBlock Text="{Binding MediaTitle}"
+                                           FontSize="12.5"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextPrimaryBrush}"
+                                           TextTrimming="CharacterEllipsis"
+                                           Margin="0,0,0,2" />
+
+                                <TextBlock Text="{Binding MediaSubTitle}"
+                                           FontSize="10.5"
+                                           Foreground="{DynamicResource TextSecondaryBrush}"
+                                           TextTrimming="CharacterEllipsis"
+                                           Margin="0,0,0,10" />
+
+                                <!-- Controles de Reprodução Limpos -->
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <Button Grid.Column="0"
+                                            Style="{StaticResource WidgetPillButtonStyle}"
+                                            Command="{Binding PreviousTrackCommand}"
+                                            Margin="0,0,6,0"
+                                            Padding="10,4"
+                                            Content="⏮" />
+                                    <Button Grid.Column="1"
+                                            Style="{StaticResource WidgetPillButtonStyle}"
+                                            Command="{Binding PlayPauseCommand}"
+                                            Margin="0,0,6,0"
+                                            Padding="14,4"
+                                            Content="⏯ Play / Pause" />
+                                    <Button Grid.Column="2"
+                                            Style="{StaticResource WidgetPillButtonStyle}"
+                                            Command="{Binding NextTrackCommand}"
+                                            Margin="0,0,6,0"
+                                            Padding="10,4"
+                                            Content="⏭" />
+                                </Grid>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- ================= WIDGET 3: AI USAGE SUMMARY ================= -->
+                    <Border Style="{StaticResource WidgetCardStyle}"
+                            Visibility="{Binding ShowDesktopAiWidget, Converter={StaticResource BoolToVis}}"
+                            MouseLeftButtonDown="WidgetCard_MouseLeftButtonDown">
+                        <StackPanel>
+                            <Grid Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Border Width="7" Height="7" CornerRadius="3.5"
+                                            Background="{DynamicResource AccentPurpleBrush}"
+                                            Margin="0,0,6,0" />
+                                    <TextBlock Text="USO DE IA LOCAL (HOJE)"
+                                               FontSize="9.5"
+                                               FontWeight="SemiBold"
+                                               Foreground="{DynamicResource TextSecondaryBrush}" />
+                                </StackPanel>
+
+                                <Border Grid.Column="1"
+                                        Background="#28A855F7"
+                                        CornerRadius="5"
+                                        Padding="6,2">
+                                    <TextBlock Text="{Binding AiActiveModelSummary}"
+                                               FontSize="9"
+                                               FontWeight="Medium"
+                                               Foreground="{DynamicResource AccentPurpleBrush}" />
+                                </Border>
+                            </Grid>
+
+                            <!-- Total Interactions Counter -->
+                            <Border Background="{DynamicResource PillBackgroundBrush}"
+                                    CornerRadius="8"
+                                    Padding="10,6"
+                                    Margin="0,0,0,8">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Interações registradas hoje"
+                                               FontSize="11"
+                                               Foreground="{DynamicResource TextSecondaryBrush}"
+                                               VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="1"
+                                               Text="{Binding TotalAiInteractionsToday}"
+                                               FontSize="15"
+                                               FontWeight="SemiBold"
+                                               Foreground="{DynamicResource TextPrimaryBrush}"
+                                               VerticalAlignment="Center" />
+                                </Grid>
+                            </Border>
+
+                            <!-- Per-Provider Breakdown -->
+                            <ItemsControl ItemsSource="{Binding AiProviders}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Background="#12FFFFFF"
+                                                CornerRadius="6"
+                                                Padding="8,4"
+                                                Margin="0,0,0,4">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+
+                                                <Border Grid.Column="0"
+                                                        Width="6" Height="6"
+                                                        CornerRadius="3"
+                                                        VerticalAlignment="Center"
+                                                        Margin="0,0,6,0">
+                                                    <Border.Style>
+                                                        <Style TargetType="Border">
+                                                            <Setter Property="Background" Value="{DynamicResource TextSecondaryBrush}" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsActiveNow}" Value="True">
+                                                                    <Setter Property="Background" Value="{DynamicResource AccentGreenBrush}" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Border.Style>
+                                                </Border>
+
+                                                <StackPanel Grid.Column="1" Orientation="Vertical">
+                                                    <TextBlock Text="{Binding ProviderName}"
+                                                               FontSize="11"
+                                                               FontWeight="Medium"
+                                                               Foreground="{DynamicResource TextPrimaryBrush}" />
+                                                    <TextBlock FontSize="9"
+                                                               Foreground="{DynamicResource TextSecondaryBrush}">
+                                                        <Run Text="{Binding SessionsToday, Mode=OneWay}" />
+                                                        <Run Text=" sessões · " />
+                                                        <Run Text="{Binding StorageKb, Mode=OneWay}" />
+                                                        <Run Text=" KB" />
+                                                    </TextBlock>
+                                                </StackPanel>
+
+                                                <TextBlock Grid.Column="2"
+                                                           VerticalAlignment="Center"
+                                                           FontSize="10.5"
+                                                           FontWeight="Medium"
+                                                           Foreground="{DynamicResource AccentCyanBrush}">
+                                                    <Run Text="{Binding InteractionsToday, Mode=OneWay}" />
+                                                    <Run Text=" reqs" />
+                                                </TextBlock>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- ================= WIDGET 4: DISCORD HUB ================= -->
+                    <Border Style="{StaticResource WidgetCardStyle}"
+                            Visibility="{Binding ShowDesktopDiscordWidget, Converter={StaticResource BoolToVis}}"
+                            MouseLeftButtonDown="WidgetCard_MouseLeftButtonDown">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal">
+                                    <Border Width="7" Height="7" CornerRadius="3.5" Margin="0,0,6,0" VerticalAlignment="Center">
                                         <Border.Style>
                                             <Style TargetType="Border">
                                                 <Setter Property="Background" Value="{DynamicResource TextSecondaryBrush}" />
                                                 <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding IsActiveNow}" Value="True">
+                                                    <DataTrigger Binding="{Binding IsDiscordRunning}" Value="True">
                                                         <Setter Property="Background" Value="{DynamicResource AccentGreenBrush}" />
                                                     </DataTrigger>
                                                 </Style.Triggers>
                                             </Style>
                                         </Border.Style>
                                     </Border>
+                                    <TextBlock Text="{Binding DiscordActivityText}"
+                                               FontSize="11.5"
+                                               FontWeight="Medium"
+                                               Foreground="{DynamicResource TextPrimaryBrush}"
+                                               TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                                <TextBlock Text="{Binding DiscordSubText}"
+                                           FontSize="9.5"
+                                           Foreground="{DynamicResource TextSecondaryBrush}"
+                                           Margin="13,1,0,0" />
+                            </StackPanel>
 
-                                    <StackPanel Grid.Column="1" Orientation="Vertical">
-                                        <TextBlock Text="{Binding ProviderName}"
-                                                   FontSize="11"
-                                                   FontWeight="Medium"
-                                                   Foreground="{DynamicResource TextPrimaryBrush}" />
-                                        <TextBlock FontSize="9"
-                                                   Foreground="{DynamicResource TextSecondaryBrush}">
-                                            <Run Text="{Binding SessionsToday, Mode=OneWay}" />
-                                            <Run Text=" sessões · " />
-                                            <Run Text="{Binding StorageKb, Mode=OneWay}" />
-                                            <Run Text=" KB" />
-                                        </TextBlock>
-                                    </StackPanel>
+                            <Button Grid.Column="1"
+                                    Style="{StaticResource WidgetPillButtonStyle}"
+                                    Command="{Binding FocusDiscordCommand}"
+                                    Padding="8,3"
+                                    VerticalAlignment="Center">
+                                <TextBlock Text="Discord"
+                                           FontSize="10.5"
+                                           FontWeight="Medium"
+                                           Foreground="{DynamicResource AccentPurpleBrush}" />
+                            </Button>
+                        </Grid>
+                    </Border>
 
-                                    <TextBlock Grid.Column="2"
-                                               VerticalAlignment="Center"
+                    <!-- ================= WIDGET 5: STEAM VITRINE ================= -->
+                    <Border Style="{StaticResource WidgetCardStyle}" Margin="0"
+                            Visibility="{Binding ShowDesktopSteamWidget, Converter={StaticResource BoolToVis}}"
+                            MouseLeftButtonDown="WidgetCard_MouseLeftButtonDown">
+                        <StackPanel>
+                            <!-- Steam Header -->
+                            <Grid Margin="0,0,0,6">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="{Binding SteamHeadlineText}"
+                                               FontSize="11.5"
+                                               FontWeight="Medium"
+                                               Foreground="{DynamicResource TextPrimaryBrush}"
+                                               TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{Binding SteamSubText}"
+                                               FontSize="9.5"
+                                               Foreground="{DynamicResource TextSecondaryBrush}" />
+                                </StackPanel>
+                                <Button Grid.Column="1"
+                                        Style="{StaticResource WidgetPillButtonStyle}"
+                                        Command="{Binding OpenSteamCommand}"
+                                        Padding="8,3"
+                                        VerticalAlignment="Center">
+                                    <TextBlock Text="Abrir Steam"
                                                FontSize="10.5"
                                                FontWeight="Medium"
-                                               Foreground="{DynamicResource AccentCyanBrush}">
-                                        <Run Text="{Binding InteractionsToday, Mode=OneWay}" />
-                                        <Run Text=" reqs" />
-                                    </TextBlock>
-                                </Grid>
-                            </Border>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-            </StackPanel>
-        </Border>
-
-        <!-- ================= WIDGET 4: STEAM & DISCORD HUB ================= -->
-        <Border Style="{StaticResource WidgetCardStyle}" Margin="0">
-            <StackPanel>
-                <!-- Discord Status Section -->
-                <Grid Margin="0,0,0,8">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                        <StackPanel Orientation="Horizontal">
-                            <Border Width="7" Height="7" CornerRadius="3.5" Margin="0,0,6,0" VerticalAlignment="Center">
-                                <Border.Style>
-                                    <Style TargetType="Border">
-                                        <Setter Property="Background" Value="{DynamicResource TextSecondaryBrush}" />
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding IsDiscordRunning}" Value="True">
-                                                <Setter Property="Background" Value="{DynamicResource AccentGreenBrush}" />
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </Border.Style>
-                            </Border>
-                            <TextBlock Text="{Binding DiscordActivityText}"
-                                       FontSize="11.5"
-                                       FontWeight="Medium"
-                                       Foreground="{DynamicResource TextPrimaryBrush}"
-                                       TextTrimming="CharacterEllipsis" />
-                        </StackPanel>
-                        <TextBlock Text="{Binding DiscordSubText}"
-                                   FontSize="9.5"
-                                   Foreground="{DynamicResource TextSecondaryBrush}"
-                                   Margin="13,1,0,0" />
-                    </StackPanel>
-
-                    <Button Grid.Column="1"
-                            Style="{StaticResource WidgetPillButtonStyle}"
-                            Command="{Binding FocusDiscordCommand}"
-                            Padding="8,3"
-                            VerticalAlignment="Center">
-                        <TextBlock Text="Discord"
-                                   FontSize="10.5"
-                                   FontWeight="Medium"
-                                   Foreground="{DynamicResource AccentPurpleBrush}" />
-                    </Button>
-                </Grid>
-
-                <Border Height="1" Background="{DynamicResource BarBorderBrush}" Margin="0,0,0,8" />
-
-                <!-- Steam Header -->
-                <Grid Margin="0,0,0,6">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <StackPanel Grid.Column="0">
-                        <TextBlock Text="{Binding SteamHeadlineText}"
-                                   FontSize="11.5"
-                                   FontWeight="Medium"
-                                   Foreground="{DynamicResource TextPrimaryBrush}"
-                                   TextTrimming="CharacterEllipsis" />
-                        <TextBlock Text="{Binding SteamSubText}"
-                                   FontSize="9.5"
-                                   Foreground="{DynamicResource TextSecondaryBrush}" />
-                    </StackPanel>
-                    <Button Grid.Column="1"
-                            Style="{StaticResource WidgetPillButtonStyle}"
-                            Command="{Binding OpenSteamCommand}"
-                            Padding="8,3"
-                            VerticalAlignment="Center">
-                        <TextBlock Text="Abrir Steam"
-                                   FontSize="10.5"
-                                   FontWeight="Medium"
-                                   Foreground="{DynamicResource AccentCyanBrush}" />
-                    </Button>
-                </Grid>
-
-                <!-- Installed Steam Games Carousel (Shelf / Vitrine de Posters 2:3) -->
-                <ScrollViewer HorizontalScrollBarVisibility="Auto"
-                              VerticalScrollBarVisibility="Disabled"
-                              PreviewMouseWheel="SteamScrollViewer_PreviewMouseWheel"
-                              Padding="2,4,2,8"
-                              ClipToBounds="False">
-                    <ItemsControl ItemsSource="{Binding InstalledGames}">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <StackPanel Orientation="Horizontal" ClipToBounds="False" />
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Button Style="{StaticResource SteamGameCardButtonStyle}"
-                                        Command="{Binding DataContext.LaunchSteamGameCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                                        CommandParameter="{Binding}"
-                                        Margin="0,0,8,0">
-                                    <Button.ToolTip>
-                                        <ToolTip Background="{DynamicResource WindowCardBrush}"
-                                                 BorderBrush="{DynamicResource BarBorderBrush}"
-                                                 BorderThickness="1"
-                                                 Padding="8,6">
-                                            <StackPanel MaxWidth="190">
-                                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="11" Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap" />
-                                                <Border Height="1" Background="{DynamicResource BarBorderBrush}" Margin="0,4,0,4" />
-                                                <Grid>
-                                                    <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="*" />
-                                                        <ColumnDefinition Width="Auto" />
-                                                    </Grid.ColumnDefinitions>
-                                                    <TextBlock Grid.Column="0" Text="{Binding LastPlayedText, StringFormat='Jogado: {0}'}" FontSize="9.5" Foreground="{DynamicResource TextSecondaryBrush}" />
-                                                    <TextBlock Grid.Column="1" Text="{Binding SizeFormatted}" FontSize="9.5" FontWeight="Medium" Foreground="{DynamicResource AccentCyanBrush}" Margin="6,0,0,0" />
-                                                </Grid>
-                                            </StackPanel>
-                                        </ToolTip>
-                                    </Button.ToolTip>
+                                               Foreground="{DynamicResource AccentCyanBrush}" />
                                 </Button>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </ScrollViewer>
-            </StackPanel>
+                            </Grid>
+
+                            <!-- Installed Steam Games Carousel (Shelf / Vitrine de Posters 2:3) -->
+                            <ScrollViewer HorizontalScrollBarVisibility="Auto"
+                                          VerticalScrollBarVisibility="Disabled"
+                                          PreviewMouseWheel="SteamScrollViewer_PreviewMouseWheel"
+                                          Height="195"
+                                          Padding="2,4,2,8"
+                                          ClipToBounds="False">
+                                <ItemsControl ItemsSource="{Binding InstalledGames}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel Orientation="Horizontal" ClipToBounds="False" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Button Style="{StaticResource SteamGameCardButtonStyle}"
+                                                    Command="{Binding DataContext.LaunchSteamGameCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                    CommandParameter="{Binding}"
+                                                    Margin="0,0,10,0">
+                                                <Button.ToolTip>
+                                                    <ToolTip Background="{DynamicResource WindowCardBrush}"
+                                                             BorderBrush="{DynamicResource BarBorderBrush}"
+                                                             BorderThickness="1"
+                                                             Padding="8,6">
+                                                        <StackPanel MaxWidth="200">
+                                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="11" Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap" />
+                                                            <Border Height="1" Background="{DynamicResource BarBorderBrush}" Margin="0,4,0,4" />
+                                                            <Grid>
+                                                                <Grid.ColumnDefinitions>
+                                                                    <ColumnDefinition Width="*" />
+                                                                    <ColumnDefinition Width="Auto" />
+                                                                </Grid.ColumnDefinitions>
+                                                                <TextBlock Grid.Column="0" Text="{Binding LastPlayedText, StringFormat='Jogado: {0}'}" FontSize="9.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                                                <TextBlock Grid.Column="1" Text="{Binding SizeFormatted}" FontSize="9.5" FontWeight="Medium" Foreground="{DynamicResource AccentCyanBrush}" Margin="6,0,0,0" />
+                                                            </Grid>
+                                                        </StackPanel>
+                                                    </ToolTip>
+                                                </Button.ToolTip>
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+
+        <!-- Left Interactive Resize Handle Grip (Active only during Edit Mode) -->
+        <Border x:Name="LeftResizeGrip"
+                Width="10"
+                HorizontalAlignment="Left"
+                Cursor="SizeWE"
+                Background="Transparent"
+                Visibility="{Binding IsDesktopWidgetEditMode, Converter={StaticResource BoolToVis}}"
+                MouseLeftButtonDown="LeftResizeGrip_MouseLeftButtonDown"
+                MouseMove="LeftResizeGrip_MouseMove"
+                MouseLeftButtonUp="LeftResizeGrip_MouseLeftButtonUp">
+            <Border Width="3"
+                    HorizontalAlignment="Left"
+                    Margin="2,20,0,20"
+                    Background="{DynamicResource AccentCyanBrush}"
+                    CornerRadius="1.5"
+                    Opacity="0.85" />
         </Border>
-    </StackPanel>
+    </Grid>
 </Window>

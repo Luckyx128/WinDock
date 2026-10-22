@@ -58,9 +58,9 @@ public partial class CustomizationWindow : Window
                 ClearSearchButton.Visibility = Visibility.Visible;
             }
 
-            if (SidebarList.SelectedIndex != 4)
+            if (SidebarList.SelectedIndex != 5)
             {
-                SidebarList.SelectedIndex = 4; // Switch to "Ver Tudo" tab
+                SidebarList.SelectedIndex = 5; // Switch to "Ver Tudo" tab
             }
 
             FilterAllCards(query);
@@ -100,6 +100,7 @@ public partial class CustomizationWindow : Window
         if (string.IsNullOrWhiteSpace(query))
         {
             if (WidgetsGroup != null) WidgetsGroup.Visibility = Visibility.Visible;
+            if (DesktopWidgetsGroup != null) DesktopWidgetsGroup.Visibility = Visibility.Visible;
             if (AppsGroup != null) AppsGroup.Visibility = Visibility.Visible;
             if (ShortcutsGroup != null) ShortcutsGroup.Visibility = Visibility.Visible;
             if (ThemesGroup != null) ThemesGroup.Visibility = Visibility.Visible;
@@ -113,6 +114,10 @@ public partial class CustomizationWindow : Window
                             q.Contains("ia") || q.Contains("ai") || q.Contains("relog") || q.Contains("cloc") ||
                             q.Contains("hardw") || q.Contains("gauge") || q.Contains("telemetr");
 
+        bool matchDesktop = q.Contains("desk") || q.Contains("área") || q.Contains("area") ||
+                            q.Contains("grad") || q.Contains("grid") || q.Contains("post") ||
+                            q.Contains("wall") || q.Contains("larg") || q.Contains("limite");
+
         bool matchApps = q.Contains("app") || q.Contains("ord") || q.Contains("fil") || q.Contains("doc") ||
                          q.Contains("mov") || q.Contains("fix") || q.Contains("desafix") || q.Contains("foco") ||
                          q.Contains("esquerd") || q.Contains("direit");
@@ -124,12 +129,12 @@ public partial class CustomizationWindow : Window
                            q.Contains("estil") || q.Contains("dark") || q.Contains("glass");
 
         bool matchBehavior = q.Contains("comp") || q.Contains("pos") || q.Contains("top") || q.Contains("bas") ||
-                             q.Contains("barr") || q.Contains("nativ") || q.Contains("desk") || q.Contains("wall") ||
-                             q.Contains("sist");
+                             q.Contains("barr") || q.Contains("nativ") || q.Contains("sist");
 
-        if (!matchWidgets && !matchApps && !matchShortcuts && !matchThemes && !matchBehavior)
+        if (!matchWidgets && !matchDesktop && !matchApps && !matchShortcuts && !matchThemes && !matchBehavior)
         {
             matchWidgets = true;
+            matchDesktop = true;
             matchApps = true;
             matchShortcuts = true;
             matchThemes = true;
@@ -137,11 +142,17 @@ public partial class CustomizationWindow : Window
         }
 
         if (WidgetsGroup != null) WidgetsGroup.Visibility = matchWidgets ? Visibility.Visible : Visibility.Collapsed;
+        if (DesktopWidgetsGroup != null) DesktopWidgetsGroup.Visibility = (matchDesktop || matchWidgets) ? Visibility.Visible : Visibility.Collapsed;
         if (AppsGroup != null) AppsGroup.Visibility = matchApps ? Visibility.Visible : Visibility.Collapsed;
         if (ShortcutsGroup != null) ShortcutsGroup.Visibility = matchShortcuts ? Visibility.Visible : Visibility.Collapsed;
         if (ThemesGroup != null) ThemesGroup.Visibility = matchThemes ? Visibility.Visible : Visibility.Collapsed;
         if (BehaviorGroup != null) BehaviorGroup.Visibility = matchBehavior ? Visibility.Visible : Visibility.Collapsed;
     }
+
+    private void WidthPreset340_Click(object sender, RoutedEventArgs e) => _viewModel.DesktopWidgetsWidthDip = 340;
+    private void WidthPreset380_Click(object sender, RoutedEventArgs e) => _viewModel.DesktopWidgetsWidthDip = 380;
+    private void WidthPreset440_Click(object sender, RoutedEventArgs e) => _viewModel.DesktopWidgetsWidthDip = 440;
+    private void WidthPreset520_Click(object sender, RoutedEventArgs e) => _viewModel.DesktopWidgetsWidthDip = 520;
 
     private void BrowseFileButton_Click(object sender, RoutedEventArgs e)
     {

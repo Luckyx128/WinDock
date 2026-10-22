@@ -677,6 +677,8 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     public ICommand ApplyAccentCommand { get; }
     public ICommand SetBarHeightCommand { get; }
     public ICommand ToggleDesktopWidgetEditModeCommand { get; }
+    public ICommand IncreaseDesktopWidgetsWidthCommand { get; }
+    public ICommand DecreaseDesktopWidgetsWidthCommand { get; }
 
     public MainViewModel(
         IAppBarService appBarService,
@@ -798,6 +800,8 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             else if (param is string s && double.TryParse(s, out double parsed)) BarHeightDip = parsed;
         });
         ToggleDesktopWidgetEditModeCommand = new RelayCommand(() => IsDesktopWidgetEditMode = !IsDesktopWidgetEditMode);
+        IncreaseDesktopWidgetsWidthCommand = new RelayCommand(() => DesktopWidgetsWidthDip = Math.Min(600.0, DesktopWidgetsWidthDip + 20.0));
+        DecreaseDesktopWidgetsWidthCommand = new RelayCommand(() => DesktopWidgetsWidthDip = Math.Max(320.0, DesktopWidgetsWidthDip - 20.0));
 
         // Initialize Themes & Accents
         InitializeThemesAndAccents();

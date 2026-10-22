@@ -1882,8 +1882,27 @@
                                       Fill="{DynamicResource AccentCyanBrush}"
                                       VerticalAlignment="Center" />
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                    <TextBlock Text="Widgets da Dock" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
-                                    <TextBlock Text="Prévia &amp; Dimensionamento" FontSize="9.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                    <TextBlock Text="Widgets da Barra (Dock)" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                    <TextBlock Text="Slots &amp; Prévia na Barra" FontSize="9.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                </StackPanel>
+                            </Grid>
+                        </ListBoxItem>
+
+                        <!-- Item 1: Widgets da Área de Trabalho -->
+                        <ListBoxItem>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="24" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Path Grid.Column="0"
+                                      Data="M20 18c1.1 0 1.99-.9 1.99-2L22 5c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2H0c0 1.1.9 2 2 2h20c1.1 0 2-.9 2-2h-4zM4 5h16v11H4V5z"
+                                      Width="14" Height="14" Stretch="Uniform"
+                                      Fill="{DynamicResource AccentGreenBrush}"
+                                      VerticalAlignment="Center" />
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Text="Widgets da Área de Trabalho" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                    <TextBlock Text="Wallpaper, Grade &amp; Limites" FontSize="9.5" Foreground="{DynamicResource TextSecondaryBrush}" />
                                 </StackPanel>
                             </Grid>
                         </ListBoxItem>
@@ -1907,7 +1926,7 @@
                             </Grid>
                         </ListBoxItem>
 
-                        <!-- Item 2: Temas & Cores -->
+                        <!-- Item 3: Temas & Cores -->
                         <ListBoxItem>
                             <Grid>
                                 <Grid.ColumnDefinitions>
@@ -1926,7 +1945,7 @@
                             </Grid>
                         </ListBoxItem>
 
-                        <!-- Item 3: Comportamento & Sistema -->
+                        <!-- Item 4: Comportamento & Sistema -->
                         <ListBoxItem>
                             <Grid>
                                 <Grid.ColumnDefinitions>
@@ -1945,7 +1964,7 @@
                             </Grid>
                         </ListBoxItem>
 
-                        <!-- Item 4: Ver Tudo -->
+                        <!-- Item 5: Ver Tudo -->
                         <ListBoxItem>
                             <Grid>
                                 <Grid.ColumnDefinitions>
@@ -2190,7 +2209,224 @@
                         </ScrollViewer>
                     </TabItem>
 
-                    <!-- ================= TAB 1: APPS & ORDEM DA DOCK (UNIFIED MOTOR) ================= -->
+                    <!-- ================= TAB 1: WIDGETS DA ÁREA DE TRABALHO (DESKTOP LAYER) ================= -->
+                    <TabItem>
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                            <StackPanel>
+                                <!-- Master Card: Ativar/Desativar Widgets no Desktop -->
+                                <Border Style="{StaticResource SettingsCardStyle}">
+                                    <StackPanel>
+                                        <Grid Margin="0,0,0,4">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0">
+                                                <TextBlock Text="Camada de Widgets no Desktop (Wallpaper)" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                                <TextBlock Text="Painel estendido com telemetria, mídia, vitrine de jogos Steam e IA afixado diretamente no papel de parede."
+                                                           FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                            </StackPanel>
+                                            <Button Grid.Column="1"
+                                                    Style="{StaticResource CardActionButtonStyle}"
+                                                    Command="{Binding ToggleWidgetsCommand}"
+                                                    VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding WidgetsToggleText}" FontSize="11" />
+                                            </Button>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- Modo de Grade e Limites Visuais -->
+                                <Border Style="{StaticResource SettingsCardStyle}">
+                                    <StackPanel>
+                                        <Grid Margin="0,0,0,4">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0">
+                                                <TextBlock Text="Modo de Grade e Limites Visuais" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                                <TextBlock Text="Ativa as marcações pontilhadas, guias de arrasto e a borda esquerda de redimensionamento na área de trabalho."
+                                                           FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                            </StackPanel>
+                                            <Button Grid.Column="1"
+                                                    Style="{StaticResource CardActionButtonStyle}"
+                                                    Command="{Binding ToggleDesktopWidgetEditModeCommand}"
+                                                    VerticalAlignment="Center">
+                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <Path Data="M3 3h5v5H3V3zm7 0h5v5h-5V3zm7 0h5v5h-5V3zM3 10h5v5H3v-5zm7 0h5v5h-5v-5zm7 0h5v5h-5v-5zM3 17h5v5H3v-5zm7 0h5v5h-5v-5zm7 0h5v5h-5v-5z"
+                                                          Width="12" Height="12" Stretch="Uniform" Fill="{DynamicResource AccentCyanBrush}" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                                    <TextBlock Text="Alternar Modo de Grade e Limites" FontSize="11" FontWeight="Medium" />
+                                                </StackPanel>
+                                            </Button>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- Card de Largura dos Widgets -->
+                                <Border Style="{StaticResource SettingsCardStyle}">
+                                    <StackPanel>
+                                        <Grid Margin="0,0,0,6">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0">
+                                                <TextBlock Text="Largura dos Widgets no Desktop" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                                <TextBlock Text="Ajuste fino da largura dos painéis (mínimo de 320px até 600px)."
+                                                           FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                            </StackPanel>
+                                            <Border Grid.Column="1" Background="{DynamicResource PillBackgroundBrush}" CornerRadius="6" Padding="8,3" VerticalAlignment="Center">
+                                                <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AccentCyanBrush}">
+                                                    <Run Text="{Binding DesktopWidgetsWidthDip, StringFormat='{}{0:0}'}" />
+                                                    <Run Text=" px" />
+                                                </TextBlock>
+                                            </Border>
+                                        </Grid>
+
+                                        <Slider Minimum="320" Maximum="600"
+                                                Value="{Binding DesktopWidgetsWidthDip, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                TickFrequency="10" IsSnapToTickEnabled="True"
+                                                Margin="0,4,0,8" />
+
+                                        <!-- Presets de Largura -->
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="Presets:" FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                            <Button Content="Compacto (340px)" Style="{StaticResource CardActionButtonStyle}" Padding="6,2" Margin="0,0,4,0" FontSize="10" Click="WidthPreset340_Click" />
+                                            <Button Content="Padrão (380px)" Style="{StaticResource CardActionButtonStyle}" Padding="6,2" Margin="0,0,4,0" FontSize="10" Click="WidthPreset380_Click" />
+                                            <Button Content="Amplo (440px)" Style="{StaticResource CardActionButtonStyle}" Padding="6,2" Margin="0,0,4,0" FontSize="10" Click="WidthPreset440_Click" />
+                                            <Button Content="Expandido (520px)" Style="{StaticResource CardActionButtonStyle}" Padding="6,2" FontSize="10" Click="WidthPreset520_Click" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- Toggles Individuais dos 5 Widgets -->
+                                <Border Style="{StaticResource SettingsCardStyle}">
+                                    <StackPanel>
+                                        <TextBlock Text="Visibilidade dos Painéis Individuais" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,4" />
+                                        <TextBlock Text="Ative ou desative cada seção de widget da área de trabalho independentemente da barra."
+                                                   FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,0,0,12" />
+
+                                        <!-- 1. Telemetria de Hardware -->
+                                        <Grid Margin="0,0,0,12">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <Border Grid.Column="0" Width="32" Height="32" CornerRadius="6" Background="#2038BDF8" Margin="0,0,10,0">
+                                                <Path Data="M11 21h-1l1-7H7.5c-.88 0-.33-.75-.31-.78C8.48 10.94 10.42 7.54 13.01 3h1l-1 7h3.51c.4 0 .62.19.4.66z"
+                                                      Width="14" Height="14" Stretch="Uniform" Fill="{DynamicResource AccentCyanBrush}" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                                            </Border>
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                <TextBlock Text="Telemetria de Hardware" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                                <TextBlock Text="Gauges em tempo real de CPU, Placa de Vídeo (GPU) e Memória RAM." FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                            </StackPanel>
+                                            <CheckBox Grid.Column="2"
+                                                      Style="{StaticResource ModernToggleSwitchStyle}"
+                                                      IsChecked="{Binding ShowDesktopHardwareWidget}"
+                                                      VerticalAlignment="Center" />
+                                        </Grid>
+
+                                        <Border Height="1" Background="{DynamicResource BarBorderBrush}" Margin="0,0,0,12" />
+
+                                        <!-- 2. Mídia & YouTube Hub -->
+                                        <Grid Margin="0,0,0,12">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <Border Grid.Column="0" Width="32" Height="32" CornerRadius="6" Background="#20EF4444" Margin="0,0,10,0">
+                                                <Path Data="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"
+                                                      Width="14" Height="14" Stretch="Uniform" Fill="{DynamicResource AccentRedBrush}" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                                            </Border>
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                <TextBlock Text="Mídia &amp; YouTube Hub" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                                <TextBlock Text="Controles multimídia, thumbnail de capa e detecção de reprodução ativa." FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                            </StackPanel>
+                                            <CheckBox Grid.Column="2"
+                                                      Style="{StaticResource ModernToggleSwitchStyle}"
+                                                      IsChecked="{Binding ShowDesktopMediaWidget}"
+                                                      VerticalAlignment="Center" />
+                                        </Grid>
+
+                                        <Border Height="1" Background="{DynamicResource BarBorderBrush}" Margin="0,0,0,12" />
+
+                                        <!-- 3. Vitrine Steam -->
+                                        <Grid Margin="0,0,0,12">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <Border Grid.Column="0" Width="32" Height="32" CornerRadius="6" Background="#2038BDF8" Margin="0,0,10,0">
+                                                <Path Data="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-10 7H8v3H6v-3H3v-2h3V8h2v3h3v2zm4.5 2c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm4-3c-.83 0-1.5-.67-1.5-1.5S18.67 9 19.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"
+                                                      Width="14" Height="14" Stretch="Uniform" Fill="{DynamicResource AccentCyanBrush}" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                                            </Border>
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                <TextBlock Text="Vitrine &amp; Carrossel da Steam" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                                <TextBlock Text="Prateleira de posters verticais 2:3 dos seus jogos instalados com rolagem suave." FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                            </StackPanel>
+                                            <CheckBox Grid.Column="2"
+                                                      Style="{StaticResource ModernToggleSwitchStyle}"
+                                                      IsChecked="{Binding ShowDesktopSteamWidget}"
+                                                      VerticalAlignment="Center" />
+                                        </Grid>
+
+                                        <Border Height="1" Background="{DynamicResource BarBorderBrush}" Margin="0,0,0,12" />
+
+                                        <!-- 4. Discord Hub -->
+                                        <Grid Margin="0,0,0,12">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <Border Grid.Column="0" Width="32" Height="32" CornerRadius="6" Background="#20A855F7" Margin="0,0,10,0">
+                                                <Path Data="M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"
+                                                      Width="14" Height="14" Stretch="Uniform" Fill="{DynamicResource AccentPurpleBrush}" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                                            </Border>
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                <TextBlock Text="Discord Hub" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                                <TextBlock Text="Status da conta, atividade recente de voz e atalho rápido para focar no app." FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                            </StackPanel>
+                                            <CheckBox Grid.Column="2"
+                                                      Style="{StaticResource ModernToggleSwitchStyle}"
+                                                      IsChecked="{Binding ShowDesktopDiscordWidget}"
+                                                      VerticalAlignment="Center" />
+                                        </Grid>
+
+                                        <Border Height="1" Background="{DynamicResource BarBorderBrush}" Margin="0,0,0,12" />
+
+                                        <!-- 5. Resumo de IA Local -->
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <Border Grid.Column="0" Width="32" Height="32" CornerRadius="6" Background="#2022C55E" Margin="0,0,10,0">
+                                                <Path Data="M21 9h-2V7a2 2 0 0 0-2-2h-2V3h-2v2h-2V3H9v2H7a2 2 0 0 0-2 2v2H3v2h2v2H3v2h2v2a2 2 0 0 0 2 2h2v2h2v-2h2v2h2v-2h2a2 2 0 0 0 2-2v-2h2v-2h-2v-2h2V9zm-4 8H7V7h10v10z"
+                                                      Width="14" Height="14" Stretch="Uniform" Fill="{DynamicResource AccentGreenBrush}" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                                            </Border>
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                <TextBlock Text="Resumo de IA Local" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                                <TextBlock Text="Contador de interações e detalhamento por provedor de IA utilizado no dia." FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                            </StackPanel>
+                                            <CheckBox Grid.Column="2"
+                                                      Style="{StaticResource ModernToggleSwitchStyle}"
+                                                      IsChecked="{Binding ShowDesktopAiWidget}"
+                                                      VerticalAlignment="Center" />
+                                        </Grid>
+
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </TabItem>
+                    
+                    <!-- ================= TAB 2: APPS & ORDEM DA DOCK (UNIFIED MOTOR) ================= -->
                     <TabItem>
                         <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                             <StackPanel>
@@ -2373,7 +2609,7 @@
                         </ScrollViewer>
                     </TabItem>
 
-                    <!-- ================= TAB 2: TEMAS & CORES ================= -->
+                    <!-- ================= TAB 3: TEMAS & CORES ================= -->
                     <TabItem>
                         <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                             <StackPanel>
@@ -2450,7 +2686,7 @@
                         </ScrollViewer>
                     </TabItem>
 
-                    <!-- ================= TAB 3: COMPORTAMENTO & SISTEMA ================= -->
+                    <!-- ================= TAB 4: COMPORTAMENTO & SISTEMA ================= -->
                     <TabItem>
                         <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                             <StackPanel>
@@ -2570,7 +2806,7 @@
                         </ScrollViewer>
                     </TabItem>
 
-                    <!-- ================= TAB 4: VER TUDO (SEARCH & ALL SECTIONS) ================= -->
+                    <!-- ================= TAB 5: VER TUDO (SEARCH & ALL SECTIONS) ================= -->
                     <TabItem>
                         <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                             <StackPanel>
@@ -2588,6 +2824,99 @@
                                     </ItemsControl>
                                 </StackPanel>
 
+                                <!-- GROUP 1.5: WIDGETS DA ÃREA DE TRABALHO -->
+                                <StackPanel x:Name="DesktopWidgetsGroup" Margin="0,8,0,0">
+                                    <Border Style="{StaticResource SettingsCardStyle}">
+                                        <StackPanel>
+                                            <TextBlock Text="Widgets da Área de Trabalho (Wallpaper)" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,4" />
+                                            <TextBlock Text="Controles de visibilidade dos painéis, grade e largura dos widgets fixados no papel de parede."
+                                                       FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,10" />
+
+                                            <Grid Margin="0,0,0,10">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="Camada de Widgets no Desktop" FontSize="11.5" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                                                <Button Grid.Column="1" Style="{StaticResource CardActionButtonStyle}" Command="{Binding ToggleWidgetsCommand}">
+                                                    <TextBlock Text="{Binding WidgetsToggleText}" FontSize="11" />
+                                                </Button>
+                                            </Grid>
+
+                                            <Grid Margin="0,0,0,10">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="Modo de Grade e Limites Visuais" FontSize="11.5" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                                                <Button Grid.Column="1" Style="{StaticResource CardActionButtonStyle}" Command="{Binding ToggleDesktopWidgetEditModeCommand}">
+                                                    <TextBlock Text="Alternar Grade e Limites" FontSize="11" />
+                                                </Button>
+                                            </Grid>
+
+                                            <Grid Margin="0,0,0,4">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="Largura dos Widgets" FontSize="11.5" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                                                <TextBlock Grid.Column="1" Text="{Binding DesktopWidgetsWidthDip, StringFormat='{}{0:0} px'}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource AccentCyanBrush}" />
+                                            </Grid>
+                                            <Slider Minimum="320" Maximum="600"
+                                                    Value="{Binding DesktopWidgetsWidthDip, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                    TickFrequency="10" IsSnapToTickEnabled="True"
+                                                    Margin="0,0,0,12" />
+
+                                            <Border Height="1" Background="{DynamicResource BarBorderBrush}" Margin="0,0,0,10" />
+
+                                            <Grid Margin="0,0,0,8">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="Telemetria de Hardware" FontSize="11.5" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                                                <CheckBox Grid.Column="1" Style="{StaticResource ModernToggleSwitchStyle}" IsChecked="{Binding ShowDesktopHardwareWidget}" />
+                                            </Grid>
+
+                                            <Grid Margin="0,0,0,8">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="Mídia &amp; YouTube Hub" FontSize="11.5" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                                                <CheckBox Grid.Column="1" Style="{StaticResource ModernToggleSwitchStyle}" IsChecked="{Binding ShowDesktopMediaWidget}" />
+                                            </Grid>
+
+                                            <Grid Margin="0,0,0,8">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="Vitrine &amp; Carrossel da Steam" FontSize="11.5" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                                                <CheckBox Grid.Column="1" Style="{StaticResource ModernToggleSwitchStyle}" IsChecked="{Binding ShowDesktopSteamWidget}" />
+                                            </Grid>
+
+                                            <Grid Margin="0,0,0,8">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="Discord Hub" FontSize="11.5" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                                                <CheckBox Grid.Column="1" Style="{StaticResource ModernToggleSwitchStyle}" IsChecked="{Binding ShowDesktopDiscordWidget}" />
+                                            </Grid>
+
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="Resumo de IA Local" FontSize="11.5" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                                                <CheckBox Grid.Column="1" Style="{StaticResource ModernToggleSwitchStyle}" IsChecked="{Binding ShowDesktopAiWidget}" />
+                                            </Grid>
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+                                
                                 <!-- GROUP 2: FAIXA UNIFICADA & APPS -->
                                 <StackPanel x:Name="AppsGroup" Margin="0,8,0,0">
                                     <Border Style="{StaticResource SettingsCardStyle}">
