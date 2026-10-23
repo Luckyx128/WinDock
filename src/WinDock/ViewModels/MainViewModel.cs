@@ -534,6 +534,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     private double _barHeightDip = DefaultBarHeight;
     private bool _isBarTransparent;
     private bool _areWidgetsVisible = false; // Default clean: widgets OFF on startup
+    private bool _isDockWidgetsGalleryView = true;
     private bool _isFullscreenActive = false;
     private bool _showStartButton = true;
     private bool _showSystemTrayCluster = true;
@@ -669,6 +670,15 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     public int MediaWidgetsCount => DockWidgets.Count(w => w.AppGroup == "Mídia & YouTube");
     public int SystemWidgetsCount => DockWidgets.Count(w => w.AppGroup == "Sistema & Hardware");
     public int ActiveWidgetsCount => DockWidgets.Count(w => w.IsVisible);
+    public int DesktopActiveWidgetsCount =>
+        (ShowDesktopHardwareWidget ? 1 : 0) +
+        (ShowDesktopMediaWidget ? 1 : 0) +
+        (ShowDesktopSteamWidget ? 1 : 0) +
+        (ShowDesktopDiscordWidget ? 1 : 0) +
+        (ShowDesktopAiWidget ? 1 : 0) +
+        (ShowDesktopCalendarWidget ? 1 : 0) +
+        (ShowDesktopWeatherWidget ? 1 : 0);
+    public int DesktopTotalWidgetsCount => 7;
 
     public ICommand SetWidgetFilterCommand { get; }
     public ObservableCollection<ThemePreset> AvailableThemes { get; } = new();
@@ -743,6 +753,9 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     public ICommand RefreshWeatherCommand { get; }
     public ICommand ToggleDesktopCalendarWidgetCommand { get; }
     public ICommand ToggleDesktopWeatherWidgetCommand { get; }
+    public ICommand ToggleDockWidgetsViewModeCommand { get; }
+    public ICommand SetDockWidgetsGalleryViewCommand { get; }
+    public ICommand SetDockWidgetsListViewCommand { get; }
 
     public MainViewModel(
         IAppBarService appBarService,
@@ -914,6 +927,9 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         ResetDesktopWidgetsLayoutCommand = new RelayCommand(ExecuteResetDesktopWidgetsLayout);
         ToggleDesktopCalendarWidgetCommand = new RelayCommand(() => ShowDesktopCalendarWidget = !ShowDesktopCalendarWidget);
         ToggleDesktopWeatherWidgetCommand = new RelayCommand(() => ShowDesktopWeatherWidget = !ShowDesktopWeatherWidget);
+        ToggleDockWidgetsViewModeCommand = new RelayCommand(() => IsDockWidgetsGalleryView = !IsDockWidgetsGalleryView);
+        SetDockWidgetsGalleryViewCommand = new RelayCommand(() => IsDockWidgetsGalleryView = true);
+        SetDockWidgetsListViewCommand = new RelayCommand(() => IsDockWidgetsGalleryView = false);
 
         // Initialize Themes & Accents
         InitializeThemesAndAccents();
@@ -1506,6 +1522,9 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
 
             // 2. AreWidgetsVisible
             AreWidgetsVisible = settings.AreDesktopWidgetsVisible;
+            _isDockWidgetsGalleryView = settings.IsDockWidgetsGalleryView;
+            OnPropertyChanged(nameof(IsDockWidgetsGalleryView));
+            OnPropertyChanged(nameof(IsDockWidgetsListView));
             _showStartButton = settings.ShowStartButton;
             OnPropertyChanged(nameof(ShowStartButton));
             _showSystemTrayCluster = settings.ShowSystemTrayCluster;
@@ -1582,6 +1601,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             OnPropertyChanged(nameof(DesktopWeatherY));
             _desktopWeatherWidth = settings.DesktopWeatherWidth > 0 ? settings.DesktopWeatherWidth : 380.0;
             OnPropertyChanged(nameof(DesktopWeatherWidth));
+            OnPropertyChanged(nameof(DesktopActiveWidgetsCount));
 
             // 3. Theme & Accent
             if (!string.IsNullOrWhiteSpace(settings.SelectedThemeId))
@@ -1677,6 +1697,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             settings.BarHeightDip = BarHeightDip;
             settings.IsBarTransparent = IsBarTransparent;
             settings.AreDesktopWidgetsVisible = AreWidgetsVisible;
+            settings.IsDockWidgetsGalleryView = IsDockWidgetsGalleryView;
             settings.ShowStartButton = ShowStartButton;
             settings.ShowSystemTrayCluster = ShowSystemTrayCluster;
             settings.ShowRecycleBin = ShowRecycleBin;
@@ -1949,6 +1970,23 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         }
     }
 
+    public bool IsDockWidgetsGalleryView
+    {
+        get => _isDockWidgetsGalleryView;
+        set
+        {
+            if (_isDockWidgetsGalleryView != value)
+            {
+                _isDockWidgetsGalleryView = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(IsDockWidgetsListView));
+                SaveAllCustomizationsToDisk();
+            }
+        }
+    }
+
+    public bool IsDockWidgetsListView => !IsDockWidgetsGalleryView;
+
     public bool ShowDesktopHardwareWidget
     {
         get => _showDesktopHardwareWidget;
@@ -1958,6 +1996,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             {
                 _showDesktopHardwareWidget = value;
                 OnPropertyChanged();
+                OnPropertyChanged(nameof(DesktopActiveWidgetsCount));
                 SaveAllCustomizationsToDisk();
             }
         }
@@ -1972,6 +2011,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             {
                 _showDesktopMediaWidget = value;
                 OnPropertyChanged();
+                OnPropertyChanged(nameof(DesktopActiveWidgetsCount));
                 SaveAllCustomizationsToDisk();
             }
         }
@@ -1986,6 +2026,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             {
                 _showDesktopSteamWidget = value;
                 OnPropertyChanged();
+                OnPropertyChanged(nameof(DesktopActiveWidgetsCount));
                 SaveAllCustomizationsToDisk();
             }
         }
@@ -2000,6 +2041,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             {
                 _showDesktopDiscordWidget = value;
                 OnPropertyChanged();
+                OnPropertyChanged(nameof(DesktopActiveWidgetsCount));
                 SaveAllCustomizationsToDisk();
             }
         }
@@ -2014,6 +2056,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             {
                 _showDesktopAiWidget = value;
                 OnPropertyChanged();
+                OnPropertyChanged(nameof(DesktopActiveWidgetsCount));
                 SaveAllCustomizationsToDisk();
             }
         }
@@ -2267,6 +2310,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             {
                 _showDesktopCalendarWidget = value;
                 OnPropertyChanged();
+                OnPropertyChanged(nameof(DesktopActiveWidgetsCount));
                 SaveAllCustomizationsToDisk();
             }
         }
@@ -2281,6 +2325,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             {
                 _showDesktopWeatherWidget = value;
                 OnPropertyChanged();
+                OnPropertyChanged(nameof(DesktopActiveWidgetsCount));
                 SaveAllCustomizationsToDisk();
             }
         }

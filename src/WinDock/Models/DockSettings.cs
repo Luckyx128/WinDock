@@ -18,6 +18,7 @@ public sealed class DockSettings
     public string SelectedThemeId { get; set; } = "dark-modern";
     public string SelectedAccentHex { get; set; } = "#007ACC";
     public bool AreDesktopWidgetsVisible { get; set; } = true;
+    public bool IsDockWidgetsGalleryView { get; set; } = true;
     public List<string> DockOrderKeys { get; set; } = new();
     public List<DockShortcut> PinnedShortcuts { get; set; } = new();
     public List<string> EnabledWidgets { get; set; } = new()
