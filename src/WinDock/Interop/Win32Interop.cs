@@ -43,6 +43,7 @@ public static class Win32Interop
     public const int WM_WINDOWPOSCHANGED = 0x0047;
     public const int WM_SHOWWINDOW = 0x0018;
     public const int WM_SYSCOMMAND = 0x0112;
+    public const int WM_CLOSE = 0x0010;
     public const int SC_MINIMIZE = 0xF020;
 
     // ShowWindow Status (lParam of WM_SHOWWINDOW)
@@ -118,6 +119,13 @@ public static class Win32Interop
     public const int DWMWCP_ROUND = 2;
     public const int DWMWCP_ROUNDSMALL = 3;
 
+    // DWM Thumbnail Flags
+    public const uint DWM_TNP_RECTDESTINATION = 0x00000001;
+    public const uint DWM_TNP_RECTSOURCE = 0x00000002;
+    public const uint DWM_TNP_OPACITY = 0x00000004;
+    public const uint DWM_TNP_VISIBLE = 0x00000008;
+    public const uint DWM_TNP_SOURCECLIENTAREAONLY = 0x00000010;
+
     // Icon Messages & Constants
     public const uint WM_GETICON = 0x007F;
     public const int ICON_SMALL = 0;
@@ -179,6 +187,32 @@ public static class Win32Interop
 
         public readonly int Width => right - left;
         public readonly int Height => bottom - top;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct PSIZE
+    {
+        public int x;
+        public int y;
+
+        public PSIZE(int x, int y)
+        {
+            this.x = x;
+            this.y = y;
+        }
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct DWM_THUMBNAIL_PROPERTIES
+    {
+        public uint dwFlags;
+        public RECT rcDestination;
+        public RECT rcSource;
+        public byte opacity;
+        [MarshalAs(UnmanagedType.Bool)]
+        public bool fVisible;
+        [MarshalAs(UnmanagedType.Bool)]
+        public bool fSourceClientAreaOnly;
     }
 
     [StructLayout(LayoutKind.Sequential)]
@@ -371,6 +405,29 @@ public static class Win32Interop
         int dwAttribute,
         ref int pvAttribute,
         int cbAttribute);
+
+    [DllImport("dwmapi.dll")]
+    public static extern int DwmRegisterThumbnail(
+        IntPtr hwndDestination,
+        IntPtr hwndSource,
+        out IntPtr phThumbnailId);
+
+    [DllImport("dwmapi.dll")]
+    public static extern int DwmUnregisterThumbnail(IntPtr hThumbnailId);
+
+    [DllImport("dwmapi.dll")]
+    public static extern int DwmUpdateThumbnailProperties(
+        IntPtr hThumbnailId,
+        ref DWM_THUMBNAIL_PROPERTIES ptnProperties);
+
+    [DllImport("dwmapi.dll")]
+    public static extern int DwmQueryThumbnailSourceSize(
+        IntPtr hThumbnailId,
+        out PSIZE pSize);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static extern bool PostMessage(IntPtr hWnd, uint Msg, IntPtr wParam, IntPtr lParam);
 
     [DllImport("user32.dll", CharSet = CharSet.Auto)]
     public static extern IntPtr SendMessage(IntPtr hWnd, uint Msg, IntPtr wParam, IntPtr lParam);
