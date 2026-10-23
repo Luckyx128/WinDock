@@ -554,6 +554,8 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     private bool _showDesktopSteamWidget = true;
     private bool _showDesktopDiscordWidget = true;
     private bool _showDesktopAiWidget = true;
+    private bool _showDesktopCalendarWidget = true;
+    private bool _showDesktopWeatherWidget = true;
     private double _desktopWidgetsWidthDip = 380.0;
     private bool _isDesktopWidgetEditMode = false;
 
@@ -576,6 +578,14 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     private double _desktopAiX = 1500.0;
     private double _desktopAiY = 620.0;
     private double _desktopAiWidth = 380.0;
+
+    private double _desktopCalendarX = 1500.0;
+    private double _desktopCalendarY = 420.0;
+    private double _desktopCalendarWidth = 380.0;
+
+    private double _desktopWeatherX = 1500.0;
+    private double _desktopWeatherY = 560.0;
+    private double _desktopWeatherWidth = 380.0;
 
     private string _currentTimeText = DateTime.Now.ToString("HH:mm");
     private string _currentSecondsText = DateTime.Now.ToString("ss");
@@ -731,6 +741,8 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     public ICommand OpenRecycleBinCommand { get; }
     public ICommand OpenDownloadsCommand { get; }
     public ICommand RefreshWeatherCommand { get; }
+    public ICommand ToggleDesktopCalendarWidgetCommand { get; }
+    public ICommand ToggleDesktopWeatherWidgetCommand { get; }
 
     public MainViewModel(
         IAppBarService appBarService,
@@ -900,6 +912,8 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         IncreaseDesktopWidgetsWidthCommand = new RelayCommand(() => DesktopWidgetsWidthDip = Math.Min(600.0, DesktopWidgetsWidthDip + 20.0));
         DecreaseDesktopWidgetsWidthCommand = new RelayCommand(() => DesktopWidgetsWidthDip = Math.Max(320.0, DesktopWidgetsWidthDip - 20.0));
         ResetDesktopWidgetsLayoutCommand = new RelayCommand(ExecuteResetDesktopWidgetsLayout);
+        ToggleDesktopCalendarWidgetCommand = new RelayCommand(() => ShowDesktopCalendarWidget = !ShowDesktopCalendarWidget);
+        ToggleDesktopWeatherWidgetCommand = new RelayCommand(() => ShowDesktopWeatherWidget = !ShowDesktopWeatherWidget);
 
         // Initialize Themes & Accents
         InitializeThemesAndAccents();
@@ -1445,14 +1459,14 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         AddWidget(new DockWidgetItem
         {
             Id = "calendar",
-            Title = "Calendário em Folhinha",
+            Title = "Calendário",
             IconGlyph = "\uE787",
             Description = "Folhinha com dia da semana, número do mês e data completa",
             AppGroup = "Sistema & Hardware",
             AppIconGlyph = "\uE950",
             AppGroupDescription = "Sensores de CPU/RAM/GPU, contador de IA, relógio, calendário e clima",
             AppGroupOrder = 4,
-            IsVisible = false,
+            IsVisible = true,
             Size = DockWidgetSize.Size1x1
         });
 
@@ -1466,7 +1480,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             AppIconGlyph = "\uE950",
             AppGroupDescription = "Sensores de CPU/RAM/GPU, contador de IA, relógio, calendário e clima",
             AppGroupOrder = 4,
-            IsVisible = false,
+            IsVisible = true,
             Size = DockWidgetSize.Size1x1
         });
     }
@@ -1550,6 +1564,24 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             OnPropertyChanged(nameof(DesktopAiY));
             _desktopAiWidth = settings.DesktopAiWidth > 0 ? settings.DesktopAiWidth : 380.0;
             OnPropertyChanged(nameof(DesktopAiWidth));
+
+            _showDesktopCalendarWidget = settings.ShowDesktopCalendarWidget;
+            OnPropertyChanged(nameof(ShowDesktopCalendarWidget));
+            _desktopCalendarX = settings.DesktopCalendarX;
+            OnPropertyChanged(nameof(DesktopCalendarX));
+            _desktopCalendarY = settings.DesktopCalendarY;
+            OnPropertyChanged(nameof(DesktopCalendarY));
+            _desktopCalendarWidth = settings.DesktopCalendarWidth > 0 ? settings.DesktopCalendarWidth : 380.0;
+            OnPropertyChanged(nameof(DesktopCalendarWidth));
+
+            _showDesktopWeatherWidget = settings.ShowDesktopWeatherWidget;
+            OnPropertyChanged(nameof(ShowDesktopWeatherWidget));
+            _desktopWeatherX = settings.DesktopWeatherX;
+            OnPropertyChanged(nameof(DesktopWeatherX));
+            _desktopWeatherY = settings.DesktopWeatherY;
+            OnPropertyChanged(nameof(DesktopWeatherY));
+            _desktopWeatherWidth = settings.DesktopWeatherWidth > 0 ? settings.DesktopWeatherWidth : 380.0;
+            OnPropertyChanged(nameof(DesktopWeatherWidth));
 
             // 3. Theme & Accent
             if (!string.IsNullOrWhiteSpace(settings.SelectedThemeId))
@@ -1676,6 +1708,16 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             settings.DesktopAiX = DesktopAiX;
             settings.DesktopAiY = DesktopAiY;
             settings.DesktopAiWidth = DesktopAiWidth;
+
+            settings.ShowDesktopCalendarWidget = ShowDesktopCalendarWidget;
+            settings.DesktopCalendarX = DesktopCalendarX;
+            settings.DesktopCalendarY = DesktopCalendarY;
+            settings.DesktopCalendarWidth = DesktopCalendarWidth;
+
+            settings.ShowDesktopWeatherWidget = ShowDesktopWeatherWidget;
+            settings.DesktopWeatherX = DesktopWeatherX;
+            settings.DesktopWeatherY = DesktopWeatherY;
+            settings.DesktopWeatherWidth = DesktopWeatherWidth;
 
             settings.SelectedThemeId = CurrentTheme?.Id ?? "dark-modern";
             settings.SelectedAccentHex = CurrentAccent?.ColorHex ?? "#007ACC";
@@ -2210,6 +2252,118 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             if (Math.Abs(_desktopAiWidth - value) > 0.001)
             {
                 _desktopAiWidth = value;
+                OnPropertyChanged();
+                SaveAllCustomizationsToDisk();
+            }
+        }
+    }
+
+    public bool ShowDesktopCalendarWidget
+    {
+        get => _showDesktopCalendarWidget;
+        set
+        {
+            if (_showDesktopCalendarWidget != value)
+            {
+                _showDesktopCalendarWidget = value;
+                OnPropertyChanged();
+                SaveAllCustomizationsToDisk();
+            }
+        }
+    }
+
+    public bool ShowDesktopWeatherWidget
+    {
+        get => _showDesktopWeatherWidget;
+        set
+        {
+            if (_showDesktopWeatherWidget != value)
+            {
+                _showDesktopWeatherWidget = value;
+                OnPropertyChanged();
+                SaveAllCustomizationsToDisk();
+            }
+        }
+    }
+
+    public double DesktopCalendarX
+    {
+        get => _desktopCalendarX;
+        set
+        {
+            if (Math.Abs(_desktopCalendarX - value) > 0.001)
+            {
+                _desktopCalendarX = value;
+                OnPropertyChanged();
+                SaveAllCustomizationsToDisk();
+            }
+        }
+    }
+
+    public double DesktopCalendarY
+    {
+        get => _desktopCalendarY;
+        set
+        {
+            if (Math.Abs(_desktopCalendarY - value) > 0.001)
+            {
+                _desktopCalendarY = value;
+                OnPropertyChanged();
+                SaveAllCustomizationsToDisk();
+            }
+        }
+    }
+
+    public double DesktopCalendarWidth
+    {
+        get => _desktopCalendarWidth;
+        set
+        {
+            if (Math.Abs(_desktopCalendarWidth - value) > 0.001)
+            {
+                _desktopCalendarWidth = value;
+                OnPropertyChanged();
+                SaveAllCustomizationsToDisk();
+            }
+        }
+    }
+
+    public double DesktopWeatherX
+    {
+        get => _desktopWeatherX;
+        set
+        {
+            if (Math.Abs(_desktopWeatherX - value) > 0.001)
+            {
+                _desktopWeatherX = value;
+                OnPropertyChanged();
+                SaveAllCustomizationsToDisk();
+            }
+        }
+    }
+
+    public double DesktopWeatherY
+    {
+        get => _desktopWeatherY;
+        set
+        {
+            if (Math.Abs(_desktopWeatherY - value) > 0.001)
+            {
+                _desktopWeatherY = value;
+                OnPropertyChanged();
+                SaveAllCustomizationsToDisk();
+            }
+        }
+    }
+
+    public double DesktopWeatherWidth
+    {
+        get => _desktopWeatherWidth;
+        set
+        {
+            if (Math.Abs(_desktopWeatherWidth - value) > 0.001)
+            {
+                _desktopWeatherWidth = value;
                 OnPropertyChanged();
                 SaveAllCustomizationsToDisk();
             }
@@ -2815,6 +2969,14 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         DesktopAiX = rightColX;
         DesktopAiY = 620.0;
         DesktopAiWidth = 380.0;
+
+        DesktopCalendarX = rightColX;
+        DesktopCalendarY = 420.0;
+        DesktopCalendarWidth = 380.0;
+
+        DesktopWeatherX = rightColX;
+        DesktopWeatherY = 560.0;
+        DesktopWeatherWidth = 380.0;
 
         SaveAllCustomizationsToDisk();
     }

@@ -44,7 +44,9 @@ public sealed class DockSettings
         ["discord-channel"] = WidgetSize.Size1x2,
         ["discord-hub"] = WidgetSize.Size1x2,
         ["ai"] = WidgetSize.Size1x1,
-        ["clock"] = WidgetSize.Size1x2
+        ["clock"] = WidgetSize.Size1x2,
+        ["calendar"] = WidgetSize.Size1x1,
+        ["weather"] = WidgetSize.Size1x1
     };
     public bool AreDesktopWidgetsPinned { get; set; } = true;
 
@@ -53,6 +55,8 @@ public sealed class DockSettings
     public bool ShowDesktopSteamWidget { get; set; } = true;
     public bool ShowDesktopDiscordWidget { get; set; } = true;
     public bool ShowDesktopAiWidget { get; set; } = true;
+    public bool ShowDesktopCalendarWidget { get; set; } = true;
+    public bool ShowDesktopWeatherWidget { get; set; } = true;
     public double DesktopWidgetsWidthDip { get; set; } = 380.0;
     public bool IsDesktopWidgetEditMode { get; set; } = false;
 
@@ -75,4 +79,12 @@ public sealed class DockSettings
     public double DesktopAiX { get; set; } = 1500.0;
     public double DesktopAiY { get; set; } = 620.0;
     public double DesktopAiWidth { get; set; } = 380.0;
+
+    public double DesktopCalendarX { get; set; } = 1500.0;
+    public double DesktopCalendarY { get; set; } = 420.0;
+    public double DesktopCalendarWidth { get; set; } = 380.0;
+
+    public double DesktopWeatherX { get; set; } = 1500.0;
+    public double DesktopWeatherY { get; set; } = 560.0;
+    public double DesktopWeatherWidth { get; set; } = 380.0;
 }

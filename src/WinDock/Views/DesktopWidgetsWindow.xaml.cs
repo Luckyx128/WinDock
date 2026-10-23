@@ -292,6 +292,14 @@ public partial class DesktopWidgetsWindow : Window
                 _viewModel.DesktopAiX = left;
                 _viewModel.DesktopAiY = top;
                 break;
+            case "Calendar":
+                _viewModel.DesktopCalendarX = left;
+                _viewModel.DesktopCalendarY = top;
+                break;
+            case "Weather":
+                _viewModel.DesktopWeatherX = left;
+                _viewModel.DesktopWeatherY = top;
+                break;
         }
     }
 

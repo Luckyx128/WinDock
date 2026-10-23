@@ -2406,6 +2406,50 @@
                                                       VerticalAlignment="Center" />
                                         </Grid>
 
+                                        <Border Height="1" Background="{DynamicResource BarBorderBrush}" Margin="0,0,0,12" />
+
+                                        <!-- Widget 6: Calendário em Folhinha -->
+                                        <Grid Margin="0,0,0,12">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <Border Grid.Column="0" Width="32" Height="32" CornerRadius="6" Background="#2038BDF8" Margin="0,0,10,0">
+                                                <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="&#xE787;" FontSize="15" Foreground="{DynamicResource AccentCyanBrush}" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                                            </Border>
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                <TextBlock Text="Calendário em Folhinha" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                                <TextBlock Text="Exibe folhinha destacada com dia da semana, número do dia e data completa no Desktop." FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                            </StackPanel>
+                                            <CheckBox Grid.Column="2"
+                                                      Style="{StaticResource ModernToggleSwitchStyle}"
+                                                      IsChecked="{Binding ShowDesktopCalendarWidget}"
+                                                      VerticalAlignment="Center" />
+                                        </Grid>
+
+                                        <Border Height="1" Background="{DynamicResource BarBorderBrush}" Margin="0,0,0,12" />
+
+                                        <!-- Widget 7: Clima & Temperatura -->
+                                        <Grid Margin="0,0,0,4">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <Border Grid.Column="0" Width="32" Height="32" CornerRadius="6" Background="#20F59E0B" Margin="0,0,10,0">
+                                                <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="&#xE706;" FontSize="15" Foreground="#F59E0B" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                                            </Border>
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                <TextBlock Text="Clima &amp; Temperatura" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                                <TextBlock Text="Temperatura atual, condição climática e nome da cidade com ícone dinâmico." FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                            </StackPanel>
+                                            <CheckBox Grid.Column="2"
+                                                      Style="{StaticResource ModernToggleSwitchStyle}"
+                                                      IsChecked="{Binding ShowDesktopWeatherWidget}"
+                                                      VerticalAlignment="Center" />
+                                        </Grid>
+
                                     </StackPanel>
                                 </Border>
                             </StackPanel>
@@ -3007,13 +3051,31 @@
                                                 <CheckBox Grid.Column="1" Style="{StaticResource ModernToggleSwitchStyle}" IsChecked="{Binding ShowDesktopDiscordWidget}" />
                                             </Grid>
 
-                                            <Grid>
+                                            <Grid Margin="0,0,0,8">
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="*" />
                                                     <ColumnDefinition Width="Auto" />
                                                 </Grid.ColumnDefinitions>
                                                 <TextBlock Text="Resumo de IA Local" FontSize="11.5" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
                                                 <CheckBox Grid.Column="1" Style="{StaticResource ModernToggleSwitchStyle}" IsChecked="{Binding ShowDesktopAiWidget}" />
+                                            </Grid>
+
+                                            <Grid Margin="0,0,0,8">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="Calendário em Folhinha" FontSize="11.5" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                                                <CheckBox Grid.Column="1" Style="{StaticResource ModernToggleSwitchStyle}" IsChecked="{Binding ShowDesktopCalendarWidget}" />
+                                            </Grid>
+
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="Clima &amp; Temperatura" FontSize="11.5" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                                                <CheckBox Grid.Column="1" Style="{StaticResource ModernToggleSwitchStyle}" IsChecked="{Binding ShowDesktopWeatherWidget}" />
                                             </Grid>
                                         </StackPanel>
                                     </Border>

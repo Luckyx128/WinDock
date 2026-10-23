@@ -1,6 +1,7 @@
 <Window x:Class="WinDock.Views.DesktopWidgetsWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:converters="clr-namespace:WinDock.Converters"
         Title="WinDock Desktop Widgets"
         WindowStartupLocation="Manual"
         Left="0"
@@ -25,6 +26,7 @@
 
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis" />
+        <converters:PercentageToDashArrayConverter x:Key="PercentageToDashArrayConverter" />
 
         <!-- Glassmorphic Widget Card Style -->
         <Style x:Key="WidgetCardStyle" TargetType="Border">
@@ -392,64 +394,142 @@
                         </Button>
                     </Grid>
 
-                    <!-- CPU Gauge -->
-                    <Grid Margin="0,0,0,4">
+                    <!-- Telemetry Body with Concentric Rings + Detailed Gauges -->
+                    <Grid Margin="0,2,0,0">
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
-                        <TextBlock Text="Processador (CPU)"
-                                   FontSize="11"
-                                   Foreground="{DynamicResource TextSecondaryBrush}" />
-                        <TextBlock Grid.Column="1"
-                                   Text="{Binding CpuText}"
-                                   FontSize="11"
-                                   FontWeight="Medium"
-                                   Foreground="{DynamicResource AccentCyanBrush}" />
-                    </Grid>
-                    <ProgressBar Style="{StaticResource WidgetGaugeBarStyle}"
-                                 Value="{Binding CpuPercent, Mode=OneWay}"
-                                 Foreground="{DynamicResource AccentCyanBrush}"
-                                 Margin="0,0,0,8" />
 
-                    <!-- GPU Gauge -->
-                    <Grid Margin="0,0,0,4">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Text="Placa Gráfica (GPU)"
-                                   FontSize="11"
-                                   Foreground="{DynamicResource TextSecondaryBrush}" />
-                        <TextBlock Grid.Column="1"
-                                   Text="{Binding GpuText}"
-                                   FontSize="11"
-                                   FontWeight="Medium"
-                                   Foreground="{DynamicResource AccentPurpleBrush}" />
-                    </Grid>
-                    <ProgressBar Style="{StaticResource WidgetGaugeBarStyle}"
-                                 Value="{Binding GpuPercent, Mode=OneWay}"
-                                 Foreground="{DynamicResource AccentPurpleBrush}"
-                                 Margin="0,0,0,8" />
+                        <!-- Concentric Circular Rings Display (CPU / RAM / GPU) -->
+                        <Grid Grid.Column="0" Width="102" Height="102" Margin="0,0,16,0" VerticalAlignment="Center" HorizontalAlignment="Center">
+                            <!-- CPU Track (Outer) -->
+                            <Ellipse Width="96" Height="96" Stroke="#1838BDF8" StrokeThickness="5.5" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            <!-- CPU Progress (Outer, Cyan) -->
+                            <Ellipse Width="96" Height="96"
+                                     Stroke="{DynamicResource AccentCyanBrush}"
+                                     StrokeThickness="5.5"
+                                     StrokeDashCap="Round"
+                                     StrokeDashArray="{Binding CpuPercent, Converter={StaticResource PercentageToDashArrayConverter}, ConverterParameter='96,5.5'}"
+                                     RenderTransformOrigin="0.5,0.5"
+                                     HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <Ellipse.RenderTransform>
+                                    <RotateTransform Angle="-90" />
+                                </Ellipse.RenderTransform>
+                            </Ellipse>
 
-                    <!-- RAM Gauge -->
-                    <Grid Margin="0,0,0,4">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Text="Memória (RAM)"
-                                   FontSize="11"
-                                   Foreground="{DynamicResource TextSecondaryBrush}" />
-                        <TextBlock Grid.Column="1"
-                                   Text="{Binding RamDetailText}"
-                                   FontSize="10.5"
-                                   FontWeight="Medium"
-                                   Foreground="{DynamicResource AccentGreenBrush}" />
+                            <!-- RAM Track (Middle) -->
+                            <Ellipse Width="78" Height="78" Stroke="#1810B981" StrokeThickness="5.5" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            <!-- RAM Progress (Middle, Neon Green) -->
+                            <Ellipse Width="78" Height="78"
+                                     Stroke="{DynamicResource AccentGreenBrush}"
+                                     StrokeThickness="5.5"
+                                     StrokeDashCap="Round"
+                                     StrokeDashArray="{Binding RamPercent, Converter={StaticResource PercentageToDashArrayConverter}, ConverterParameter='78,5.5'}"
+                                     RenderTransformOrigin="0.5,0.5"
+                                     HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <Ellipse.RenderTransform>
+                                    <RotateTransform Angle="-90" />
+                                </Ellipse.RenderTransform>
+                            </Ellipse>
+
+                            <!-- GPU Track (Inner) -->
+                            <Ellipse Width="60" Height="60" Stroke="#18A855F7" StrokeThickness="5.5" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            <!-- GPU Progress (Inner, Purple / Magenta) -->
+                            <Ellipse Width="60" Height="60"
+                                     Stroke="{DynamicResource AccentPurpleBrush}"
+                                     StrokeThickness="5.5"
+                                     StrokeDashCap="Round"
+                                     StrokeDashArray="{Binding GpuPercent, Converter={StaticResource PercentageToDashArrayConverter}, ConverterParameter='60,5.5'}"
+                                     RenderTransformOrigin="0.5,0.5"
+                                     HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <Ellipse.RenderTransform>
+                                    <RotateTransform Angle="-90" />
+                                </Ellipse.RenderTransform>
+                            </Ellipse>
+
+                            <!-- Center Readout -->
+                            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}"
+                                           Text="&#xE950;"
+                                           FontSize="13"
+                                           Foreground="{DynamicResource TextSecondaryBrush}"
+                                           HorizontalAlignment="Center"
+                                           Opacity="0.8" />
+                                <TextBlock Text="{Binding CpuText}"
+                                           FontSize="10.5"
+                                           FontWeight="Bold"
+                                           Foreground="{DynamicResource TextPrimaryBrush}"
+                                           HorizontalAlignment="Center"
+                                           Margin="0,1,0,0" />
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Detailed Metrics Column -->
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <!-- CPU Gauge -->
+                            <Grid Margin="0,0,0,3">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Border Width="6" Height="6" CornerRadius="3" Background="{DynamicResource AccentCyanBrush}" Margin="0,0,5,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="CPU" FontSize="11" FontWeight="Medium" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                </StackPanel>
+                                <TextBlock Grid.Column="1"
+                                           Text="{Binding CpuText}"
+                                           FontSize="11"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource AccentCyanBrush}" />
+                            </Grid>
+                            <ProgressBar Style="{StaticResource WidgetGaugeBarStyle}"
+                                         Value="{Binding CpuPercent, Mode=OneWay}"
+                                         Foreground="{DynamicResource AccentCyanBrush}"
+                                         Margin="0,0,0,7" />
+
+                            <!-- RAM Gauge -->
+                            <Grid Margin="0,0,0,3">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Border Width="6" Height="6" CornerRadius="3" Background="{DynamicResource AccentGreenBrush}" Margin="0,0,5,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="RAM" FontSize="11" FontWeight="Medium" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                </StackPanel>
+                                <TextBlock Grid.Column="1"
+                                           Text="{Binding RamDetailText}"
+                                           FontSize="10.5"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource AccentGreenBrush}" />
+                            </Grid>
+                            <ProgressBar Style="{StaticResource WidgetGaugeBarStyle}"
+                                         Value="{Binding RamPercent, Mode=OneWay}"
+                                         Foreground="{DynamicResource AccentGreenBrush}"
+                                         Margin="0,0,0,7" />
+
+                            <!-- GPU Gauge -->
+                            <Grid Margin="0,0,0,3">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Border Width="6" Height="6" CornerRadius="3" Background="{DynamicResource AccentPurpleBrush}" Margin="0,0,5,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="GPU" FontSize="11" FontWeight="Medium" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                </StackPanel>
+                                <TextBlock Grid.Column="1"
+                                           Text="{Binding GpuText}"
+                                           FontSize="11"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource AccentPurpleBrush}" />
+                            </Grid>
+                            <ProgressBar Style="{StaticResource WidgetGaugeBarStyle}"
+                                         Value="{Binding GpuPercent, Mode=OneWay}"
+                                         Foreground="{DynamicResource AccentPurpleBrush}" />
+                        </StackPanel>
                     </Grid>
-                    <ProgressBar Style="{StaticResource WidgetGaugeBarStyle}"
-                                 Value="{Binding RamPercent, Mode=OneWay}"
-                                 Foreground="{DynamicResource AccentGreenBrush}" />
                 </StackPanel>
             </Border>
 
@@ -878,6 +958,272 @@
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <!-- ================= WIDGET 6: CALENDÁRIO EM FOLHINHA ================= -->
+            <Border x:Name="CalendarCard"
+                    Tag="Calendar"
+                    Style="{StaticResource WidgetCardStyle}"
+                    Canvas.Left="{Binding DesktopCalendarX, Mode=TwoWay}"
+                    Canvas.Top="{Binding DesktopCalendarY, Mode=TwoWay}"
+                    Width="{Binding DesktopCalendarWidth}"
+                    Visibility="{Binding ShowDesktopCalendarWidget, Converter={StaticResource BoolToVis}}"
+                    PreviewMouseLeftButtonDown="WidgetCard_PreviewMouseLeftButtonDown"
+                    PreviewMouseMove="WidgetCard_PreviewMouseMove"
+                    PreviewMouseLeftButtonUp="WidgetCard_PreviewMouseLeftButtonUp"
+                    ToolTip="Arraste para reposicionar no modo de edição">
+                <StackPanel>
+                    <!-- Header -->
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}"
+                                       Text="&#xE787;"
+                                       FontSize="12"
+                                       Foreground="{DynamicResource AccentCyanBrush}"
+                                       Margin="0,0,6,0"
+                                       VerticalAlignment="Center" />
+                            <TextBlock Text="CALENDÁRIO &amp; AGENDA"
+                                       FontSize="9.5"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
+                        <Button Grid.Column="1"
+                                Style="{StaticResource WidgetPillButtonStyle}"
+                                Command="{Binding OpenNotificationsCommand}"
+                                Padding="8,3"
+                                ToolTip="Abrir calendário e notificações do Windows">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}"
+                                           Text="&#xE8A7;"
+                                           FontSize="10"
+                                           Foreground="{DynamicResource AccentCyanBrush}"
+                                           Margin="0,0,5,0"
+                                           VerticalAlignment="Center" />
+                                <TextBlock Text="Abrir Painel"
+                                           FontSize="10"
+                                           FontWeight="Medium"
+                                           Foreground="{DynamicResource AccentCyanBrush}" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+
+                    <!-- Folhinha Clássica Moderna + Data Detalhada -->
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Folhinha em destaque -->
+                        <Border Grid.Column="0"
+                                Width="84" Height="86"
+                                CornerRadius="10"
+                                Background="{DynamicResource PillBackgroundBrush}"
+                                BorderBrush="{DynamicResource BarBorderBrush}"
+                                BorderThickness="1.2"
+                                ClipToBounds="True"
+                                Margin="0,0,16,0"
+                                VerticalAlignment="Center">
+                            <Border.Effect>
+                                <DropShadowEffect BlurRadius="8" ShadowDepth="2" Direction="270" Color="#000000" Opacity="0.35" />
+                            </Border.Effect>
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="24" />
+                                    <RowDefinition Height="*" />
+                                </Grid.RowDefinitions>
+                                <!-- Cabeçalho da folhinha com mês e ilhoses -->
+                                <Border Grid.Row="0" Background="{DynamicResource AccentColorBrush}">
+                                    <Grid>
+                                        <!-- Ilhoses / anéis decorativos da folhinha -->
+                                        <Ellipse Width="4" Height="4" Fill="#50FFFFFF" HorizontalAlignment="Left" Margin="10,0,0,0" VerticalAlignment="Center" />
+                                        <Ellipse Width="4" Height="4" Fill="#50FFFFFF" HorizontalAlignment="Right" Margin="0,0,10,0" VerticalAlignment="Center" />
+                                        <TextBlock Text="{Binding CalendarMonthShort}"
+                                                   FontSize="10"
+                                                   FontWeight="Bold"
+                                                   Foreground="#FFFFFF"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center" />
+                                    </Grid>
+                                </Border>
+                                <!-- Bloco central com número grande e dia da semana -->
+                                <Border Grid.Row="1" Background="{DynamicResource PillBackgroundBrush}">
+                                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,-2,0,0">
+                                        <TextBlock Text="{Binding CalendarDayNumber}"
+                                                   FontSize="28"
+                                                   FontWeight="Bold"
+                                                   Foreground="{DynamicResource TextPrimaryBrush}"
+                                                   HorizontalAlignment="Center" />
+                                        <TextBlock Text="{Binding CalendarDayOfWeekShort}"
+                                                   FontSize="9.5"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource AccentCyanBrush}"
+                                                   HorizontalAlignment="Center"
+                                                   Margin="0,-3,0,0" />
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+                        </Border>
+
+                        <!-- Descrição Completa e Atalho da Agenda -->
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding CalendarHeaderMonthYear}"
+                                       FontSize="13.5"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextPrimaryBrush}"
+                                       Margin="0,0,0,3" />
+                            <TextBlock Text="{Binding CalendarFullDateText}"
+                                       FontSize="11"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                       TextWrapping="Wrap"
+                                       Margin="0,0,0,10" />
+                            <Button Style="{StaticResource WidgetPillButtonStyle}"
+                                    Command="{Binding OpenNotificationsCommand}"
+                                    Padding="10,4"
+                                    HorizontalAlignment="Left"
+                                    ToolTip="Ver eventos e lembretes">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}"
+                                               Text="&#xE787;"
+                                               FontSize="10"
+                                               Foreground="{DynamicResource AccentColorBrush}"
+                                               Margin="0,0,5,0"
+                                               VerticalAlignment="Center" />
+                                    <TextBlock Text="Ver Agenda e Lembretes"
+                                               FontSize="10"
+                                               FontWeight="Medium"
+                                               Foreground="{DynamicResource TextPrimaryBrush}"
+                                               VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- ================= WIDGET 7: CLIMA & TEMPERATURA ================= -->
+            <Border x:Name="WeatherCard"
+                    Tag="Weather"
+                    Style="{StaticResource WidgetCardStyle}"
+                    Canvas.Left="{Binding DesktopWeatherX, Mode=TwoWay}"
+                    Canvas.Top="{Binding DesktopWeatherY, Mode=TwoWay}"
+                    Width="{Binding DesktopWeatherWidth}"
+                    Visibility="{Binding ShowDesktopWeatherWidget, Converter={StaticResource BoolToVis}}"
+                    PreviewMouseLeftButtonDown="WidgetCard_PreviewMouseLeftButtonDown"
+                    PreviewMouseMove="WidgetCard_PreviewMouseMove"
+                    PreviewMouseLeftButtonUp="WidgetCard_PreviewMouseLeftButtonUp"
+                    ToolTip="Arraste para reposicionar no modo de edição">
+                <StackPanel>
+                    <!-- Header -->
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}"
+                                       Text="&#xE706;"
+                                       FontSize="12"
+                                       Foreground="{DynamicResource AccentCyanBrush}"
+                                       Margin="0,0,6,0"
+                                       VerticalAlignment="Center" />
+                            <TextBlock Text="CLIMA &amp; TEMPERATURA"
+                                       FontSize="9.5"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
+                        <Button Grid.Column="1"
+                                Style="{StaticResource WidgetPillButtonStyle}"
+                                Command="{Binding RefreshWeatherCommand}"
+                                Padding="8,3"
+                                ToolTip="Atualizar previsão do tempo agora">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}"
+                                           Text="&#xE72C;"
+                                           FontSize="10"
+                                           Foreground="{DynamicResource AccentCyanBrush}"
+                                           Margin="0,0,5,0"
+                                           VerticalAlignment="Center" />
+                                <TextBlock Text="Atualizar"
+                                           FontSize="10"
+                                           FontWeight="Medium"
+                                           Foreground="{DynamicResource AccentCyanBrush}" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+
+                    <!-- Hero Weather Layout -->
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Ícone do Clima Vetorial Grande + Temperatura -->
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,16,0">
+                            <Border Width="56" Height="56" CornerRadius="12"
+                                    Background="#1838BDF8"
+                                    BorderBrush="#3038BDF8"
+                                    BorderThickness="1"
+                                    Margin="0,0,12,0"
+                                    VerticalAlignment="Center">
+                                <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}"
+                                           Text="{Binding WeatherIconGlyph}"
+                                           FontSize="28"
+                                           Foreground="{DynamicResource AccentCyanBrush}"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center" />
+                            </Border>
+                            <TextBlock Text="{Binding WeatherTemperatureText}"
+                                       FontSize="30"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource TextPrimaryBrush}"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
+
+                        <!-- Condição e Cidade -->
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right">
+                            <TextBlock Text="{Binding WeatherConditionText}"
+                                       FontSize="12.5"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextPrimaryBrush}"
+                                       TextAlignment="Right"
+                                       TextTrimming="CharacterEllipsis" />
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,3,0,0">
+                                <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}"
+                                           Text="&#xE707;"
+                                           FontSize="10.5"
+                                           Foreground="{DynamicResource AccentCyanBrush}"
+                                           Margin="0,0,4,0"
+                                           VerticalAlignment="Center" />
+                                <TextBlock Text="{Binding WeatherCityText}"
+                                           FontSize="11"
+                                           Foreground="{DynamicResource TextSecondaryBrush}"
+                                           VerticalAlignment="Center" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Footer com Tooltip de Status -->
+                    <Border Background="{DynamicResource PillBackgroundBrush}"
+                            CornerRadius="6"
+                            Padding="10,5"
+                            Margin="0,10,0,0">
+                        <Grid>
+                            <TextBlock Text="{Binding WeatherStatusTooltip}"
+                                       FontSize="9.5"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                       TextTrimming="CharacterEllipsis"
+                                       VerticalAlignment="Center" />
+                        </Grid>
+                    </Border>
                 </StackPanel>
             </Border>
 

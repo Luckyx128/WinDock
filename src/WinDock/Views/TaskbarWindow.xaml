@@ -23,6 +23,7 @@
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis" />
         <converters:InverseBoolConverter x:Key="InverseBoolConverter" />
+        <converters:PercentageToDashArrayConverter x:Key="PercentageToDashArrayConverter" />
 
         <!-- Protective text silhouette drop shadow for transparent bar on white/light wallpapers -->
         <DropShadowEffect x:Key="TextSilhouetteEffect"
@@ -805,89 +806,198 @@
                     <Grid>
                     <!-- HARDWARE MONITOR WIDGET -->
                     <Grid x:Name="HardwareWidgetPanel" Visibility="Collapsed" VerticalAlignment="Center">
-                        <!-- 1x1: Lightning vector + CPU/RAM micro-gauges -->
-                        <Grid Visibility="{Binding IsSize1x1, Converter={StaticResource BoolToVis}}">
-                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}"
-                                           Text="&#xE945;"
-                                           FontSize="11"
-                                           Foreground="{DynamicResource AccentCyanBrush}"
-                                           Margin="0,0,3.5,0"
-                                           VerticalAlignment="Center" />
-                                <StackPanel Orientation="Vertical" Width="18" VerticalAlignment="Center">
-                                    <ProgressBar Style="{StaticResource MiniGaugeStyle}"
-                                                 Value="{Binding DataContext.CpuPercent, Mode=OneWay, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                 Foreground="{DynamicResource AccentCyanBrush}"
-                                                 Margin="0,0,0,2.5" />
-                                    <ProgressBar Style="{StaticResource MiniGaugeStyle}"
-                                                 Value="{Binding DataContext.RamPercent, Mode=OneWay, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                 Foreground="{DynamicResource AccentGreenBrush}" />
+                        <!-- 1x1: Concentric Micro-Rings (CPU Cyan, RAM Green, GPU Purple) -->
+                        <Grid Visibility="{Binding IsSize1x1, Converter={StaticResource BoolToVis}}" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <Grid Width="28" Height="28" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <!-- CPU Track & Ring (Outer, Cyan) -->
+                                <Ellipse Width="28" Height="28" Stroke="#2038BDF8" StrokeThickness="2.2" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                <Ellipse Width="28" Height="28"
+                                         Stroke="{DynamicResource AccentCyanBrush}"
+                                         StrokeThickness="2.2"
+                                         StrokeDashCap="Round"
+                                         StrokeDashArray="{Binding DataContext.CpuPercent, Converter={StaticResource PercentageToDashArrayConverter}, ConverterParameter='28,2.2', RelativeSource={RelativeSource AncestorType=Window}}"
+                                         RenderTransformOrigin="0.5,0.5"
+                                         HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <Ellipse.RenderTransform>
+                                        <RotateTransform Angle="-90" />
+                                    </Ellipse.RenderTransform>
+                                </Ellipse>
+
+                                <!-- RAM Track & Ring (Middle, Green) -->
+                                <Ellipse Width="21" Height="21" Stroke="#2010B981" StrokeThickness="2.2" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                <Ellipse Width="21" Height="21"
+                                         Stroke="{DynamicResource AccentGreenBrush}"
+                                         StrokeThickness="2.2"
+                                         StrokeDashCap="Round"
+                                         StrokeDashArray="{Binding DataContext.RamPercent, Converter={StaticResource PercentageToDashArrayConverter}, ConverterParameter='21,2.2', RelativeSource={RelativeSource AncestorType=Window}}"
+                                         RenderTransformOrigin="0.5,0.5"
+                                         HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <Ellipse.RenderTransform>
+                                        <RotateTransform Angle="-90" />
+                                    </Ellipse.RenderTransform>
+                                </Ellipse>
+
+                                <!-- GPU Track & Ring (Inner, Purple) -->
+                                <Ellipse Width="14" Height="14" Stroke="#20A855F7" StrokeThickness="2.2" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                <Ellipse Width="14" Height="14"
+                                         Stroke="{DynamicResource AccentPurpleBrush}"
+                                         StrokeThickness="2.2"
+                                         StrokeDashCap="Round"
+                                         StrokeDashArray="{Binding DataContext.GpuPercent, Converter={StaticResource PercentageToDashArrayConverter}, ConverterParameter='14,2.2', RelativeSource={RelativeSource AncestorType=Window}}"
+                                         RenderTransformOrigin="0.5,0.5"
+                                         HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <Ellipse.RenderTransform>
+                                        <RotateTransform Angle="-90" />
+                                    </Ellipse.RenderTransform>
+                                </Ellipse>
+
+                                <!-- Micro Center Dot -->
+                                <Ellipse Width="3" Height="3" Fill="{DynamicResource AccentCyanBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0.85" />
+                            </Grid>
+                        </Grid>
+
+                        <!-- 1x2: Concentric Micro-Rings on Left + Compact Stacked Stats on Right -->
+                        <Grid Visibility="{Binding IsSize1x2, Converter={StaticResource BoolToVis}}" Margin="2,0" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <!-- Micro-Rings -->
+                                <Grid Width="28" Height="28" Margin="0,0,6,0" VerticalAlignment="Center">
+                                    <Ellipse Width="28" Height="28" Stroke="#2038BDF8" StrokeThickness="2.2" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    <Ellipse Width="28" Height="28"
+                                             Stroke="{DynamicResource AccentCyanBrush}"
+                                             StrokeThickness="2.2"
+                                             StrokeDashCap="Round"
+                                             StrokeDashArray="{Binding DataContext.CpuPercent, Converter={StaticResource PercentageToDashArrayConverter}, ConverterParameter='28,2.2', RelativeSource={RelativeSource AncestorType=Window}}"
+                                             RenderTransformOrigin="0.5,0.5"
+                                             HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <Ellipse.RenderTransform>
+                                            <RotateTransform Angle="-90" />
+                                        </Ellipse.RenderTransform>
+                                    </Ellipse>
+
+                                    <Ellipse Width="21" Height="21" Stroke="#2010B981" StrokeThickness="2.2" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    <Ellipse Width="21" Height="21"
+                                             Stroke="{DynamicResource AccentGreenBrush}"
+                                             StrokeThickness="2.2"
+                                             StrokeDashCap="Round"
+                                             StrokeDashArray="{Binding DataContext.RamPercent, Converter={StaticResource PercentageToDashArrayConverter}, ConverterParameter='21,2.2', RelativeSource={RelativeSource AncestorType=Window}}"
+                                             RenderTransformOrigin="0.5,0.5"
+                                             HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <Ellipse.RenderTransform>
+                                            <RotateTransform Angle="-90" />
+                                        </Ellipse.RenderTransform>
+                                    </Ellipse>
+
+                                    <Ellipse Width="14" Height="14" Stroke="#20A855F7" StrokeThickness="2.2" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    <Ellipse Width="14" Height="14"
+                                             Stroke="{DynamicResource AccentPurpleBrush}"
+                                             StrokeThickness="2.2"
+                                             StrokeDashCap="Round"
+                                             StrokeDashArray="{Binding DataContext.GpuPercent, Converter={StaticResource PercentageToDashArrayConverter}, ConverterParameter='14,2.2', RelativeSource={RelativeSource AncestorType=Window}}"
+                                             RenderTransformOrigin="0.5,0.5"
+                                             HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <Ellipse.RenderTransform>
+                                            <RotateTransform Angle="-90" />
+                                        </Ellipse.RenderTransform>
+                                    </Ellipse>
+                                </Grid>
+
+                                <!-- Stacked Stats -->
+                                <StackPanel VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="C " FontSize="8" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                        <TextBlock Text="{Binding DataContext.CpuText, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                   FontSize="8.5" FontWeight="Bold" Foreground="{DynamicResource AccentCyanBrush}" />
+                                        <TextBlock Text=" · R " FontSize="8" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="2,0,0,0" />
+                                        <TextBlock Text="{Binding DataContext.RamText, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                   FontSize="8.5" FontWeight="Bold" Foreground="{DynamicResource AccentGreenBrush}" />
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" Margin="0,1,0,0">
+                                        <TextBlock Text="G " FontSize="8" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                        <TextBlock Text="{Binding DataContext.GpuText, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                   FontSize="8.5" FontWeight="Bold" Foreground="{DynamicResource AccentPurpleBrush}" />
+                                    </StackPanel>
                                 </StackPanel>
                             </StackPanel>
                         </Grid>
-                        <!-- 1x2: CPU and RAM stats (Responsive) -->
-                        <Grid Visibility="{Binding IsSize1x2, Converter={StaticResource BoolToVis}}" Margin="4,0">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <StackPanel Grid.Column="0" Orientation="Vertical" Margin="2,0" VerticalAlignment="Center">
-                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                    <TextBlock Text="C " FontSize="8.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
-                                    <TextBlock Text="{Binding DataContext.CpuText, RelativeSource={RelativeSource AncestorType=Window}}"
-                                               FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentCyanBrush}" />
+
+                        <!-- 1x3: Micro-Rings on Left + 3 Stats Columns with Mini Gauges -->
+                        <Grid Visibility="{Binding IsSize1x3, Converter={StaticResource BoolToVis}}" Margin="4,0" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <!-- Micro-Rings -->
+                                <Grid Width="28" Height="28" Margin="0,0,8,0" VerticalAlignment="Center">
+                                    <Ellipse Width="28" Height="28" Stroke="#2038BDF8" StrokeThickness="2.2" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    <Ellipse Width="28" Height="28"
+                                             Stroke="{DynamicResource AccentCyanBrush}"
+                                             StrokeThickness="2.2"
+                                             StrokeDashCap="Round"
+                                             StrokeDashArray="{Binding DataContext.CpuPercent, Converter={StaticResource PercentageToDashArrayConverter}, ConverterParameter='28,2.2', RelativeSource={RelativeSource AncestorType=Window}}"
+                                             RenderTransformOrigin="0.5,0.5"
+                                             HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <Ellipse.RenderTransform>
+                                            <RotateTransform Angle="-90" />
+                                        </Ellipse.RenderTransform>
+                                    </Ellipse>
+
+                                    <Ellipse Width="21" Height="21" Stroke="#2010B981" StrokeThickness="2.2" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    <Ellipse Width="21" Height="21"
+                                             Stroke="{DynamicResource AccentGreenBrush}"
+                                             StrokeThickness="2.2"
+                                             StrokeDashCap="Round"
+                                             StrokeDashArray="{Binding DataContext.RamPercent, Converter={StaticResource PercentageToDashArrayConverter}, ConverterParameter='21,2.2', RelativeSource={RelativeSource AncestorType=Window}}"
+                                             RenderTransformOrigin="0.5,0.5"
+                                             HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <Ellipse.RenderTransform>
+                                            <RotateTransform Angle="-90" />
+                                        </Ellipse.RenderTransform>
+                                    </Ellipse>
+
+                                    <Ellipse Width="14" Height="14" Stroke="#20A855F7" StrokeThickness="2.2" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    <Ellipse Width="14" Height="14"
+                                             Stroke="{DynamicResource AccentPurpleBrush}"
+                                             StrokeThickness="2.2"
+                                             StrokeDashCap="Round"
+                                             StrokeDashArray="{Binding DataContext.GpuPercent, Converter={StaticResource PercentageToDashArrayConverter}, ConverterParameter='14,2.2', RelativeSource={RelativeSource AncestorType=Window}}"
+                                             RenderTransformOrigin="0.5,0.5"
+                                             HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <Ellipse.RenderTransform>
+                                            <RotateTransform Angle="-90" />
+                                        </Ellipse.RenderTransform>
+                                    </Ellipse>
+                                </Grid>
+
+                                <!-- 3 Columns -->
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <StackPanel Orientation="Vertical" Margin="2,0" VerticalAlignment="Center">
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                            <TextBlock Text="C " FontSize="8" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                            <TextBlock Text="{Binding DataContext.CpuText, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                       FontSize="8.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentCyanBrush}" />
+                                        </StackPanel>
+                                        <ProgressBar Style="{StaticResource MiniGaugeStyle}"
+                                                     Value="{Binding DataContext.CpuPercent, Mode=OneWay, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                     Foreground="{DynamicResource AccentCyanBrush}" Margin="0,2,0,0" />
+                                    </StackPanel>
+                                    <StackPanel Orientation="Vertical" Margin="2,0" VerticalAlignment="Center">
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                            <TextBlock Text="G " FontSize="8.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                            <TextBlock Text="{Binding DataContext.GpuText, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                       FontSize="8.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentPurpleBrush}" />
+                                        </StackPanel>
+                                        <ProgressBar Style="{StaticResource MiniGaugeStyle}"
+                                                     Value="{Binding DataContext.GpuPercent, Mode=OneWay, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                     Foreground="{DynamicResource AccentPurpleBrush}" Margin="0,2,0,0" />
+                                    </StackPanel>
+                                    <StackPanel Orientation="Vertical" Margin="2,0" VerticalAlignment="Center">
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                            <TextBlock Text="R " FontSize="8.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                            <TextBlock Text="{Binding DataContext.RamText, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                       FontSize="8.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentGreenBrush}" />
+                                        </StackPanel>
+                                        <ProgressBar Style="{StaticResource MiniGaugeStyle}"
+                                                     Value="{Binding DataContext.RamPercent, Mode=OneWay, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                     Foreground="{DynamicResource AccentGreenBrush}" Margin="0,2,0,0" />
+                                    </StackPanel>
                                 </StackPanel>
-                                <ProgressBar Style="{StaticResource MiniGaugeStyle}"
-                                             Value="{Binding DataContext.CpuPercent, Mode=OneWay, RelativeSource={RelativeSource AncestorType=Window}}"
-                                             Foreground="{DynamicResource AccentCyanBrush}" Margin="0,2,0,0" />
-                            </StackPanel>
-                            <StackPanel Grid.Column="1" Orientation="Vertical" Margin="2,0" VerticalAlignment="Center">
-                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                    <TextBlock Text="R " FontSize="8.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
-                                    <TextBlock Text="{Binding DataContext.RamText, RelativeSource={RelativeSource AncestorType=Window}}"
-                                               FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentGreenBrush}" />
-                                </StackPanel>
-                                <ProgressBar Style="{StaticResource MiniGaugeStyle}"
-                                             Value="{Binding DataContext.RamPercent, Mode=OneWay, RelativeSource={RelativeSource AncestorType=Window}}"
-                                             Foreground="{DynamicResource AccentGreenBrush}" Margin="0,2,0,0" />
-                            </StackPanel>
-                        </Grid>
-                        <!-- 1x3: CPU, GPU and RAM stats (Responsive) -->
-                        <Grid Visibility="{Binding IsSize1x3, Converter={StaticResource BoolToVis}}" Margin="4,0">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <StackPanel Grid.Column="0" Orientation="Vertical" Margin="2,0" VerticalAlignment="Center">
-                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                    <TextBlock Text="C " FontSize="8.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
-                                    <TextBlock Text="{Binding DataContext.CpuText, RelativeSource={RelativeSource AncestorType=Window}}"
-                                               FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentCyanBrush}" />
-                                </StackPanel>
-                                <ProgressBar Style="{StaticResource MiniGaugeStyle}"
-                                             Value="{Binding DataContext.CpuPercent, Mode=OneWay, RelativeSource={RelativeSource AncestorType=Window}}"
-                                             Foreground="{DynamicResource AccentCyanBrush}" Margin="0,2,0,0" />
-                            </StackPanel>
-                            <StackPanel Grid.Column="1" Orientation="Vertical" Margin="2,0" VerticalAlignment="Center">
-                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                    <TextBlock Text="G " FontSize="8.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
-                                    <TextBlock Text="{Binding DataContext.GpuText, RelativeSource={RelativeSource AncestorType=Window}}"
-                                               FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentPurpleBrush}" />
-                                </StackPanel>
-                                <ProgressBar Style="{StaticResource MiniGaugeStyle}"
-                                             Value="{Binding DataContext.GpuPercent, Mode=OneWay, RelativeSource={RelativeSource AncestorType=Window}}"
-                                             Foreground="{DynamicResource AccentPurpleBrush}" Margin="0,2,0,0" />
-                            </StackPanel>
-                            <StackPanel Grid.Column="2" Orientation="Vertical" Margin="2,0" VerticalAlignment="Center">
-                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                    <TextBlock Text="R " FontSize="8.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
-                                    <TextBlock Text="{Binding DataContext.RamText, RelativeSource={RelativeSource AncestorType=Window}}"
-                                               FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentGreenBrush}" />
-                                </StackPanel>
-                                <ProgressBar Style="{StaticResource MiniGaugeStyle}"
-                                             Value="{Binding DataContext.RamPercent, Mode=OneWay, RelativeSource={RelativeSource AncestorType=Window}}"
-                                             Foreground="{DynamicResource AccentGreenBrush}" Margin="0,2,0,0" />
                             </StackPanel>
                         </Grid>
                     </Grid>
@@ -2373,6 +2483,210 @@
                             </StackPanel>
                         </Grid>
                     </Grid>
+
+                    <!-- CALENDAR WIDGET (Folhinha Clássica) -->
+                    <Grid x:Name="CalendarWidgetPanel" Visibility="Collapsed" VerticalAlignment="Center">
+                        <!-- 1x1: Folhinha compacta (dia da semana no topo + dia do mês grande) -->
+                        <Grid Visibility="{Binding IsSize1x1, Converter={StaticResource BoolToVis}}" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <Border Width="30" Height="30"
+                                    CornerRadius="6"
+                                    Background="{DynamicResource PillBackgroundBrush}"
+                                    BorderBrush="{DynamicResource BarBorderBrush}"
+                                    BorderThickness="1"
+                                    ClipToBounds="True">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="10" />
+                                        <RowDefinition Height="*" />
+                                    </Grid.RowDefinitions>
+                                    <Border Grid.Row="0" Background="{DynamicResource AccentColorBrush}">
+                                        <TextBlock Text="{Binding DataContext.CalendarDayOfWeekShort, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                   FontSize="7"
+                                                   FontWeight="Bold"
+                                                   Foreground="#FFFFFF"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center" />
+                                    </Border>
+                                    <Border Grid.Row="1" Background="{DynamicResource PillBackgroundBrush}">
+                                        <TextBlock Text="{Binding DataContext.CalendarDayNumber, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                   FontSize="12"
+                                                   FontWeight="Bold"
+                                                   Foreground="{DynamicResource TextPrimaryBrush}"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center"
+                                                   Margin="0,-1,0,0" />
+                                    </Border>
+                                </Grid>
+                            </Border>
+                        </Grid>
+
+                        <!-- 1x2: Folhinha + Mês e Dia da Semana -->
+                        <Grid Visibility="{Binding IsSize1x2, Converter={StaticResource BoolToVis}}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2,0">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Border Width="28" Height="28"
+                                        CornerRadius="5"
+                                        Background="{DynamicResource PillBackgroundBrush}"
+                                        BorderBrush="{DynamicResource BarBorderBrush}"
+                                        BorderThickness="1"
+                                        ClipToBounds="True"
+                                        Margin="0,0,6,0">
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="9" />
+                                            <RowDefinition Height="*" />
+                                        </Grid.RowDefinitions>
+                                        <Border Grid.Row="0" Background="{DynamicResource AccentColorBrush}">
+                                            <TextBlock Text="{Binding DataContext.CalendarDayOfWeekShort, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                       FontSize="6.5"
+                                                       FontWeight="Bold"
+                                                       Foreground="#FFFFFF"
+                                                       HorizontalAlignment="Center"
+                                                       VerticalAlignment="Center" />
+                                        </Border>
+                                        <Border Grid.Row="1" Background="{DynamicResource PillBackgroundBrush}">
+                                            <TextBlock Text="{Binding DataContext.CalendarDayNumber, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                       FontSize="11"
+                                                       FontWeight="Bold"
+                                                       Foreground="{DynamicResource TextPrimaryBrush}"
+                                                       HorizontalAlignment="Center"
+                                                       VerticalAlignment="Center" />
+                                        </Border>
+                                    </Grid>
+                                </Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding DataContext.CalendarMonthShort, RelativeSource={RelativeSource AncestorType=Window}}"
+                                               FontSize="10"
+                                               FontWeight="SemiBold"
+                                               Foreground="{DynamicResource TextPrimaryBrush}" />
+                                    <TextBlock Text="{Binding DataContext.CalendarDayOfWeekShort, RelativeSource={RelativeSource AncestorType=Window}}"
+                                               FontSize="8"
+                                               FontWeight="Medium"
+                                               Foreground="{DynamicResource AccentCyanBrush}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- 1x3: Folhinha + Cabeçalho Completo -->
+                        <Grid Visibility="{Binding IsSize1x3, Converter={StaticResource BoolToVis}}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="4,0">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Border Width="30" Height="30"
+                                        CornerRadius="6"
+                                        Background="{DynamicResource PillBackgroundBrush}"
+                                        BorderBrush="{DynamicResource BarBorderBrush}"
+                                        BorderThickness="1"
+                                        ClipToBounds="True"
+                                        Margin="0,0,7,0">
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="9.5" />
+                                            <RowDefinition Height="*" />
+                                        </Grid.RowDefinitions>
+                                        <Border Grid.Row="0" Background="{DynamicResource AccentColorBrush}">
+                                            <TextBlock Text="{Binding DataContext.CalendarDayOfWeekShort, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                       FontSize="7"
+                                                       FontWeight="Bold"
+                                                       Foreground="#FFFFFF"
+                                                       HorizontalAlignment="Center"
+                                                       VerticalAlignment="Center" />
+                                        </Border>
+                                        <Border Grid.Row="1" Background="{DynamicResource PillBackgroundBrush}">
+                                            <TextBlock Text="{Binding DataContext.CalendarDayNumber, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                       FontSize="12"
+                                                       FontWeight="Bold"
+                                                       Foreground="{DynamicResource TextPrimaryBrush}"
+                                                       HorizontalAlignment="Center"
+                                                       VerticalAlignment="Center" />
+                                        </Border>
+                                    </Grid>
+                                </Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding DataContext.CalendarHeaderMonthYear, RelativeSource={RelativeSource AncestorType=Window}}"
+                                               FontSize="9.5"
+                                               FontWeight="SemiBold"
+                                               Foreground="{DynamicResource TextPrimaryBrush}"
+                                               TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{Binding DataContext.CalendarFullDateText, RelativeSource={RelativeSource AncestorType=Window}}"
+                                               FontSize="8"
+                                               Foreground="{DynamicResource TextSecondaryBrush}"
+                                               TextTrimming="CharacterEllipsis"
+                                               MaxWidth="110" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Grid>
+                    </Grid>
+
+                    <!-- WEATHER WIDGET -->
+                    <Grid x:Name="WeatherWidgetPanel" Visibility="Collapsed" VerticalAlignment="Center">
+                        <!-- 1x1: Ícone do clima + temperatura compacta -->
+                        <Grid Visibility="{Binding IsSize1x1, Converter={StaticResource BoolToVis}}" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}"
+                                           Text="{Binding DataContext.WeatherIconGlyph, RelativeSource={RelativeSource AncestorType=Window}}"
+                                           FontSize="13"
+                                           Foreground="{DynamicResource AccentCyanBrush}"
+                                           HorizontalAlignment="Center" />
+                                <TextBlock Text="{Binding DataContext.WeatherTemperatureText, RelativeSource={RelativeSource AncestorType=Window}}"
+                                           FontSize="9"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextPrimaryBrush}"
+                                           HorizontalAlignment="Center"
+                                           Margin="0,1,0,0" />
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- 1x2: Ícone + temperatura + cidade/condição -->
+                        <Grid Visibility="{Binding IsSize1x2, Converter={StaticResource BoolToVis}}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="4,0">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}"
+                                           Text="{Binding DataContext.WeatherIconGlyph, RelativeSource={RelativeSource AncestorType=Window}}"
+                                           FontSize="15"
+                                           Foreground="{DynamicResource AccentCyanBrush}"
+                                           VerticalAlignment="Center"
+                                           Margin="0,0,6,0" />
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding DataContext.WeatherTemperatureText, RelativeSource={RelativeSource AncestorType=Window}}"
+                                               FontSize="10.5"
+                                               FontWeight="SemiBold"
+                                               Foreground="{DynamicResource TextPrimaryBrush}" />
+                                    <TextBlock Text="{Binding DataContext.WeatherCityText, RelativeSource={RelativeSource AncestorType=Window}}"
+                                               FontSize="8"
+                                               Foreground="{DynamicResource TextSecondaryBrush}"
+                                               TextTrimming="CharacterEllipsis"
+                                               MaxWidth="50" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- 1x3: Ícone + temperatura + cidade e condição -->
+                        <Grid Visibility="{Binding IsSize1x3, Converter={StaticResource BoolToVis}}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="6,0">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}"
+                                           Text="{Binding DataContext.WeatherIconGlyph, RelativeSource={RelativeSource AncestorType=Window}}"
+                                           FontSize="18"
+                                           Foreground="{DynamicResource AccentCyanBrush}"
+                                           VerticalAlignment="Center"
+                                           Margin="0,0,8,0" />
+                                <StackPanel VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{Binding DataContext.WeatherTemperatureText, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                   FontSize="11.5"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource TextPrimaryBrush}"
+                                                   Margin="0,0,4,0" />
+                                        <TextBlock Text="{Binding DataContext.WeatherCityText, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                   FontSize="9"
+                                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                                   VerticalAlignment="Bottom" />
+                                    </StackPanel>
+                                    <TextBlock Text="{Binding DataContext.WeatherConditionText, RelativeSource={RelativeSource AncestorType=Window}}"
+                                               FontSize="8.5"
+                                               Foreground="{DynamicResource TextSecondaryBrush}"
+                                               TextTrimming="CharacterEllipsis"
+                                               MaxWidth="110" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Grid>
+                    </Grid>
                 </Grid>
 
                 <!-- Subtle Base Indicator Bar (harmonized with app icons FocusBar) -->
@@ -2446,6 +2760,12 @@
                 </DataTrigger>
                 <DataTrigger Binding="{Binding Id}" Value="clock">
                     <Setter TargetName="ClockWidgetPanel" Property="Visibility" Value="Visible" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Id}" Value="calendar">
+                    <Setter TargetName="CalendarWidgetPanel" Property="Visibility" Value="Visible" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Id}" Value="weather">
+                    <Setter TargetName="WeatherWidgetPanel" Property="Visibility" Value="Visible" />
                 </DataTrigger>
             </DataTemplate.Triggers>
         </DataTemplate>

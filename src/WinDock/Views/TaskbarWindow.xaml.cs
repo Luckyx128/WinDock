@@ -338,10 +338,16 @@ public partial class TaskbarWindow : Window
                 }
                 else if (fe.DataContext is DockWidgetItem widget)
                 {
-                    if (string.Equals(widget.Id, "clock", StringComparison.OrdinalIgnoreCase))
+                    if (string.Equals(widget.Id, "clock", StringComparison.OrdinalIgnoreCase) ||
+                        string.Equals(widget.Id, "calendar", StringComparison.OrdinalIgnoreCase))
                     {
-                        App.LogDiagnostic("[PreviewMouseUp] Clock widget clicked: opening Windows 11 notifications/calendar");
+                        App.LogDiagnostic($"[PreviewMouseUp] {widget.Id} widget clicked: opening Windows 11 notifications/calendar");
                         _viewModel.OpenNotificationsCommand?.Execute(null);
+                    }
+                    else if (string.Equals(widget.Id, "weather", StringComparison.OrdinalIgnoreCase))
+                    {
+                        App.LogDiagnostic("[PreviewMouseUp] Weather widget clicked: refreshing weather status");
+                        _viewModel.RefreshWeatherCommand?.Execute(null);
                     }
                 }
             }
