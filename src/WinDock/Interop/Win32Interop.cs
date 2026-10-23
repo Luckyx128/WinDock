@@ -112,6 +112,12 @@ public static class Win32Interop
     public const int DWMWA_WINDOW_CORNER_PREFERENCE = 33;
     public const int DWMWA_SYSTEMBACKDROP_TYPE = 38;
 
+    // DWM Window Corner Preferences
+    public const int DWMWCP_DEFAULT = 0;
+    public const int DWMWCP_DONOTROUND = 1;
+    public const int DWMWCP_ROUND = 2;
+    public const int DWMWCP_ROUNDSMALL = 3;
+
     // Icon Messages & Constants
     public const uint WM_GETICON = 0x007F;
     public const int ICON_SMALL = 0;

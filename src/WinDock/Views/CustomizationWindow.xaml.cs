@@ -3,7 +3,9 @@ using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Interop;
 using Microsoft.Win32;
+using WinDock.Interop;
 using WinDock.ViewModels;
 using OpenFileDialog = Microsoft.Win32.OpenFileDialog;
 using MessageBox = System.Windows.MessageBox;
@@ -24,22 +26,21 @@ public partial class CustomizationWindow : Window
         DataContext = _viewModel;
     }
 
-    private void TitleBar_MouseDown(object sender, MouseButtonEventArgs e)
+    protected override void OnSourceInitialized(EventArgs e)
     {
-        if (e.ChangedButton == MouseButton.Left)
+        base.OnSourceInitialized(e);
+
+        var hwnd = new WindowInteropHelper(this).Handle;
+        if (hwnd != IntPtr.Zero)
         {
-            DragMove();
+            // Ativa o Dark Mode nativo do DWM do Windows 11 na barra de título e botões
+            int darkMode = 1;
+            Win32Interop.DwmSetWindowAttribute(hwnd, Win32Interop.DWMWA_USE_IMMERSIVE_DARK_MODE, ref darkMode, sizeof(int));
+
+            // Garante os cantos arredondados nativos do Windows 11 (DWMWCP_ROUND = 2)
+            int cornerPreference = Win32Interop.DWMWCP_ROUND;
+            Win32Interop.DwmSetWindowAttribute(hwnd, Win32Interop.DWMWA_WINDOW_CORNER_PREFERENCE, ref cornerPreference, sizeof(int));
         }
-    }
-
-    private void MinimizeButton_Click(object sender, RoutedEventArgs e)
-    {
-        WindowState = WindowState.Minimized;
-    }
-
-    private void CloseButton_Click(object sender, RoutedEventArgs e)
-    {
-        Close();
     }
 
     private void SearchBox_TextChanged(object sender, TextChangedEventArgs e)

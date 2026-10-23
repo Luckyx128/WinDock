@@ -7,10 +7,10 @@
         MinWidth="820"
         MinHeight="600"
         WindowStartupLocation="CenterScreen"
-        WindowStyle="None"
+        WindowStyle="SingleBorderWindow"
         AllowsTransparency="False"
         Background="{DynamicResource WindowBackgroundBrush}"
-        ResizeMode="CanResizeWithGrip"
+        ResizeMode="CanResize"
         UseLayoutRounding="True"
         SnapsToDevicePixels="True"
         TextOptions.TextFormattingMode="Ideal"
@@ -19,13 +19,6 @@
         RenderOptions.ClearTypeHint="Auto"
         FontFamily="{DynamicResource ConfigAppFont}"
         FontWeight="Normal">
-
-    <WindowChrome.WindowChrome>
-        <WindowChrome GlassFrameThickness="0"
-                      CaptionHeight="42"
-                      ResizeBorderThickness="6"
-                      CornerRadius="10" />
-    </WindowChrome.WindowChrome>
 
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis" />
@@ -1787,57 +1780,8 @@
     </Window.Resources>
 
     <Grid>
-        <Grid.RowDefinitions>
-            <!-- Title Bar / Window Chrome -->
-            <RowDefinition Height="42" />
-            <!-- Main Content Area: Sidebar + Tab Content -->
-            <RowDefinition Height="*" />
-        </Grid.RowDefinitions>
-
-        <!-- ================= TITLE BAR ================= -->
-        <Border Grid.Row="0"
-                Background="{DynamicResource WindowCardBrush}"
-                BorderBrush="{DynamicResource WindowBorderBrush}"
-                BorderThickness="0,0,0,1"
-                MouseLeftButtonDown="TitleBar_MouseDown">
-            <Grid Margin="14,0">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-
-                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Border Width="18" Height="18" CornerRadius="9"
-                            Background="{DynamicResource AccentColorBrush}"
-                            Margin="0,0,8,0">
-                        <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="&#xE946;" FontSize="10" FontWeight="Bold" Foreground="#0B0E14"
-                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
-                    </Border>
-                    <TextBlock Text="WinDock" FontWeight="SemiBold" FontSize="13" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,6,0" />
-                    <TextBlock Text="— Configurações &amp; Personalização" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
-                </StackPanel>
-
-                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Button Style="{StaticResource CardActionButtonStyle}"
-                            WindowChrome.IsHitTestVisibleInChrome="True"
-                            Padding="8,2" Margin="0,0,4,0"
-                            Click="MinimizeButton_Click"
-                            ToolTip="Minimizar">
-                        <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="&#xE949;" FontSize="10" />
-                    </Button>
-                    <Button Style="{StaticResource CardActionButtonStyle}"
-                            WindowChrome.IsHitTestVisibleInChrome="True"
-                            Padding="8,2"
-                            Click="CloseButton_Click"
-                            ToolTip="Fechar Janela">
-                        <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="&#xE711;" FontSize="10" Foreground="{DynamicResource AccentRedBrush}" />
-                    </Button>
-                </StackPanel>
-            </Grid>
-        </Border>
-
         <!-- ================= MAIN LAYOUT ================= -->
-        <Grid Grid.Row="1">
+        <Grid>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="220" />
                 <ColumnDefinition Width="1" />
