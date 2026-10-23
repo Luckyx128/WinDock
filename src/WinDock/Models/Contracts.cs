@@ -255,3 +255,14 @@ public sealed class RecycleBinStatus
         }
     }
 }
+
+public sealed class WeatherStatus
+{
+    public double TemperatureC { get; init; } = 24.0;
+    public string ConditionText { get; init; } = "Ensolarado";
+    public string CityName { get; init; } = "São Paulo";
+    public string WeatherIconGlyph { get; init; } = "\uE706";
+    public DateTime LastUpdated { get; init; } = DateTime.Now;
+    public bool IsSuccess { get; init; } = true;
+    public string TemperatureFormatted => $"{Math.Round(TemperatureC)}°C";
+}

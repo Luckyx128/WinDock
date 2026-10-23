@@ -2,6 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="clr-namespace:WinDock.ViewModels"
+        xmlns:converters="clr-namespace:WinDock.Converters"
         Title="WinDock"
         Height="48"
         WindowStyle="None"
@@ -21,6 +22,7 @@
 
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis" />
+        <converters:InverseBoolConverter x:Key="InverseBoolConverter" />
 
         <!-- Protective text silhouette drop shadow for transparent bar on white/light wallpapers -->
         <DropShadowEffect x:Key="TextSilhouetteEffect"
@@ -324,6 +326,92 @@
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter TargetName="QuickBorder" Property="Background" Value="#33FFFFFF" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Shell Action Slot Button Style (Downloads & Lixeira) -->
+        <Style x:Key="ShellActionSlotStyle" TargetType="Button">
+            <Setter Property="Width" Value="38" />
+            <Setter Property="Height" Value="38" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="ClipToBounds" Value="False" />
+            <Setter Property="Margin" Value="2,2" />
+            <Setter Property="Padding" Value="2" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="ActionBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="9"
+                                Padding="{TemplateBinding Padding}"
+                                RenderTransformOrigin="0.5,0.5">
+                            <Border.RenderTransform>
+                                <ScaleTransform x:Name="ActionScale" ScaleX="1.0" ScaleY="1.0" />
+                            </Border.RenderTransform>
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Trigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="ActionScale"
+                                                             Storyboard.TargetProperty="ScaleX"
+                                                             To="1.06" Duration="0:0:0.120">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <CubicEase EasingMode="EaseOut" />
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                            <DoubleAnimation Storyboard.TargetName="ActionScale"
+                                                             Storyboard.TargetProperty="ScaleY"
+                                                             To="1.06" Duration="0:0:0.120">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <CubicEase EasingMode="EaseOut" />
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.EnterActions>
+                                <Trigger.ExitActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="ActionScale"
+                                                             Storyboard.TargetProperty="ScaleX"
+                                                             To="1.0" Duration="0:0:0.120">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <CubicEase EasingMode="EaseOut" />
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                            <DoubleAnimation Storyboard.TargetName="ActionScale"
+                                                             Storyboard.TargetProperty="ScaleY"
+                                                             To="1.0" Duration="0:0:0.120">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <CubicEase EasingMode="EaseOut" />
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.ExitActions>
+                                <Setter TargetName="ActionBorder" Property="Background" Value="{DynamicResource PillHoverBrush}" />
+                                <Setter TargetName="ActionBorder" Property="BorderBrush" Value="{DynamicResource BarBorderBrush}" />
+                                <Setter TargetName="ActionBorder" Property="BorderThickness" Value="1.5" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="ActionBorder" Property="Background" Value="{DynamicResource PillActiveBrush}" />
+                                <Setter TargetName="ActionBorder" Property="BorderThickness" Value="1.5" />
+                                <Setter TargetName="ActionBorder" Property="Opacity" Value="0.85" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -2467,6 +2555,85 @@
                         </ItemsPanelTemplate>
                     </ItemsControl.ItemsPanel>
                 </ItemsControl>
+
+                <!-- Seção de Ações do Shell (Downloads & Lixeira Interativa) -->
+                <Border Width="1" Height="18" Background="{DynamicResource BarBorderBrush}" Margin="3,0,3,0" Opacity="0.4">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding ShowDownloads}" Value="True">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding ShowRecycleBin}" Value="True">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                </Border>
+
+                <!-- Botão Atalho de Downloads -->
+                <Button x:Name="DownloadsButton"
+                        Style="{StaticResource ShellActionSlotStyle}"
+                        Command="{Binding OpenDownloadsCommand}"
+                        ToolTip="Downloads"
+                        Visibility="{Binding ShowDownloads, Converter={StaticResource BoolToVis}}"
+                        ClipToBounds="False">
+                    <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}"
+                               Text="&#xE896;"
+                               FontSize="16"
+                               Foreground="{DynamicResource TextSecondaryBrush}"
+                               Effect="{StaticResource TextSilhouetteEffect}"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Button>
+
+                <!-- Botão Lixeira Interativa (Recycle Bin) -->
+                <Button x:Name="RecycleBinButton"
+                        Style="{StaticResource ShellActionSlotStyle}"
+                        Command="{Binding OpenRecycleBinCommand}"
+                        ToolTip="{Binding RecycleBinTooltip}"
+                        Visibility="{Binding ShowRecycleBin, Converter={StaticResource BoolToVis}}"
+                        ClipToBounds="False">
+                    <Button.ContextMenu>
+                        <ContextMenu Style="{StaticResource DarkContextMenuStyle}">
+                            <MenuItem Header="Abrir Lixeira"
+                                      Command="{Binding OpenRecycleBinCommand}"
+                                      Style="{StaticResource DarkMenuItemStyle}">
+                                <MenuItem.Icon>
+                                    <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="&#xE74C;" FontSize="12" Foreground="{DynamicResource AccentCyanBrush}" />
+                                </MenuItem.Icon>
+                            </MenuItem>
+                            <Separator Background="{DynamicResource BarBorderBrush}" Margin="2,3" />
+                            <MenuItem Header="Esvaziar Lixeira"
+                                      Command="{Binding EmptyRecycleBinCommand}"
+                                      IsEnabled="{Binding IsRecycleBinEmpty, Converter={StaticResource InverseBoolConverter}}"
+                                      Style="{StaticResource DarkMenuItemStyle}">
+                                <MenuItem.Icon>
+                                    <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="&#xE74D;" FontSize="12" Foreground="{DynamicResource AccentRedBrush}" />
+                                </MenuItem.Icon>
+                            </MenuItem>
+                        </ContextMenu>
+                    </Button.ContextMenu>
+
+                    <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}"
+                               FontSize="16"
+                               Effect="{StaticResource TextSilhouetteEffect}"
+                               HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Text" Value="&#xE74D;" />
+                                <Setter Property="Foreground" Value="{DynamicResource AccentCyanBrush}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsRecycleBinEmpty}" Value="True">
+                                        <Setter Property="Text" Value="&#xE74C;" />
+                                        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </Button>
 
                 <!-- Separador sutil antes da bandeja e Quick Settings -->
                 <Border Width="1" Height="18" Background="{DynamicResource BarBorderBrush}" Margin="4,0,2,0" Opacity="0.4"

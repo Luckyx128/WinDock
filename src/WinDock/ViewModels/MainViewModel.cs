@@ -512,6 +512,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     private readonly IDockSettingsService _dockSettingsService;
     private readonly ISystemStatusService _systemStatusService;
     private readonly IRecycleBinService _recycleBinService;
+    private readonly IWeatherService _weatherService;
 
     private readonly DispatcherTimer _fastTimer;
     private readonly DispatcherTimer _telemetryTimer;
@@ -532,8 +533,17 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     private bool _isFullscreenActive = false;
     private bool _showStartButton = true;
     private bool _showSystemTrayCluster = true;
+    private bool _showRecycleBin = true;
+    private bool _showDownloads = true;
     private SystemTrayStatus _systemTrayStatus = new();
     private RecycleBinStatus _recycleBinStatus = new();
+    private WeatherStatus _weatherStatus = new();
+
+    private string _calendarDayOfWeekShort = string.Empty;
+    private string _calendarDayNumber = string.Empty;
+    private string _calendarMonthShort = string.Empty;
+    private string _calendarHeaderMonthYear = string.Empty;
+    private string _calendarFullDateText = string.Empty;
 
     private bool _showDesktopHardwareWidget = true;
     private bool _showDesktopMediaWidget = true;
@@ -716,6 +726,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     public ICommand EmptyRecycleBinCommand { get; }
     public ICommand OpenRecycleBinCommand { get; }
     public ICommand OpenDownloadsCommand { get; }
+    public ICommand RefreshWeatherCommand { get; }
 
     public MainViewModel(
         IAppBarService appBarService,
@@ -728,7 +739,8 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         IDiscordStatusService discordStatusService,
         IDockSettingsService? dockSettingsService = null,
         ISystemStatusService? systemStatusService = null,
-        IRecycleBinService? recycleBinService = null)
+        IRecycleBinService? recycleBinService = null,
+        IWeatherService? weatherService = null)
     {
         _appBarService = appBarService;
         _nativeTaskbarService = nativeTaskbarService;
@@ -741,6 +753,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         _dockSettingsService = dockSettingsService ?? new DockSettingsService();
         _systemStatusService = systemStatusService ?? new SystemStatusService();
         _recycleBinService = recycleBinService ?? new RecycleBinService();
+        _weatherService = weatherService ?? new WeatherService();
 
         try
         {
@@ -760,11 +773,28 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             _recycleBinStatus = new RecycleBinStatus();
         }
 
+        try
+        {
+            _weatherStatus = _weatherService.GetStatus();
+        }
+        catch
+        {
+            _weatherStatus = new WeatherStatus();
+        }
+
         _recycleBinService.StatusChanged += (_, status) =>
         {
             Application.Current?.Dispatcher?.InvokeAsync(() =>
             {
                 RecycleBinStatus = status;
+            });
+        };
+
+        _weatherService.WeatherUpdated += (_, status) =>
+        {
+            Application.Current?.Dispatcher?.InvokeAsync(() =>
+            {
+                Weather = status;
             });
         };
 
@@ -843,6 +873,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         EmptyRecycleBinCommand = new RelayCommand(ExecuteEmptyRecycleBin);
         OpenRecycleBinCommand = new RelayCommand(ExecuteOpenRecycleBin);
         OpenDownloadsCommand = new RelayCommand(ExecuteOpenDownloads);
+        RefreshWeatherCommand = new RelayCommand(async () => await RefreshWeatherManualAsync());
 
         // Customization Commands
         AddCustomShortcutCommand = new RelayCommand(ExecuteAddCustomShortcut);
@@ -1401,10 +1432,38 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             Description = "Horário preciso, data e dia da semana",
             AppGroup = "Sistema & Hardware",
             AppIconGlyph = "\uE950",
-            AppGroupDescription = "Sensores de CPU/RAM/GPU, contador de IA e relógio",
+            AppGroupDescription = "Sensores de CPU/RAM/GPU, contador de IA, relógio, calendário e clima",
             AppGroupOrder = 4,
             IsVisible = false,
             Size = DockWidgetSize.Size1x2
+        });
+
+        AddWidget(new DockWidgetItem
+        {
+            Id = "calendar",
+            Title = "Calendário em Folhinha",
+            IconGlyph = "\uE787",
+            Description = "Folhinha com dia da semana, número do mês e data completa",
+            AppGroup = "Sistema & Hardware",
+            AppIconGlyph = "\uE950",
+            AppGroupDescription = "Sensores de CPU/RAM/GPU, contador de IA, relógio, calendário e clima",
+            AppGroupOrder = 4,
+            IsVisible = false,
+            Size = DockWidgetSize.Size1x1
+        });
+
+        AddWidget(new DockWidgetItem
+        {
+            Id = "weather",
+            Title = "Clima & Temperatura",
+            IconGlyph = "\uE706",
+            Description = "Temperatura atual, condição climática e cidade em tempo real",
+            AppGroup = "Sistema & Hardware",
+            AppIconGlyph = "\uE950",
+            AppGroupDescription = "Sensores de CPU/RAM/GPU, contador de IA, relógio, calendário e clima",
+            AppGroupOrder = 4,
+            IsVisible = false,
+            Size = DockWidgetSize.Size1x1
         });
     }
 
@@ -1433,6 +1492,10 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             OnPropertyChanged(nameof(ShowStartButton));
             _showSystemTrayCluster = settings.ShowSystemTrayCluster;
             OnPropertyChanged(nameof(ShowSystemTrayCluster));
+            _showRecycleBin = settings.ShowRecycleBin;
+            OnPropertyChanged(nameof(ShowRecycleBin));
+            _showDownloads = settings.ShowDownloads;
+            OnPropertyChanged(nameof(ShowDownloads));
 
             _showDesktopHardwareWidget = settings.ShowDesktopHardwareWidget;
             OnPropertyChanged(nameof(ShowDesktopHardwareWidget));
@@ -1580,6 +1643,8 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             settings.AreDesktopWidgetsVisible = AreWidgetsVisible;
             settings.ShowStartButton = ShowStartButton;
             settings.ShowSystemTrayCluster = ShowSystemTrayCluster;
+            settings.ShowRecycleBin = ShowRecycleBin;
+            settings.ShowDownloads = ShowDownloads;
             settings.ShowDesktopHardwareWidget = ShowDesktopHardwareWidget;
             settings.ShowDesktopMediaWidget = ShowDesktopMediaWidget;
             settings.ShowDesktopSteamWidget = ShowDesktopSteamWidget;
@@ -1804,6 +1869,34 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             if (_showSystemTrayCluster != value)
             {
                 _showSystemTrayCluster = value;
+                OnPropertyChanged();
+                SaveAllCustomizationsToDisk();
+            }
+        }
+    }
+
+    public bool ShowRecycleBin
+    {
+        get => _showRecycleBin;
+        set
+        {
+            if (_showRecycleBin != value)
+            {
+                _showRecycleBin = value;
+                OnPropertyChanged();
+                SaveAllCustomizationsToDisk();
+            }
+        }
+    }
+
+    public bool ShowDownloads
+    {
+        get => _showDownloads;
+        set
+        {
+            if (_showDownloads != value)
+            {
+                _showDownloads = value;
                 OnPropertyChanged();
                 SaveAllCustomizationsToDisk();
             }
@@ -2486,6 +2579,104 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         ? "Lixeira (Vazia)"
         : $"Lixeira: {_recycleBinStatus.ItemCount} {(_recycleBinStatus.ItemCount == 1 ? "item" : "itens")} ({_recycleBinStatus.FormattedSize})";
 
+    // ==========================================
+    // Calendar Properties (Folhinha)
+    // ==========================================
+    public string CalendarDayOfWeekShort
+    {
+        get => _calendarDayOfWeekShort;
+        private set
+        {
+            if (_calendarDayOfWeekShort != value)
+            {
+                _calendarDayOfWeekShort = value;
+                OnPropertyChanged();
+            }
+        }
+    }
+
+    public string CalendarDayNumber
+    {
+        get => _calendarDayNumber;
+        private set
+        {
+            if (_calendarDayNumber != value)
+            {
+                _calendarDayNumber = value;
+                OnPropertyChanged();
+            }
+        }
+    }
+
+    public string CalendarMonthShort
+    {
+        get => _calendarMonthShort;
+        private set
+        {
+            if (_calendarMonthShort != value)
+            {
+                _calendarMonthShort = value;
+                OnPropertyChanged();
+            }
+        }
+    }
+
+    public string CalendarHeaderMonthYear
+    {
+        get => _calendarHeaderMonthYear;
+        private set
+        {
+            if (_calendarHeaderMonthYear != value)
+            {
+                _calendarHeaderMonthYear = value;
+                OnPropertyChanged();
+            }
+        }
+    }
+
+    public string CalendarFullDateText
+    {
+        get => _calendarFullDateText;
+        private set
+        {
+            if (_calendarFullDateText != value)
+            {
+                _calendarFullDateText = value;
+                OnPropertyChanged();
+            }
+        }
+    }
+
+    // ==========================================
+    // Weather Properties (Clima & Temperatura)
+    // ==========================================
+    public WeatherStatus Weather
+    {
+        get => _weatherStatus;
+        private set
+        {
+            if (_weatherStatus.TemperatureC != value.TemperatureC ||
+                _weatherStatus.ConditionText != value.ConditionText ||
+                _weatherStatus.CityName != value.CityName ||
+                _weatherStatus.WeatherIconGlyph != value.WeatherIconGlyph)
+            {
+                _weatherStatus = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(WeatherTemperatureText));
+                OnPropertyChanged(nameof(WeatherConditionText));
+                OnPropertyChanged(nameof(WeatherIconGlyph));
+                OnPropertyChanged(nameof(WeatherCityText));
+                OnPropertyChanged(nameof(WeatherStatusTooltip));
+            }
+        }
+    }
+
+    public string WeatherTemperatureText => $"{Math.Round(_weatherStatus.TemperatureC)}°C";
+    public string WeatherConditionText => _weatherStatus.ConditionText;
+    public string WeatherIconGlyph => _weatherStatus.WeatherIconGlyph;
+    public string WeatherCityText => _weatherStatus.CityName;
+    public string WeatherStatusTooltip => $"{_weatherStatus.CityName}: {_weatherStatus.ConditionText}, {WeatherTemperatureText}";
+
     public ThemePreset CurrentTheme
     {
         get => _currentTheme;
@@ -2642,6 +2833,19 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         CurrentSecondsText = now.ToString("ss");
         CurrentDateText = now.ToString("ddd, dd MMM");
         GreetingText = GetGreeting();
+
+        var ptBr = System.Globalization.CultureInfo.GetCultureInfo("pt-BR");
+        CalendarDayOfWeekShort = now.ToString("ddd", ptBr).TrimEnd('.').ToUpperInvariant();
+        CalendarDayNumber = now.ToString("dd", ptBr);
+        CalendarMonthShort = now.ToString("MMM", ptBr).TrimEnd('.').ToUpperInvariant();
+        CalendarHeaderMonthYear = now.ToString("MMMM yyyy", ptBr).ToUpperInvariant();
+
+        string fullDate = now.ToString("dddd, dd 'de' MMMM 'de' yyyy", ptBr);
+        if (!string.IsNullOrEmpty(fullDate))
+        {
+            fullDate = char.ToUpper(fullDate[0]) + fullDate.Substring(1);
+        }
+        CalendarFullDateText = fullDate;
 
         // Requirement (3): Fullscreen auto-hide check
         CheckFullscreenState();
@@ -3856,6 +4060,18 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         }
     }
 
+    private async Task RefreshWeatherManualAsync()
+    {
+        try
+        {
+            var updated = await _weatherService.RefreshWeatherAsync();
+            Weather = updated;
+        }
+        catch
+        {
+        }
+    }
+
     private void ExecuteExitApp()
     {
         SafeInvoke(_nativeTaskbarService.ShowNativeTaskbar);
@@ -3902,7 +4118,11 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
                 try { bin = _recycleBinService.GetStatus(); }
                 catch { bin = new RecycleBinStatus(); }
 
-                return (hw, media, steam, ai, discord, tray, bin);
+                WeatherStatus weather;
+                try { weather = _weatherService.GetStatus(); }
+                catch { weather = new WeatherStatus(); }
+
+                return (hw, media, steam, ai, discord, tray, bin, weather);
             });
 
             if (_isDisposed)
@@ -3917,6 +4137,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             DiscordStatus = snapshot.discord;
             SystemTrayStatus = snapshot.tray;
             RecycleBinStatus = snapshot.bin;
+            Weather = snapshot.weather;
             OnPropertyChanged(nameof(IsNativeTaskbarHidden));
             OnPropertyChanged(nameof(NativeTaskbarStatusText));
         }
@@ -4119,6 +4340,11 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         if (_recycleBinService is IDisposable disposableBin)
         {
             disposableBin.Dispose();
+        }
+
+        if (_weatherService is IDisposable disposableWeather)
+        {
+            disposableWeather.Dispose();
         }
     }
 }

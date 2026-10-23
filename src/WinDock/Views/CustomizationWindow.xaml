@@ -2832,7 +2832,7 @@
                                         </Grid>
 
                                         <!-- Quick Settings Cluster Toggle -->
-                                        <Grid Margin="0,0,0,6">
+                                        <Grid Margin="0,0,0,10">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="*" />
                                                 <ColumnDefinition Width="Auto" />
@@ -2847,6 +2847,44 @@
                                             <CheckBox Grid.Column="1"
                                                       Style="{StaticResource ModernToggleSwitchStyle}"
                                                       IsChecked="{Binding ShowSystemTrayCluster}"
+                                                      VerticalAlignment="Center" />
+                                        </Grid>
+
+                                        <!-- Show Recycle Bin Toggle -->
+                                        <Grid Margin="0,0,0,10">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+
+                                            <StackPanel Grid.Column="0">
+                                                <TextBlock Text="Mostrar Lixeira na Barra" FontSize="11.5" FontWeight="Medium" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                                <TextBlock Text="Exibe o atalho interativo da lixeira com status dinâmico (vazia/cheia) e opção de esvaziamento."
+                                                           FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                            </StackPanel>
+
+                                            <CheckBox Grid.Column="1"
+                                                      Style="{StaticResource ModernToggleSwitchStyle}"
+                                                      IsChecked="{Binding ShowRecycleBin}"
+                                                      VerticalAlignment="Center" />
+                                        </Grid>
+
+                                        <!-- Show Downloads Toggle -->
+                                        <Grid Margin="0,0,0,6">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+
+                                            <StackPanel Grid.Column="0">
+                                                <TextBlock Text="Mostrar Pasta Downloads" FontSize="11.5" FontWeight="Medium" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                                <TextBlock Text="Exibe o atalho direto para a pasta Downloads do usuário na extremidade da barra."
+                                                           FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                            </StackPanel>
+
+                                            <CheckBox Grid.Column="1"
+                                                      Style="{StaticResource ModernToggleSwitchStyle}"
+                                                      IsChecked="{Binding ShowDownloads}"
                                                       VerticalAlignment="Center" />
                                         </Grid>
 

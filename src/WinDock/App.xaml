@@ -1,6 +1,7 @@
 <Application x:Class="WinDock.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:converters="clr-namespace:WinDock.Converters"
              ShutdownMode="OnExplicitShutdown">
     <Application.Resources>
         <!-- Theme & UI Brushes (Defined for DynamicResource support) -->
@@ -32,6 +33,7 @@
 
         <!-- Standard Converters -->
         <BooleanToVisibilityConverter x:Key="BoolToVis" />
+        <converters:InverseBoolConverter x:Key="InverseBoolConverter" />
 
         <!-- Native Fluent Icons and Compact Font Families -->
         <FontFamily x:Key="SegoeFluentIcons">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>

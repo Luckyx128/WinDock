@@ -73,6 +73,7 @@ public partial class App : System.Windows.Application
         var discordService = new DiscordStatusService();
         var dockSettingsService = new DockSettingsService();
         var recycleBinService = new RecycleBinService();
+        var weatherService = new WeatherService();
         LogDiagnostic("[OnStartup] Services created.");
 
         // Ensure native taskbar is always restored and customizations saved if process exits unexpectedly
@@ -118,7 +119,8 @@ public partial class App : System.Windows.Application
             aiUsageService,
             discordService,
             dockSettingsService,
-            recycleBinService: recycleBinService);
+            recycleBinService: recycleBinService,
+            weatherService: weatherService);
         LogDiagnostic("[OnStartup] MainViewModel created.");
 
         // Listen for user opening customization settings

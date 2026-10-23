@@ -111,3 +111,10 @@ public interface IRecycleBinService
     void OpenDownloads();
     event EventHandler<RecycleBinStatus>? StatusChanged;
 }
+
+public interface IWeatherService
+{
+    WeatherStatus GetStatus();
+    Task<WeatherStatus> RefreshWeatherAsync();
+    event EventHandler<WeatherStatus>? WeatherUpdated;
+}
