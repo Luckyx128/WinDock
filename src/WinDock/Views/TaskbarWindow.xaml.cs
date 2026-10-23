@@ -4,10 +4,12 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
+using System.Windows.Threading;
 using WinDock.Interop;
 using WinDock.Models;
 using WinDock.ViewModels;
 using Point = System.Windows.Point;
+using Size = System.Windows.Size;
 using Button = System.Windows.Controls.Button;
 using MouseEventArgs = System.Windows.Input.MouseEventArgs;
 
@@ -32,6 +34,12 @@ public partial class TaskbarWindow : Window
     private double _resizeStartScreenY;
     private double _resizeStartHeight;
 
+    private WindowPreviewFlyout? _previewFlyout;
+    private readonly DispatcherTimer _openPreviewTimer;
+    private readonly DispatcherTimer _closePreviewTimer;
+    private DockAppItem? _hoveredAppItem;
+    private FrameworkElement? _hoveredElement;
+
     public TaskbarWindow(
         MainViewModel viewModel,
         IAppBarService appBarService,
@@ -42,6 +50,12 @@ public partial class TaskbarWindow : Window
         _viewModel = viewModel ?? throw new ArgumentNullException(nameof(viewModel));
         _appBarService = appBarService ?? throw new ArgumentNullException(nameof(appBarService));
         _widgetsWindow = widgetsWindow ?? throw new ArgumentNullException(nameof(widgetsWindow));
+
+        _openPreviewTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(300) };
+        _openPreviewTimer.Tick += OpenPreviewTimer_Tick;
+
+        _closePreviewTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
+        _closePreviewTimer.Tick += ClosePreviewTimer_Tick;
 
         DataContext = _viewModel;
 
@@ -218,6 +232,10 @@ public partial class TaskbarWindow : Window
 
     private void DockItem_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
+        _openPreviewTimer.Stop();
+        _closePreviewTimer.Stop();
+        _previewFlyout?.HidePreview();
+
         if (sender is FrameworkElement element && element.DataContext is IDockOrderableItem item)
         {
             _dragStartPoint = e.GetPosition(this);
@@ -414,12 +432,124 @@ public partial class TaskbarWindow : Window
 
     private void DockAppButton_Click(object sender, RoutedEventArgs e)
     {
+        _openPreviewTimer.Stop();
+        _closePreviewTimer.Stop();
+        _previewFlyout?.HidePreview();
+
         if (_isDraggingDockItem) return;
 
         if (sender is FrameworkElement fe && fe.DataContext is DockAppItem app)
         {
             app.ClickCommand?.Execute(null);
         }
+    }
+
+    private void DockAppButton_MouseEnter(object sender, MouseEventArgs e)
+    {
+        if (_isDraggingDockItem) return;
+
+        _closePreviewTimer.Stop();
+
+        if (sender is FrameworkElement element && element.DataContext is DockAppItem app)
+        {
+            if (app.HasOpenWindow && app.WindowHandle != IntPtr.Zero)
+            {
+                _hoveredAppItem = app;
+                _hoveredElement = element;
+                _openPreviewTimer.Stop();
+                _openPreviewTimer.Start();
+                return;
+            }
+        }
+
+        _openPreviewTimer.Stop();
+        _closePreviewTimer.Start();
+    }
+
+    private void DockAppButton_MouseLeave(object sender, MouseEventArgs e)
+    {
+        _openPreviewTimer.Stop();
+        _closePreviewTimer.Stop();
+        _closePreviewTimer.Start();
+    }
+
+    private void OpenPreviewTimer_Tick(object? sender, EventArgs e)
+    {
+        _openPreviewTimer.Stop();
+
+        if (_hoveredAppItem == null || _hoveredElement == null)
+        {
+            return;
+        }
+
+        if (!_hoveredAppItem.HasOpenWindow || _hoveredAppItem.WindowHandle == IntPtr.Zero || !_hoveredElement.IsLoaded)
+        {
+            return;
+        }
+
+        try
+        {
+            Point screenPixels = _hoveredElement.PointToScreen(new Point(0, 0));
+            DpiScale dpi = VisualTreeHelper.GetDpi(this);
+            double scaleX = dpi.DpiScaleX > 0 ? dpi.DpiScaleX : 1.0;
+            double scaleY = dpi.DpiScaleY > 0 ? dpi.DpiScaleY : 1.0;
+
+            double buttonLeftDip = screenPixels.X / scaleX;
+            double buttonTopDip = screenPixels.Y / scaleY;
+            double buttonWidthDip = _hoveredElement.ActualWidth;
+            double buttonHeightDip = _hoveredElement.ActualHeight;
+
+            double flyoutWidth = 260.0;
+            double flyoutHeight = 190.0;
+
+            double targetX = buttonLeftDip + (buttonWidthDip - flyoutWidth) / 2.0;
+            double targetY = _viewModel.CurrentEdge == BarEdge.Top
+                ? buttonTopDip + buttonHeightDip + 8.0
+                : buttonTopDip - flyoutHeight - 8.0;
+
+            var flyout = GetOrCreatePreviewFlyout();
+            flyout.ShowPreview(_hoveredAppItem.WindowHandle, _hoveredAppItem.Title, new Point(targetX, targetY), new Size(flyoutWidth, flyoutHeight));
+        }
+        catch
+        {
+            // Proteção se o elemento estiver temporariamente desanexado da árvore visual
+        }
+    }
+
+    private void ClosePreviewTimer_Tick(object? sender, EventArgs e)
+    {
+        _closePreviewTimer.Stop();
+
+        if (_previewFlyout != null && _previewFlyout.IsMouseOver)
+        {
+            return;
+        }
+
+        _previewFlyout?.HidePreview();
+        _hoveredAppItem = null;
+        _hoveredElement = null;
+    }
+
+    private WindowPreviewFlyout GetOrCreatePreviewFlyout()
+    {
+        if (_previewFlyout == null)
+        {
+            _previewFlyout = new WindowPreviewFlyout();
+            _previewFlyout.MouseEnter += PreviewFlyout_MouseEnter;
+            _previewFlyout.MouseLeave += PreviewFlyout_MouseLeave;
+        }
+        return _previewFlyout;
+    }
+
+    private void PreviewFlyout_MouseEnter(object sender, MouseEventArgs e)
+    {
+        _closePreviewTimer.Stop();
+    }
+
+    private void PreviewFlyout_MouseLeave(object sender, MouseEventArgs e)
+    {
+        _closePreviewTimer.Stop();
+        _previewFlyout?.HidePreview();
     }
 
     // Backward-compatibility forwarders
@@ -430,6 +560,15 @@ public partial class TaskbarWindow : Window
 
     private void OnClosed(object? sender, EventArgs e)
     {
+        _openPreviewTimer.Stop();
+        _closePreviewTimer.Stop();
+        if (_previewFlyout != null)
+        {
+            _previewFlyout.HidePreview();
+            _previewFlyout.Close();
+            _previewFlyout = null;
+        }
+
         _viewModel.EdgeChanged -= OnEdgeChanged;
         _viewModel.BarHeightChanged -= OnBarHeightChanged;
         _viewModel.WidgetsVisibilityChanged -= OnWidgetsVisibilityChanged;

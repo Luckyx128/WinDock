@@ -633,7 +633,9 @@
                     ToolTip="{Binding Title}"
                     PreviewMouseLeftButtonDown="DockItem_PreviewMouseLeftButtonDown"
                     PreviewMouseMove="DockItem_PreviewMouseMove"
-                    PreviewMouseLeftButtonUp="DockItem_PreviewMouseLeftButtonUp">
+                    PreviewMouseLeftButtonUp="DockItem_PreviewMouseLeftButtonUp"
+                    MouseEnter="DockAppButton_MouseEnter"
+                    MouseLeave="DockAppButton_MouseLeave">
                 
                 <!-- Right-click dark context menu for any app icon -->
                 <Button.ContextMenu>

@@ -293,6 +293,7 @@ public sealed class DockAppItem : IDockOrderableItem, INotifyPropertyChanged
             {
                 _windowHandle = value;
                 OnPropertyChanged();
+                OnPropertyChanged(nameof(HasOpenWindow));
             }
         }
     }
@@ -306,9 +307,12 @@ public sealed class DockAppItem : IDockOrderableItem, INotifyPropertyChanged
             {
                 _isOpen = value;
                 OnPropertyChanged();
+                OnPropertyChanged(nameof(HasOpenWindow));
             }
         }
     }
+
+    public bool HasOpenWindow => IsOpen && WindowHandle != IntPtr.Zero;
 
     public bool IsFocused
     {
