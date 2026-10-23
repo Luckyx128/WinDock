@@ -511,6 +511,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     private readonly IDiscordStatusService _discordStatusService;
     private readonly IDockSettingsService _dockSettingsService;
     private readonly ISystemStatusService _systemStatusService;
+    private readonly IRecycleBinService _recycleBinService;
 
     private readonly DispatcherTimer _fastTimer;
     private readonly DispatcherTimer _telemetryTimer;
@@ -532,6 +533,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     private bool _showStartButton = true;
     private bool _showSystemTrayCluster = true;
     private SystemTrayStatus _systemTrayStatus = new();
+    private RecycleBinStatus _recycleBinStatus = new();
 
     private bool _showDesktopHardwareWidget = true;
     private bool _showDesktopMediaWidget = true;
@@ -711,6 +713,10 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     public ICommand DecreaseDesktopWidgetsWidthCommand { get; }
     public ICommand ResetDesktopWidgetsLayoutCommand { get; }
 
+    public ICommand EmptyRecycleBinCommand { get; }
+    public ICommand OpenRecycleBinCommand { get; }
+    public ICommand OpenDownloadsCommand { get; }
+
     public MainViewModel(
         IAppBarService appBarService,
         INativeTaskbarService nativeTaskbarService,
@@ -721,7 +727,8 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         IAiUsageService aiUsageService,
         IDiscordStatusService discordStatusService,
         IDockSettingsService? dockSettingsService = null,
-        ISystemStatusService? systemStatusService = null)
+        ISystemStatusService? systemStatusService = null,
+        IRecycleBinService? recycleBinService = null)
     {
         _appBarService = appBarService;
         _nativeTaskbarService = nativeTaskbarService;
@@ -733,6 +740,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         _discordStatusService = discordStatusService;
         _dockSettingsService = dockSettingsService ?? new DockSettingsService();
         _systemStatusService = systemStatusService ?? new SystemStatusService();
+        _recycleBinService = recycleBinService ?? new RecycleBinService();
 
         try
         {
@@ -742,6 +750,23 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         {
             _systemTrayStatus = new SystemTrayStatus();
         }
+
+        try
+        {
+            _recycleBinStatus = _recycleBinService.GetStatus();
+        }
+        catch
+        {
+            _recycleBinStatus = new RecycleBinStatus();
+        }
+
+        _recycleBinService.StatusChanged += (_, status) =>
+        {
+            Application.Current?.Dispatcher?.InvokeAsync(() =>
+            {
+                RecycleBinStatus = status;
+            });
+        };
 
         // Base Commands
         WindowClickCommand = new RelayCommand(ExecuteWindowClick);
@@ -813,6 +838,11 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         ToggleStartButtonCommand = new RelayCommand(ExecuteToggleStartButton);
         ToggleSystemTrayClusterCommand = new RelayCommand(ExecuteToggleSystemTrayCluster);
         OpenTrayOverflowCommand = new RelayCommand(ExecuteOpenTrayOverflow);
+
+        // Recycle Bin & Shell Commands
+        EmptyRecycleBinCommand = new RelayCommand(ExecuteEmptyRecycleBin);
+        OpenRecycleBinCommand = new RelayCommand(ExecuteOpenRecycleBin);
+        OpenDownloadsCommand = new RelayCommand(ExecuteOpenDownloads);
 
         // Customization Commands
         AddCustomShortcutCommand = new RelayCommand(ExecuteAddCustomShortcut);
@@ -2431,6 +2461,31 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     public bool IsNotMasterMuted => !_systemTrayStatus.IsMasterMuted;
     public string VolumeStatusSummary => _systemTrayStatus.VolumeStatusSummary;
 
+    public RecycleBinStatus RecycleBinStatus
+    {
+        get => _recycleBinStatus;
+        private set
+        {
+            if (_recycleBinStatus.ItemCount != value.ItemCount || _recycleBinStatus.TotalSizeBytes != value.TotalSizeBytes)
+            {
+                _recycleBinStatus = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(IsRecycleBinEmpty));
+                OnPropertyChanged(nameof(RecycleBinTooltip));
+                OnPropertyChanged(nameof(RecycleBinItemCount));
+                OnPropertyChanged(nameof(RecycleBinFormattedSize));
+            }
+        }
+    }
+
+    public bool IsRecycleBinEmpty => _recycleBinStatus.IsEmpty;
+    public long RecycleBinItemCount => _recycleBinStatus.ItemCount;
+    public string RecycleBinFormattedSize => _recycleBinStatus.FormattedSize;
+
+    public string RecycleBinTooltip => IsRecycleBinEmpty
+        ? "Lixeira (Vazia)"
+        : $"Lixeira: {_recycleBinStatus.ItemCount} {(_recycleBinStatus.ItemCount == 1 ? "item" : "itens")} ({_recycleBinStatus.FormattedSize})";
+
     public ThemePreset CurrentTheme
     {
         get => _currentTheme;
@@ -3767,6 +3822,40 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         AreWidgetsVisible = !AreWidgetsVisible;
     }
 
+    private void ExecuteEmptyRecycleBin()
+    {
+        try
+        {
+            _recycleBinService.EmptyRecycleBin();
+            RecycleBinStatus = _recycleBinService.GetStatus();
+        }
+        catch
+        {
+        }
+    }
+
+    private void ExecuteOpenRecycleBin()
+    {
+        try
+        {
+            _recycleBinService.OpenRecycleBin();
+        }
+        catch
+        {
+        }
+    }
+
+    private void ExecuteOpenDownloads()
+    {
+        try
+        {
+            _recycleBinService.OpenDownloads();
+        }
+        catch
+        {
+        }
+    }
+
     private void ExecuteExitApp()
     {
         SafeInvoke(_nativeTaskbarService.ShowNativeTaskbar);
@@ -3809,7 +3898,11 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
                 try { tray = _systemStatusService.GetSystemTrayStatus(); }
                 catch { tray = new SystemTrayStatus(); }
 
-                return (hw, media, steam, ai, discord, tray);
+                RecycleBinStatus bin;
+                try { bin = _recycleBinService.GetStatus(); }
+                catch { bin = new RecycleBinStatus(); }
+
+                return (hw, media, steam, ai, discord, tray, bin);
             });
 
             if (_isDisposed)
@@ -3823,6 +3916,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             UpdateAiState(snapshot.ai);
             DiscordStatus = snapshot.discord;
             SystemTrayStatus = snapshot.tray;
+            RecycleBinStatus = snapshot.bin;
             OnPropertyChanged(nameof(IsNativeTaskbarHidden));
             OnPropertyChanged(nameof(NativeTaskbarStatusText));
         }
@@ -4021,5 +4115,10 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         _isDisposed = true;
         _fastTimer.Stop();
         _telemetryTimer.Stop();
+
+        if (_recycleBinService is IDisposable disposableBin)
+        {
+            disposableBin.Dispose();
+        }
     }
 }

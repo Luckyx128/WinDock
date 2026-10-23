@@ -138,6 +138,11 @@ public static class Win32Interop
     public const string ShellTrayWndClassName = "Shell_TrayWnd";
     public const string ShellSecondaryTrayWndClassName = "Shell_SecondaryTrayWnd";
 
+    // Recycle Bin Flags (SHEmptyRecycleBin)
+    public const uint SHERB_NOCONFIRMATION = 0x00000001;
+    public const uint SHERB_NOPROGRESSUI   = 0x00000002;
+    public const uint SHERB_NOSOUND        = 0x00000004;
+
     public delegate bool EnumWindowsProc(IntPtr hWnd, IntPtr lParam);
 
     [StructLayout(LayoutKind.Sequential)]
@@ -199,8 +204,22 @@ public static class Win32Interop
         public IntPtr lParam;
     }
 
+    [StructLayout(LayoutKind.Sequential)]
+    public struct SHQUERYRBINFO
+    {
+        public uint cbSize;
+        public long i64Size;
+        public long i64NumItems;
+    }
+
     [DllImport("shell32.dll", CallingConvention = CallingConvention.StdCall)]
     public static extern uint SHAppBarMessage(uint dwMessage, ref APPBARDATA pData);
+
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
+    public static extern int SHQueryRecycleBin(string? pszRootPath, ref SHQUERYRBINFO pSHQueryRBInfo);
+
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
+    public static extern int SHEmptyRecycleBin(IntPtr hwnd, string? pszRootPath, uint dwFlags);
 
     [DllImport("user32.dll", CharSet = CharSet.Auto, SetLastError = true)]
     public static extern uint RegisterWindowMessage(string lpString);
@@ -562,4 +581,40 @@ public static class Win32Interop
     /// Opens or toggles the system tray overflow (alias for ToggleTrayOverflow).
     /// </summary>
     public static void OpenTrayOverflow() => ToggleTrayOverflow();
+
+    /// <summary>
+    /// Opens the Windows Recycle Bin folder in Windows Explorer (shell:RecycleFolder).
+    /// </summary>
+    public static void OpenRecycleBin()
+    {
+        try
+        {
+            using var proc = Process.Start(new ProcessStartInfo("explorer.exe", "shell:RecycleFolder")
+            {
+                UseShellExecute = true
+            });
+        }
+        catch
+        {
+            // Ignore failure
+        }
+    }
+
+    /// <summary>
+    /// Opens the Windows Downloads folder in Windows Explorer (shell:Downloads).
+    /// </summary>
+    public static void OpenDownloads()
+    {
+        try
+        {
+            using var proc = Process.Start(new ProcessStartInfo("explorer.exe", "shell:Downloads")
+            {
+                UseShellExecute = true
+            });
+        }
+        catch
+        {
+            // Ignore failure
+        }
+    }
 }

@@ -100,3 +100,14 @@ public interface ISystemStatusService
     void VolumeUp(int stepPercent = 2);
     void VolumeDown(int stepPercent = 2);
 }
+
+public interface IRecycleBinService
+{
+    RecycleBinStatus GetStatus();
+    void RefreshStatus();
+    void EmptyRecycleBin(bool showConfirmation = false, bool playSound = true);
+    void EmptyRecycleBin(uint flags);
+    void OpenRecycleBin();
+    void OpenDownloads();
+    event EventHandler<RecycleBinStatus>? StatusChanged;
+}

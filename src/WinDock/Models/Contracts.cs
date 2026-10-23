@@ -233,3 +233,25 @@ public sealed class DiscordStatus
     public bool IsDeafened { get; init; }
     public ImageSource? DiscordClientIcon { get; init; }
 }
+
+public sealed class RecycleBinStatus
+{
+    public long ItemCount { get; init; }
+    public long TotalSizeBytes { get; init; }
+    public bool IsEmpty => ItemCount <= 0 && TotalSizeBytes <= 0;
+
+    public string FormattedSize
+    {
+        get
+        {
+            if (TotalSizeBytes <= 0) return "0 B";
+            if (TotalSizeBytes < 1024) return $"{TotalSizeBytes} B";
+            double kb = TotalSizeBytes / 1024.0;
+            if (kb < 1024) return $"{kb:0.0} KB";
+            double mb = kb / 1024.0;
+            if (mb < 1024) return $"{mb:0.0} MB";
+            double gb = mb / 1024.0;
+            return $"{gb:0.0} GB";
+        }
+    }
+}
