@@ -124,7 +124,7 @@ public partial class App : System.Windows.Application
         LogDiagnostic("[OnStartup] MainViewModel created.");
 
         // Listen for user opening customization settings
-        _mainViewModel.OpenCustomizationRequested += OnOpenCustomizationRequested;
+        _mainViewModel.OpenCustomizationRequested += () => OnOpenCustomizationRequested(0);
 
         _widgetsWindow = new DesktopWidgetsWindow(_mainViewModel, _appBarService);
         LogDiagnostic("[OnStartup] DesktopWidgetsWindow created.");
@@ -143,9 +143,15 @@ public partial class App : System.Windows.Application
         LogDiagnostic("[OnStartup] TaskbarWindow created.");
         _taskbarWindow.Show();
         LogDiagnostic("[OnStartup] TaskbarWindow.Show() called.");
+
+        if (e.Args != null && (e.Args.Contains("--settings") || e.Args.Contains("--open-settings")))
+        {
+            int targetTab = (e.Args.Contains("--desktop-tab") || e.Args.Contains("--tab-desktop")) ? 1 : 0;
+            OnOpenCustomizationRequested(targetTab);
+        }
     }
 
-    private void OnOpenCustomizationRequested()
+    private void OnOpenCustomizationRequested(int tabIndex = 0)
     {
         if (_mainViewModel == null) return;
 
@@ -154,12 +160,20 @@ public partial class App : System.Windows.Application
             _customizationWindow = new CustomizationWindow(_mainViewModel);
             _customizationWindow.Closed += (_, _) => _customizationWindow = null;
             _customizationWindow.Show();
+            if (tabIndex > 0)
+            {
+                _customizationWindow.SelectTab(tabIndex);
+            }
         }
         else
         {
             if (_customizationWindow.WindowState == WindowState.Minimized)
             {
                 _customizationWindow.WindowState = WindowState.Normal;
+            }
+            if (tabIndex >= 0)
+            {
+                _customizationWindow.SelectTab(tabIndex);
             }
             _customizationWindow.Activate();
             _customizationWindow.Focus();

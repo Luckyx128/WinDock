@@ -43,6 +43,14 @@ public partial class CustomizationWindow : Window
         }
     }
 
+    public void SelectTab(int index)
+    {
+        if (SidebarList != null && index >= 0 && index < SidebarList.Items.Count)
+        {
+            SidebarList.SelectedIndex = index;
+        }
+    }
+
     private void SearchBox_TextChanged(object sender, TextChangedEventArgs e)
     {
         string query = SearchBox.Text.Trim();
