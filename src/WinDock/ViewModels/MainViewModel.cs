@@ -517,6 +517,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     private readonly ISystemStatusService _systemStatusService;
     private readonly IRecycleBinService _recycleBinService;
     private readonly IWeatherService _weatherService;
+    private readonly IPomodoroService _pomodoroService;
 
     private readonly DispatcherTimer _fastTimer;
     private readonly DispatcherTimer _telemetryTimer;
@@ -543,6 +544,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     private SystemTrayStatus _systemTrayStatus = new();
     private RecycleBinStatus _recycleBinStatus = new();
     private WeatherStatus _weatherStatus = new();
+    private PomodoroStatus _pomodoroStatus = new();
 
     private string _calendarDayOfWeekShort = string.Empty;
     private string _calendarDayNumber = string.Empty;
@@ -557,6 +559,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     private bool _showDesktopAiWidget = true;
     private bool _showDesktopCalendarWidget = true;
     private bool _showDesktopWeatherWidget = true;
+    private bool _showDesktopPomodoroWidget = true;
     private double _desktopWidgetsWidthDip = 380.0;
     private bool _isDesktopWidgetEditMode = false;
 
@@ -587,6 +590,10 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     private double _desktopWeatherX = 1500.0;
     private double _desktopWeatherY = 560.0;
     private double _desktopWeatherWidth = 380.0;
+
+    private double _desktopPomodoroX = 1500.0;
+    private double _desktopPomodoroY = 700.0;
+    private double _desktopPomodoroWidth = 380.0;
 
     private string _currentTimeText = DateTime.Now.ToString("HH:mm");
     private string _currentSecondsText = DateTime.Now.ToString("ss");
@@ -669,6 +676,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     public int DiscordWidgetsCount => DockWidgets.Count(w => w.AppGroup == "Discord");
     public int MediaWidgetsCount => DockWidgets.Count(w => w.AppGroup == "Mídia & YouTube");
     public int SystemWidgetsCount => DockWidgets.Count(w => w.AppGroup == "Sistema & Hardware");
+    public int ProductivityWidgetsCount => DockWidgets.Count(w => w.AppGroup == "Produtividade");
     public int ActiveWidgetsCount => DockWidgets.Count(w => w.IsVisible);
     public int DesktopActiveWidgetsCount =>
         (ShowDesktopHardwareWidget ? 1 : 0) +
@@ -677,8 +685,9 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         (ShowDesktopDiscordWidget ? 1 : 0) +
         (ShowDesktopAiWidget ? 1 : 0) +
         (ShowDesktopCalendarWidget ? 1 : 0) +
-        (ShowDesktopWeatherWidget ? 1 : 0);
-    public int DesktopTotalWidgetsCount => 7;
+        (ShowDesktopWeatherWidget ? 1 : 0) +
+        (ShowDesktopPomodoroWidget ? 1 : 0);
+    public int DesktopTotalWidgetsCount => 8;
 
     public ICommand SetWidgetFilterCommand { get; }
     public ObservableCollection<ThemePreset> AvailableThemes { get; } = new();
@@ -753,6 +762,11 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     public ICommand RefreshWeatherCommand { get; }
     public ICommand ToggleDesktopCalendarWidgetCommand { get; }
     public ICommand ToggleDesktopWeatherWidgetCommand { get; }
+    public ICommand ToggleDesktopPomodoroWidgetCommand { get; }
+    public ICommand PomodoroToggleCommand { get; }
+    public ICommand PomodoroResetCommand { get; }
+    public ICommand PomodoroSkipCommand { get; }
+    public ICommand PomodoroSetModeCommand { get; }
     public ICommand ToggleDockWidgetsViewModeCommand { get; }
     public ICommand SetDockWidgetsGalleryViewCommand { get; }
     public ICommand SetDockWidgetsListViewCommand { get; }
@@ -769,7 +783,8 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         IDockSettingsService? dockSettingsService = null,
         ISystemStatusService? systemStatusService = null,
         IRecycleBinService? recycleBinService = null,
-        IWeatherService? weatherService = null)
+        IWeatherService? weatherService = null,
+        IPomodoroService? pomodoroService = null)
     {
         _appBarService = appBarService;
         _nativeTaskbarService = nativeTaskbarService;
@@ -783,6 +798,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         _systemStatusService = systemStatusService ?? new SystemStatusService();
         _recycleBinService = recycleBinService ?? new RecycleBinService();
         _weatherService = weatherService ?? new WeatherService();
+        _pomodoroService = pomodoroService ?? new PomodoroService();
 
         try
         {
@@ -811,6 +827,15 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             _weatherStatus = new WeatherStatus();
         }
 
+        try
+        {
+            _pomodoroStatus = _pomodoroService.GetStatus();
+        }
+        catch
+        {
+            _pomodoroStatus = new PomodoroStatus();
+        }
+
         _recycleBinService.StatusChanged += (_, status) =>
         {
             Application.Current?.Dispatcher?.InvokeAsync(() =>
@@ -824,6 +849,14 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             Application.Current?.Dispatcher?.InvokeAsync(() =>
             {
                 Weather = status;
+            });
+        };
+
+        _pomodoroService.StatusChanged += (_, status) =>
+        {
+            Application.Current?.Dispatcher?.InvokeAsync(() =>
+            {
+                Pomodoro = status;
             });
         };
 
@@ -927,6 +960,16 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         ResetDesktopWidgetsLayoutCommand = new RelayCommand(ExecuteResetDesktopWidgetsLayout);
         ToggleDesktopCalendarWidgetCommand = new RelayCommand(() => ShowDesktopCalendarWidget = !ShowDesktopCalendarWidget);
         ToggleDesktopWeatherWidgetCommand = new RelayCommand(() => ShowDesktopWeatherWidget = !ShowDesktopWeatherWidget);
+        ToggleDesktopPomodoroWidgetCommand = new RelayCommand(() => ShowDesktopPomodoroWidget = !ShowDesktopPomodoroWidget);
+        PomodoroToggleCommand = new RelayCommand(() => _pomodoroService.ToggleStartPause());
+        PomodoroResetCommand = new RelayCommand(() => _pomodoroService.Reset());
+        PomodoroSkipCommand = new RelayCommand(() => _pomodoroService.SkipToNext());
+        PomodoroSetModeCommand = new RelayCommand(p =>
+        {
+            if (p is PomodoroMode mode) _pomodoroService.SetMode(mode);
+            else if (p is string modeStr && Enum.TryParse<PomodoroMode>(modeStr, true, out var parsed))
+                _pomodoroService.SetMode(parsed);
+        });
         ToggleDockWidgetsViewModeCommand = new RelayCommand(() => IsDockWidgetsGalleryView = !IsDockWidgetsGalleryView);
         SetDockWidgetsGalleryViewCommand = new RelayCommand(() => IsDockWidgetsGalleryView = true);
         SetDockWidgetsListViewCommand = new RelayCommand(() => IsDockWidgetsGalleryView = false);
@@ -1499,6 +1542,20 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             IsVisible = true,
             Size = DockWidgetSize.Size1x1
         });
+
+        AddWidget(new DockWidgetItem
+        {
+            Id = "pomodoro",
+            Title = "Pomodoro & Foco",
+            IconGlyph = "\uE823",
+            Description = "Temporizador de foco e pausas produtivas com progresso circular",
+            AppGroup = "Produtividade",
+            AppIconGlyph = "\uE823",
+            AppGroupDescription = "Temporizadores de foco, sessões e pausas de produtividade",
+            AppGroupOrder = 5,
+            IsVisible = true,
+            Size = DockWidgetSize.Size1x2
+        });
     }
 
     private void LoadSavedCustomizations()
@@ -1601,6 +1658,15 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             OnPropertyChanged(nameof(DesktopWeatherY));
             _desktopWeatherWidth = settings.DesktopWeatherWidth > 0 ? settings.DesktopWeatherWidth : 380.0;
             OnPropertyChanged(nameof(DesktopWeatherWidth));
+
+            _showDesktopPomodoroWidget = settings.ShowDesktopPomodoroWidget;
+            OnPropertyChanged(nameof(ShowDesktopPomodoroWidget));
+            _desktopPomodoroX = settings.DesktopPomodoroX;
+            OnPropertyChanged(nameof(DesktopPomodoroX));
+            _desktopPomodoroY = settings.DesktopPomodoroY;
+            OnPropertyChanged(nameof(DesktopPomodoroY));
+            _desktopPomodoroWidth = settings.DesktopPomodoroWidth > 0 ? settings.DesktopPomodoroWidth : 380.0;
+            OnPropertyChanged(nameof(DesktopPomodoroWidth));
             OnPropertyChanged(nameof(DesktopActiveWidgetsCount));
 
             // 3. Theme & Accent
@@ -1739,6 +1805,11 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             settings.DesktopWeatherX = DesktopWeatherX;
             settings.DesktopWeatherY = DesktopWeatherY;
             settings.DesktopWeatherWidth = DesktopWeatherWidth;
+
+            settings.ShowDesktopPomodoroWidget = ShowDesktopPomodoroWidget;
+            settings.DesktopPomodoroX = DesktopPomodoroX;
+            settings.DesktopPomodoroY = DesktopPomodoroY;
+            settings.DesktopPomodoroWidth = DesktopPomodoroWidth;
 
             settings.SelectedThemeId = CurrentTheme?.Id ?? "dark-modern";
             settings.SelectedAccentHex = CurrentAccent?.ColorHex ?? "#007ACC";
@@ -2415,6 +2486,63 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         }
     }
 
+    public bool ShowDesktopPomodoroWidget
+    {
+        get => _showDesktopPomodoroWidget;
+        set
+        {
+            if (_showDesktopPomodoroWidget != value)
+            {
+                _showDesktopPomodoroWidget = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(DesktopActiveWidgetsCount));
+                SaveAllCustomizationsToDisk();
+            }
+        }
+    }
+
+    public double DesktopPomodoroX
+    {
+        get => _desktopPomodoroX;
+        set
+        {
+            if (Math.Abs(_desktopPomodoroX - value) > 0.001)
+            {
+                _desktopPomodoroX = value;
+                OnPropertyChanged();
+                SaveAllCustomizationsToDisk();
+            }
+        }
+    }
+
+    public double DesktopPomodoroY
+    {
+        get => _desktopPomodoroY;
+        set
+        {
+            if (Math.Abs(_desktopPomodoroY - value) > 0.001)
+            {
+                _desktopPomodoroY = value;
+                OnPropertyChanged();
+                SaveAllCustomizationsToDisk();
+            }
+        }
+    }
+
+    public double DesktopPomodoroWidth
+    {
+        get => _desktopPomodoroWidth;
+        set
+        {
+            if (Math.Abs(_desktopPomodoroWidth - value) > 0.001)
+            {
+                _desktopPomodoroWidth = value;
+                OnPropertyChanged();
+                SaveAllCustomizationsToDisk();
+            }
+        }
+    }
+
     public string CurrentTimeText
     {
         get => _currentTimeText;
@@ -2880,6 +3008,46 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     public string WeatherCityText => _weatherStatus.CityName;
     public string WeatherStatusTooltip => $"{_weatherStatus.CityName}: {_weatherStatus.ConditionText}, {WeatherTemperatureText}";
 
+    // ==========================================
+    // Pomodoro Properties (Temporizador de Foco)
+    // ==========================================
+    public PomodoroStatus Pomodoro
+    {
+        get => _pomodoroStatus;
+        private set
+        {
+            _pomodoroStatus = value;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(PomodoroTimeFormatted));
+            OnPropertyChanged(nameof(PomodoroProgressPercent));
+            OnPropertyChanged(nameof(PomodoroIsRunning));
+            OnPropertyChanged(nameof(PomodoroIsPaused));
+            OnPropertyChanged(nameof(PomodoroIsFocus));
+            OnPropertyChanged(nameof(PomodoroIsBreak));
+            OnPropertyChanged(nameof(PomodoroModeLabel));
+            OnPropertyChanged(nameof(PomodoroCompletedSessions));
+            OnPropertyChanged(nameof(PomodoroGlyphIcon));
+            OnPropertyChanged(nameof(PomodoroPlayPauseGlyph));
+            OnPropertyChanged(nameof(PomodoroPlayPauseActionText));
+            OnPropertyChanged(nameof(PomodoroAccentColorHex));
+            OnPropertyChanged(nameof(PomodoroBadgeBgHex));
+        }
+    }
+
+    public string PomodoroTimeFormatted => _pomodoroStatus.FormattedTime;
+    public double PomodoroProgressPercent => _pomodoroStatus.ProgressPercent;
+    public bool PomodoroIsRunning => _pomodoroStatus.IsRunning;
+    public bool PomodoroIsPaused => _pomodoroStatus.IsPaused;
+    public bool PomodoroIsFocus => _pomodoroStatus.IsFocus;
+    public bool PomodoroIsBreak => _pomodoroStatus.IsBreak;
+    public string PomodoroModeLabel => _pomodoroStatus.ModeLabel;
+    public int PomodoroCompletedSessions => _pomodoroStatus.CompletedSessions;
+    public string PomodoroGlyphIcon => _pomodoroStatus.GlyphIcon;
+    public string PomodoroPlayPauseGlyph => PomodoroIsRunning ? "\uE769" : "\uE768";
+    public string PomodoroPlayPauseActionText => PomodoroIsRunning ? "Pausar" : "Iniciar";
+    public string PomodoroAccentColorHex => PomodoroIsBreak ? "#10B981" : "#FF6B4A";
+    public string PomodoroBadgeBgHex => PomodoroIsBreak ? "#2A10B981" : "#2AFF6B4A";
+
     public ThemePreset CurrentTheme
     {
         get => _currentTheme;
@@ -3022,6 +3190,10 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         DesktopWeatherX = rightColX;
         DesktopWeatherY = 560.0;
         DesktopWeatherWidth = 380.0;
+
+        DesktopPomodoroX = rightColX;
+        DesktopPomodoroY = 700.0;
+        DesktopPomodoroWidth = 380.0;
 
         SaveAllCustomizationsToDisk();
     }
@@ -4556,6 +4728,11 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         if (_weatherService is IDisposable disposableWeather)
         {
             disposableWeather.Dispose();
+        }
+
+        if (_pomodoroService is IDisposable disposablePomodoro)
+        {
+            disposablePomodoro.Dispose();
         }
     }
 }

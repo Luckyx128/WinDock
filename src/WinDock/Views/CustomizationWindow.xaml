@@ -1607,6 +1607,54 @@
                                     </StackPanel>
                                 </Grid>
                             </Grid>
+
+                            <!-- POMODORO PREVIEW -->
+                            <Grid x:Name="PomodoroPreview" Visibility="Collapsed">
+                                <!-- 1x1: Anel + Ícone -->
+                                <Grid Visibility="{Binding IsSize1x1, Converter={StaticResource BoolToVis}}" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <Grid Width="28" Height="28">
+                                        <Ellipse Width="24" Height="24" Stroke="{DynamicResource PillBorderBrush}" StrokeThickness="2.2" />
+                                        <Ellipse Width="24" Height="24" Stroke="{Binding DataContext.PomodoroAccentColorHex, RelativeSource={RelativeSource AncestorType=Window}}" StrokeThickness="2.2" StrokeDashCap="Round" StrokeDashArray="{Binding DataContext.PomodoroProgressPercent, Converter={StaticResource PercentageToDashArrayConverter}, ConverterParameter='24,2.2', RelativeSource={RelativeSource AncestorType=Window}}" RenderTransformOrigin="0.5,0.5">
+                                            <Ellipse.RenderTransform><RotateTransform Angle="-90" /></Ellipse.RenderTransform>
+                                        </Ellipse>
+                                        <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="{Binding DataContext.PomodoroPlayPauseGlyph, RelativeSource={RelativeSource AncestorType=Window}}" FontSize="9" Foreground="{DynamicResource TextPrimaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Grid>
+                                </Grid>
+                                <!-- 1x2: Anel + Tempo 24:59 + Badge -->
+                                <Grid Visibility="{Binding IsSize1x2, Converter={StaticResource BoolToVis}}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="3,0">
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Grid Width="24" Height="24" Margin="0,0,5,0">
+                                            <Ellipse Width="22" Height="22" Stroke="{DynamicResource PillBorderBrush}" StrokeThickness="2" />
+                                            <Ellipse Width="22" Height="22" Stroke="{Binding DataContext.PomodoroAccentColorHex, RelativeSource={RelativeSource AncestorType=Window}}" StrokeThickness="2" StrokeDashCap="Round" StrokeDashArray="{Binding DataContext.PomodoroProgressPercent, Converter={StaticResource PercentageToDashArrayConverter}, ConverterParameter='22,2', RelativeSource={RelativeSource AncestorType=Window}}" RenderTransformOrigin="0.5,0.5">
+                                                <Ellipse.RenderTransform><RotateTransform Angle="-90" /></Ellipse.RenderTransform>
+                                            </Ellipse>
+                                            <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="{Binding DataContext.PomodoroPlayPauseGlyph, RelativeSource={RelativeSource AncestorType=Window}}" FontSize="8" Foreground="{DynamicResource TextPrimaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Grid>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding DataContext.PomodoroTimeFormatted, RelativeSource={RelativeSource AncestorType=Window}}" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" FontFamily="Segoe UI Variable Display, Segoe UI" />
+                                            <Border Background="{Binding DataContext.PomodoroBadgeBgHex, RelativeSource={RelativeSource AncestorType=Window}}" CornerRadius="3" Padding="4,1" Margin="0,1,0,0" HorizontalAlignment="Left">
+                                                <TextBlock Text="{Binding DataContext.PomodoroModeLabel, RelativeSource={RelativeSource AncestorType=Window}}" FontSize="7" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                            </Border>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Grid>
+                                <!-- 1x3: Anel + Tempo + Badge + Ações -->
+                                <Grid Visibility="{Binding IsSize1x3, Converter={StaticResource BoolToVis}}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="4,0">
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Grid Width="26" Height="26" Margin="0,0,5,0">
+                                            <Ellipse Width="24" Height="24" Stroke="{DynamicResource PillBorderBrush}" StrokeThickness="2" />
+                                            <Ellipse Width="24" Height="24" Stroke="{Binding DataContext.PomodoroAccentColorHex, RelativeSource={RelativeSource AncestorType=Window}}" StrokeThickness="2" StrokeDashCap="Round" StrokeDashArray="{Binding DataContext.PomodoroProgressPercent, Converter={StaticResource PercentageToDashArrayConverter}, ConverterParameter='24,2', RelativeSource={RelativeSource AncestorType=Window}}" RenderTransformOrigin="0.5,0.5">
+                                                <Ellipse.RenderTransform><RotateTransform Angle="-90" /></Ellipse.RenderTransform>
+                                            </Ellipse>
+                                            <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="{Binding DataContext.PomodoroPlayPauseGlyph, RelativeSource={RelativeSource AncestorType=Window}}" FontSize="8.5" Foreground="{DynamicResource TextPrimaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Grid>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding DataContext.PomodoroTimeFormatted, RelativeSource={RelativeSource AncestorType=Window}}" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                            <TextBlock Text="{Binding DataContext.PomodoroModeLabel, RelativeSource={RelativeSource AncestorType=Window}}" FontSize="7.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Grid>
+                            </Grid>
                         </Grid>
                     </Border>
             <DataTemplate.Triggers>
@@ -1667,6 +1715,9 @@
                 </DataTrigger>
                 <DataTrigger Binding="{Binding Id}" Value="weather">
                     <Setter TargetName="WeatherPreview" Property="Visibility" Value="Visible" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Id}" Value="pomodoro">
+                    <Setter TargetName="PomodoroPreview" Property="Visibility" Value="Visible" />
                 </DataTrigger>
             </DataTemplate.Triggers>
         </DataTemplate>
@@ -3340,6 +3391,66 @@
                                             </Border>
                                         </Grid>
                                     </Border>
+
+                                    <!-- CARD 8: POMODORO & FOCO -->
+                                    <Border Width="274" Background="{DynamicResource PillBackgroundBrush}" BorderBrush="{DynamicResource BarBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="12,10" Margin="0,0,12,12">
+                                        <Grid>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                            </Grid.RowDefinitions>
+                                            <!-- Header -->
+                                            <Grid Grid.Row="0">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <Border Grid.Column="0" Width="28" Height="28" CornerRadius="6" Background="#20FF6B4A" Margin="0,0,8,0">
+                                                    <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="&#xE823;" FontSize="13" Foreground="#FF6B4A" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                                                </Border>
+                                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                    <TextBlock Text="Foco &amp; Pomodoro" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                                    <TextBlock Text="Temporizador e pausas de foco" FontSize="9" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                                </StackPanel>
+                                                <CheckBox Grid.Column="2"
+                                                          Style="{StaticResource ModernToggleSwitchStyle}"
+                                                          IsChecked="{Binding ShowDesktopPomodoroWidget}"
+                                                          VerticalAlignment="Center"
+                                                          ToolTip="Ativar / Desativar widget no Desktop" />
+                                            </Grid>
+
+                                            <!-- Miniature Stage -->
+                                            <Border Grid.Row="1" Background="#090D16" BorderBrush="{DynamicResource BarBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="8,6" Margin="0,8,0,0" Height="88">
+                                                <Grid VerticalAlignment="Center">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+
+                                                    <!-- Circular Gauge Preview -->
+                                                    <Grid Grid.Column="0" Width="44" Height="44" Margin="0,0,10,0" VerticalAlignment="Center">
+                                                        <Ellipse Width="40" Height="40" Stroke="{DynamicResource PillBorderBrush}" StrokeThickness="3.5" />
+                                                        <Ellipse Width="40" Height="40" Stroke="{Binding PomodoroAccentColorHex}" StrokeThickness="3.5" StrokeDashCap="Round" StrokeDashArray="{Binding PomodoroProgressPercent, Converter={StaticResource PercentageToDashArrayConverter}, ConverterParameter='40,3.5'}" RenderTransformOrigin="0.5,0.5">
+                                                            <Ellipse.RenderTransform><RotateTransform Angle="-90" /></Ellipse.RenderTransform>
+                                                        </Ellipse>
+                                                        <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="{Binding PomodoroGlyphIcon}" FontSize="14" Foreground="{Binding PomodoroAccentColorHex}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                    </Grid>
+
+                                                    <!-- Time & Controls Preview -->
+                                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding PomodoroTimeFormatted}" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" FontFamily="Segoe UI Variable Display, Segoe UI" />
+                                                        <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+                                                            <Border Background="{Binding PomodoroBadgeBgHex}" CornerRadius="3" Padding="5,1" Margin="0,0,6,0">
+                                                                <TextBlock Text="{Binding PomodoroModeLabel}" FontSize="8" FontWeight="Bold" Foreground="{Binding PomodoroAccentColorHex}" />
+                                                            </Border>
+                                                            <TextBlock Text="{Binding PomodoroCompletedSessions, StringFormat='{}Sessões: {0}'}" FontSize="8" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                                                        </StackPanel>
+                                                    </StackPanel>
+                                                </Grid>
+                                            </Border>
+                                        </Grid>
+                                    </Border>
                                 </WrapPanel>
                             </StackPanel>
                         </ScrollViewer>
@@ -3965,6 +4076,15 @@
                                                 </Grid.ColumnDefinitions>
                                                 <TextBlock Text="Clima &amp; Temperatura" FontSize="11.5" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
                                                 <CheckBox Grid.Column="1" Style="{StaticResource ModernToggleSwitchStyle}" IsChecked="{Binding ShowDesktopWeatherWidget}" />
+                                            </Grid>
+
+                                            <Grid Margin="0,8,0,0">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="Foco &amp; Pomodoro" FontSize="11.5" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                                                <CheckBox Grid.Column="1" Style="{StaticResource ModernToggleSwitchStyle}" IsChecked="{Binding ShowDesktopPomodoroWidget}" />
                                             </Grid>
                                         </StackPanel>
                                     </Border>

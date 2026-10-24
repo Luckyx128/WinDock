@@ -47,7 +47,8 @@ public sealed class DockSettings
         ["ai"] = WidgetSize.Size1x1,
         ["clock"] = WidgetSize.Size1x2,
         ["calendar"] = WidgetSize.Size1x1,
-        ["weather"] = WidgetSize.Size1x1
+        ["weather"] = WidgetSize.Size1x1,
+        ["pomodoro"] = WidgetSize.Size1x2
     };
     public bool AreDesktopWidgetsPinned { get; set; } = true;
 
@@ -58,6 +59,7 @@ public sealed class DockSettings
     public bool ShowDesktopAiWidget { get; set; } = true;
     public bool ShowDesktopCalendarWidget { get; set; } = true;
     public bool ShowDesktopWeatherWidget { get; set; } = true;
+    public bool ShowDesktopPomodoroWidget { get; set; } = true;
     public double DesktopWidgetsWidthDip { get; set; } = 380.0;
     public bool IsDesktopWidgetEditMode { get; set; } = false;
 
@@ -88,4 +90,8 @@ public sealed class DockSettings
     public double DesktopWeatherX { get; set; } = 1500.0;
     public double DesktopWeatherY { get; set; } = 560.0;
     public double DesktopWeatherWidth { get; set; } = 380.0;
+
+    public double DesktopPomodoroX { get; set; } = 1500.0;
+    public double DesktopPomodoroY { get; set; } = 700.0;
+    public double DesktopPomodoroWidth { get; set; } = 380.0;
 }

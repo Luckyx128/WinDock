@@ -2615,6 +2615,155 @@
                         </Grid>
                     </Grid>
 
+                    <!-- POMODORO WIDGET -->
+                    <Grid x:Name="PomodoroWidgetPanel" Visibility="Collapsed" VerticalAlignment="Center">
+                        <!-- 1x1: Anel circular com tempo compacto ou play/pause -->
+                        <Grid Visibility="{Binding IsSize1x1, Converter={StaticResource BoolToVis}}" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <Button Style="{StaticResource MiniActionButtonStyle}"
+                                    Command="{Binding DataContext.PomodoroToggleCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                    ToolTip="Iniciar / Pausar Pomodoro"
+                                    Padding="2">
+                                <Grid Width="30" Height="30" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <Ellipse Width="26" Height="26"
+                                             Stroke="{DynamicResource PillBorderBrush}"
+                                             StrokeThickness="2.2" />
+                                    <Ellipse Width="26" Height="26"
+                                             Stroke="{Binding DataContext.PomodoroAccentColorHex, RelativeSource={RelativeSource AncestorType=Window}}"
+                                             StrokeThickness="2.2"
+                                             StrokeDashCap="Round"
+                                             StrokeDashArray="{Binding DataContext.PomodoroProgressPercent, Converter={StaticResource PercentageToDashArrayConverter}, ConverterParameter='26,2.2', RelativeSource={RelativeSource AncestorType=Window}}"
+                                             RenderTransformOrigin="0.5,0.5">
+                                        <Ellipse.RenderTransform>
+                                            <RotateTransform Angle="-90" />
+                                        </Ellipse.RenderTransform>
+                                    </Ellipse>
+                                    <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}"
+                                               Text="{Binding DataContext.PomodoroPlayPauseGlyph, RelativeSource={RelativeSource AncestorType=Window}}"
+                                               FontSize="9"
+                                               Foreground="{DynamicResource TextPrimaryBrush}"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center" />
+                                </Grid>
+                            </Button>
+                        </Grid>
+
+                        <!-- 1x2: Anel + Tempo restante 24:59 + Badge Foco/Pausa -->
+                        <Grid Visibility="{Binding IsSize1x2, Converter={StaticResource BoolToVis}}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="3,0">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button Style="{StaticResource MiniActionButtonStyle}"
+                                        Command="{Binding DataContext.PomodoroToggleCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                        ToolTip="Iniciar / Pausar Pomodoro"
+                                        Padding="1"
+                                        Margin="0,0,5,0">
+                                    <Grid Width="26" Height="26">
+                                        <Ellipse Width="24" Height="24"
+                                                 Stroke="{DynamicResource PillBorderBrush}"
+                                                 StrokeThickness="2" />
+                                        <Ellipse Width="24" Height="24"
+                                                 Stroke="{Binding DataContext.PomodoroAccentColorHex, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                 StrokeThickness="2"
+                                                 StrokeDashCap="Round"
+                                                 StrokeDashArray="{Binding DataContext.PomodoroProgressPercent, Converter={StaticResource PercentageToDashArrayConverter}, ConverterParameter='24,2', RelativeSource={RelativeSource AncestorType=Window}}"
+                                                 RenderTransformOrigin="0.5,0.5">
+                                            <Ellipse.RenderTransform>
+                                                <RotateTransform Angle="-90" />
+                                            </Ellipse.RenderTransform>
+                                        </Ellipse>
+                                        <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}"
+                                                   Text="{Binding DataContext.PomodoroPlayPauseGlyph, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                   FontSize="8.5"
+                                                   Foreground="{DynamicResource TextPrimaryBrush}"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center" />
+                                    </Grid>
+                                </Button>
+
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding DataContext.PomodoroTimeFormatted, RelativeSource={RelativeSource AncestorType=Window}}"
+                                               FontSize="11"
+                                               FontWeight="Bold"
+                                               Foreground="{DynamicResource TextPrimaryBrush}"
+                                               FontFamily="Segoe UI Variable Display, Segoe UI" />
+                                    <Border Background="{Binding DataContext.PomodoroBadgeBgHex, RelativeSource={RelativeSource AncestorType=Window}}"
+                                            CornerRadius="3"
+                                            Padding="4,1"
+                                            Margin="0,1,0,0"
+                                            HorizontalAlignment="Left">
+                                        <TextBlock Text="{Binding DataContext.PomodoroModeLabel, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                   FontSize="7.5"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource TextPrimaryBrush}" />
+                                    </Border>
+                                </StackPanel>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- 1x3: Anel + Tempo restante + Badge + Botão Reset + Botão Skip -->
+                        <Grid Visibility="{Binding IsSize1x3, Converter={StaticResource BoolToVis}}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="4,0">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button Style="{StaticResource MiniActionButtonStyle}"
+                                        Command="{Binding DataContext.PomodoroToggleCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                        ToolTip="Iniciar / Pausar Pomodoro"
+                                        Padding="1"
+                                        Margin="0,0,6,0">
+                                    <Grid Width="28" Height="28">
+                                        <Ellipse Width="26" Height="26"
+                                                 Stroke="{DynamicResource PillBorderBrush}"
+                                                 StrokeThickness="2.2" />
+                                        <Ellipse Width="26" Height="26"
+                                                 Stroke="{Binding DataContext.PomodoroAccentColorHex, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                 StrokeThickness="2.2"
+                                                 StrokeDashCap="Round"
+                                                 StrokeDashArray="{Binding DataContext.PomodoroProgressPercent, Converter={StaticResource PercentageToDashArrayConverter}, ConverterParameter='26,2.2', RelativeSource={RelativeSource AncestorType=Window}}"
+                                                 RenderTransformOrigin="0.5,0.5">
+                                            <Ellipse.RenderTransform>
+                                                <RotateTransform Angle="-90" />
+                                            </Ellipse.RenderTransform>
+                                        </Ellipse>
+                                        <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}"
+                                                   Text="{Binding DataContext.PomodoroPlayPauseGlyph, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                   FontSize="9.5"
+                                                   Foreground="{DynamicResource TextPrimaryBrush}"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center" />
+                                    </Grid>
+                                </Button>
+
+                                <StackPanel VerticalAlignment="Center" Margin="0,0,6,0">
+                                    <TextBlock Text="{Binding DataContext.PomodoroTimeFormatted, RelativeSource={RelativeSource AncestorType=Window}}"
+                                               FontSize="12"
+                                               FontWeight="Bold"
+                                               Foreground="{DynamicResource TextPrimaryBrush}"
+                                               FontFamily="Segoe UI Variable Display, Segoe UI" />
+                                    <TextBlock Text="{Binding DataContext.PomodoroModeLabel, RelativeSource={RelativeSource AncestorType=Window}}"
+                                               FontSize="8"
+                                               Foreground="{DynamicResource TextSecondaryBrush}" />
+                                </StackPanel>
+
+                                <Button Style="{StaticResource MiniActionButtonStyle}"
+                                        Command="{Binding DataContext.PomodoroSkipCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                        ToolTip="Pular para a próxima etapa"
+                                        Padding="3"
+                                        Margin="0,0,2,0">
+                                    <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}"
+                                               Text="&#xE893;"
+                                               FontSize="10"
+                                               Foreground="{DynamicResource TextSecondaryBrush}" />
+                                </Button>
+
+                                <Button Style="{StaticResource MiniActionButtonStyle}"
+                                        Command="{Binding DataContext.PomodoroResetCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                        ToolTip="Resetar temporizador"
+                                        Padding="3">
+                                    <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}"
+                                               Text="&#xE72C;"
+                                               FontSize="10"
+                                               Foreground="{DynamicResource TextSecondaryBrush}" />
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+                    </Grid>
+
                     <!-- WEATHER WIDGET -->
                     <Grid x:Name="WeatherWidgetPanel" Visibility="Collapsed" VerticalAlignment="Center">
                         <!-- 1x1: Ícone do clima + temperatura compacta -->
@@ -2766,6 +2915,9 @@
                 </DataTrigger>
                 <DataTrigger Binding="{Binding Id}" Value="weather">
                     <Setter TargetName="WeatherWidgetPanel" Property="Visibility" Value="Visible" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Id}" Value="pomodoro">
+                    <Setter TargetName="PomodoroWidgetPanel" Property="Visibility" Value="Visible" />
                 </DataTrigger>
             </DataTemplate.Triggers>
         </DataTemplate>

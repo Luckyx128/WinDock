@@ -118,3 +118,15 @@ public interface IWeatherService
     Task<WeatherStatus> RefreshWeatherAsync();
     event EventHandler<WeatherStatus>? WeatherUpdated;
 }
+
+public interface IPomodoroService
+{
+    PomodoroStatus GetStatus();
+    void Start();
+    void Pause();
+    void ToggleStartPause();
+    void Reset();
+    void SkipToNext();
+    void SetMode(PomodoroMode mode);
+    event EventHandler<PomodoroStatus>? StatusChanged;
+}

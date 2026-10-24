@@ -266,3 +266,43 @@ public sealed class WeatherStatus
     public bool IsSuccess { get; init; } = true;
     public string TemperatureFormatted => $"{Math.Round(TemperatureC)}°C";
 }
+
+public enum PomodoroMode
+{
+    Focus = 0,
+    ShortBreak = 1,
+    LongBreak = 2
+}
+
+public enum PomodoroState
+{
+    Stopped = 0,
+    Running = 1,
+    Paused = 2
+}
+
+public sealed class PomodoroStatus
+{
+    public PomodoroState State { get; init; } = PomodoroState.Stopped;
+    public PomodoroMode Mode { get; init; } = PomodoroMode.Focus;
+    public TimeSpan RemainingTime { get; init; } = TimeSpan.FromMinutes(25);
+    public TimeSpan TotalDuration { get; init; } = TimeSpan.FromMinutes(25);
+    public double ProgressPercent { get; init; } = 100.0;
+    public int CompletedSessions { get; init; } = 0;
+    public bool IsRunning => State == PomodoroState.Running;
+    public bool IsPaused => State == PomodoroState.Paused;
+    public bool IsFocus => Mode == PomodoroMode.Focus;
+    public bool IsBreak => Mode == PomodoroMode.ShortBreak || Mode == PomodoroMode.LongBreak;
+    public string FormattedTime => RemainingTime.TotalHours >= 1
+        ? RemainingTime.ToString(@"h\:mm\:ss")
+        : RemainingTime.ToString(@"mm\:ss");
+    public string ModeLabel => Mode switch
+    {
+        PomodoroMode.Focus => "Foco",
+        PomodoroMode.ShortBreak => "Pausa Curta",
+        PomodoroMode.LongBreak => "Pausa Longa",
+        _ => "Foco"
+    };
+    public string GlyphIcon => Mode == PomodoroMode.Focus ? "\uE823" : "\uE7BE";
+}
+

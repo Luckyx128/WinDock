@@ -300,6 +300,10 @@ public partial class DesktopWidgetsWindow : Window
                 _viewModel.DesktopWeatherX = left;
                 _viewModel.DesktopWeatherY = top;
                 break;
+            case "Pomodoro":
+                _viewModel.DesktopPomodoroX = left;
+                _viewModel.DesktopPomodoroY = top;
+                break;
         }
     }
 

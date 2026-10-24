@@ -1227,6 +1227,246 @@
                 </StackPanel>
             </Border>
 
+            <!-- ================= WIDGET 8: POMODORO & TEMPORIZADOR DE FOCO ================= -->
+            <Border x:Name="PomodoroCard"
+                    Tag="Pomodoro"
+                    Style="{StaticResource WidgetCardStyle}"
+                    Canvas.Left="{Binding DesktopPomodoroX, Mode=TwoWay}"
+                    Canvas.Top="{Binding DesktopPomodoroY, Mode=TwoWay}"
+                    Width="{Binding DesktopPomodoroWidth}"
+                    Visibility="{Binding ShowDesktopPomodoroWidget, Converter={StaticResource BoolToVis}}"
+                    PreviewMouseLeftButtonDown="WidgetCard_PreviewMouseLeftButtonDown"
+                    PreviewMouseMove="WidgetCard_PreviewMouseMove"
+                    PreviewMouseLeftButtonUp="WidgetCard_PreviewMouseLeftButtonUp"
+                    ToolTip="Arraste para reposicionar no modo de edição">
+                <StackPanel>
+                    <!-- Header -->
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}"
+                                       Text="&#xE823;"
+                                       FontSize="12"
+                                       Foreground="{Binding PomodoroAccentColorHex}"
+                                       Margin="0,0,6,0"
+                                       VerticalAlignment="Center" />
+                            <TextBlock Text="FOCO &amp; POMODORO"
+                                       FontFamily="{DynamicResource CompactFontFamily}"
+                                       FontSize="10.5"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
+                        <!-- Badge de Sessões Concluídas -->
+                        <Border Grid.Column="1"
+                                Background="{Binding PomodoroBadgeBgHex}"
+                                CornerRadius="8"
+                                Padding="8,2"
+                                VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}"
+                                           Text="&#xE73E;"
+                                           FontSize="9"
+                                           Foreground="{Binding PomodoroAccentColorHex}"
+                                           Margin="0,0,4,0"
+                                           VerticalAlignment="Center" />
+                                <TextBlock Text="{Binding PomodoroCompletedSessions, StringFormat='{}Sessões: {0}'}"
+                                           FontSize="9.5"
+                                           FontWeight="SemiBold"
+                                           Foreground="{Binding PomodoroAccentColorHex}" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <!-- Seletor de Modo: Foco / Pausa Curta / Pausa Longa -->
+                    <Border Background="{DynamicResource PillBackgroundBrush}"
+                            CornerRadius="8"
+                            Padding="3"
+                            Margin="0,0,0,12">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <!-- Foco (25m) -->
+                            <Button Grid.Column="0"
+                                    Style="{StaticResource WidgetPillButtonStyle}"
+                                    Command="{Binding PomodoroSetModeCommand}"
+                                    CommandParameter="Focus"
+                                    Padding="4,5"
+                                    Margin="1,0"
+                                    HorizontalAlignment="Stretch">
+                                <TextBlock Text="Foco (25m)"
+                                           FontSize="10"
+                                           FontWeight="SemiBold"
+                                           HorizontalAlignment="Center"
+                                           Foreground="{DynamicResource TextPrimaryBrush}" />
+                            </Button>
+                            <!-- Pausa Curta (5m) -->
+                            <Button Grid.Column="1"
+                                    Style="{StaticResource WidgetPillButtonStyle}"
+                                    Command="{Binding PomodoroSetModeCommand}"
+                                    CommandParameter="ShortBreak"
+                                    Padding="4,5"
+                                    Margin="1,0"
+                                    HorizontalAlignment="Stretch">
+                                <TextBlock Text="Pausa (5m)"
+                                           FontSize="10"
+                                           FontWeight="SemiBold"
+                                           HorizontalAlignment="Center"
+                                           Foreground="{DynamicResource TextSecondaryBrush}" />
+                            </Button>
+                            <!-- Pausa Longa (15m) -->
+                            <Button Grid.Column="2"
+                                    Style="{StaticResource WidgetPillButtonStyle}"
+                                    Command="{Binding PomodoroSetModeCommand}"
+                                    CommandParameter="LongBreak"
+                                    Padding="4,5"
+                                    Margin="1,0"
+                                    HorizontalAlignment="Stretch">
+                                <TextBlock Text="Longa (15m)"
+                                           FontSize="10"
+                                           FontWeight="SemiBold"
+                                           HorizontalAlignment="Center"
+                                           Foreground="{DynamicResource TextSecondaryBrush}" />
+                            </Button>
+                        </Grid>
+                    </Border>
+
+                    <!-- Main Display: Digital Timer + Circular Ring Layout -->
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Circular Gauge -->
+                        <Grid Grid.Column="0" Width="64" Height="64" Margin="0,0,16,0" VerticalAlignment="Center">
+                            <Ellipse Width="58" Height="58"
+                                     Stroke="{DynamicResource PillBorderBrush}"
+                                     StrokeThickness="4.5" />
+                            <Ellipse Width="58" Height="58"
+                                     Stroke="{Binding PomodoroAccentColorHex}"
+                                     StrokeThickness="4.5"
+                                     StrokeDashCap="Round"
+                                     StrokeDashArray="{Binding PomodoroProgressPercent, Converter={StaticResource PercentageToDashArrayConverter}, ConverterParameter='58,4.5'}"
+                                     RenderTransformOrigin="0.5,0.5">
+                                <Ellipse.RenderTransform>
+                                    <RotateTransform Angle="-90" />
+                                </Ellipse.RenderTransform>
+                            </Ellipse>
+                            <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}"
+                                       Text="{Binding PomodoroGlyphIcon}"
+                                       FontSize="20"
+                                       Foreground="{Binding PomodoroAccentColorHex}"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center" />
+                        </Grid>
+
+                        <!-- Timer Digital + Estado -->
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding PomodoroTimeFormatted}"
+                                       FontSize="32"
+                                       FontWeight="Bold"
+                                       FontFamily="Segoe UI Variable Display, Segoe UI"
+                                       Foreground="{DynamicResource TextPrimaryBrush}"
+                                       Margin="0,-4,0,2" />
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Border Background="{Binding PomodoroBadgeBgHex}"
+                                        CornerRadius="4"
+                                        Padding="6,2"
+                                        Margin="0,0,8,0">
+                                    <TextBlock Text="{Binding PomodoroModeLabel}"
+                                               FontSize="10"
+                                               FontWeight="Bold"
+                                               Foreground="{Binding PomodoroAccentColorHex}" />
+                                </Border>
+                                <TextBlock Text="Sessão Ativa"
+                                           FontSize="10"
+                                           Foreground="{DynamicResource TextSecondaryBrush}"
+                                           VerticalAlignment="Center"
+                                           Visibility="{Binding PomodoroIsRunning, Converter={StaticResource BoolToVis}}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Action Controls: Iniciar/Pausar, Pular, Resetar -->
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="2*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Botão Principal Play/Pause -->
+                        <Button Grid.Column="0"
+                                Style="{StaticResource WidgetPillButtonStyle}"
+                                Command="{Binding PomodoroToggleCommand}"
+                                Padding="12,7"
+                                Margin="0,0,6,0">
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}"
+                                           Text="{Binding PomodoroPlayPauseGlyph}"
+                                           FontSize="13"
+                                           Foreground="{Binding PomodoroAccentColorHex}"
+                                           Margin="0,0,6,0"
+                                           VerticalAlignment="Center" />
+                                <TextBlock Text="{Binding PomodoroPlayPauseActionText}"
+                                           FontSize="11"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextPrimaryBrush}"
+                                           VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+
+                        <!-- Botão Pular -->
+                        <Button Grid.Column="1"
+                                Style="{StaticResource WidgetPillButtonStyle}"
+                                Command="{Binding PomodoroSkipCommand}"
+                                ToolTip="Pular para a próxima etapa"
+                                Padding="8,7"
+                                Margin="0,0,6,0">
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}"
+                                           Text="&#xE893;"
+                                           FontSize="11"
+                                           Foreground="{DynamicResource TextSecondaryBrush}"
+                                           Margin="0,0,4,0"
+                                           VerticalAlignment="Center" />
+                                <TextBlock Text="Pular"
+                                           FontSize="10.5"
+                                           Foreground="{DynamicResource TextSecondaryBrush}"
+                                           VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+
+                        <!-- Botão Resetar -->
+                        <Button Grid.Column="2"
+                                Style="{StaticResource WidgetPillButtonStyle}"
+                                Command="{Binding PomodoroResetCommand}"
+                                ToolTip="Resetar contagem regressiva"
+                                Padding="8,7">
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}"
+                                           Text="&#xE72C;"
+                                           FontSize="11"
+                                           Foreground="{DynamicResource TextSecondaryBrush}"
+                                           Margin="0,0,4,0"
+                                           VerticalAlignment="Center" />
+                                <TextBlock Text="Reset"
+                                           FontSize="10.5"
+                                           Foreground="{DynamicResource TextSecondaryBrush}"
+                                           VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
         </Canvas>
 
         <!-- Floating Edit Mode Control Toolbar -->
