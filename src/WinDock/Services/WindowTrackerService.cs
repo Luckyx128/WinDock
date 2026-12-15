@@ -349,6 +349,11 @@ public sealed class WindowTrackerService : IWindowTrackerService
             return null;
         }
 
+        if (PackagedAppInterop.IsAppsFolderPath(filePath))
+        {
+            return PackagedAppInterop.LoadAppsFolderIcon(filePath);
+        }
+
         try
         {
             ParsePathAndArguments(filePath, out string cleanPath, out string arguments);
@@ -699,6 +704,34 @@ public sealed class WindowTrackerService : IWindowTrackerService
         }
 
         string? exePath = TryGetExecutablePath(pid, out string processName);
+
+        // Store/UWP apps (Settings, Calculator...) are hosted by ApplicationFrameHost.exe: identify the real app by
+        // its AppUserModelID, so it gets its own logo, its own dock item and can be relaunched/pinned
+        // ("shell:AppsFolder\<AUMID>"). Until the AUMID is known the window is not cached, so it is retried.
+        if (string.Equals(processName, "ApplicationFrameHost", StringComparison.OrdinalIgnoreCase))
+        {
+            string? aumid = PackagedAppInterop.GetHostedAppUserModelId(hWnd);
+            ImageSource? packagedIcon = !string.IsNullOrWhiteSpace(aumid) ? PackagedAppInterop.LoadAppsFolderIcon(aumid) : null;
+            if (packagedIcon != null)
+            {
+                var packaged = new CachedWindowMetadata
+                {
+                    ProcessName = aumid!,
+                    ExecutablePath = PackagedAppInterop.AppsFolderPrefix + aumid,
+                    Icon = packagedIcon
+                };
+                _metadataCache[hWnd] = packaged;
+                return packaged;
+            }
+
+            return new CachedWindowMetadata
+            {
+                ProcessName = processName,
+                ExecutablePath = exePath ?? string.Empty,
+                Icon = TryExtractWindowIcon(hWnd, exePath, windowTitle)
+            };
+        }
+
         ImageSource? icon = TryExtractWindowIcon(hWnd, exePath, windowTitle);
 
         var metadata = new CachedWindowMetadata

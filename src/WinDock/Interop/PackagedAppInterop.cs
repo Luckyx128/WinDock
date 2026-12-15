@@ -1,0 +1,260 @@
+using System;
+using System.Runtime.InteropServices;
+using System.Text;
+using System.Windows;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+
+namespace WinDock.Interop;
+
+/// <summary>
+/// Microsoft Store / UWP apps (Settings, Calculator...) run inside ApplicationFrameHost.exe, so the window and
+/// process icons belong to the host. These helpers identify the real app by its AppUserModelID and load the
+/// package logo through the shell ("shell:AppsFolder\&lt;AUMID&gt;"), the same source the Windows taskbar uses.
+/// </summary>
+public static class PackagedAppInterop
+{
+    public const string AppsFolderPrefix = @"shell:AppsFolder\";
+    private const string CoreWindowClass = "Windows.UI.Core.CoreWindow";
+
+    public static bool IsAppsFolderPath(string? path) =>
+        !string.IsNullOrWhiteSpace(path) && path.StartsWith(AppsFolderPrefix, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// AppUserModelID of a window hosted by ApplicationFrameHost: first the frame's own property store,
+    /// then the process of its CoreWindow child (only attached while the app is not suspended).
+    /// </summary>
+    public static string? GetHostedAppUserModelId(IntPtr frameHwnd)
+    {
+        string? aumid = GetWindowAppUserModelId(frameHwnd);
+        if (!string.IsNullOrWhiteSpace(aumid)) return aumid;
+
+        IntPtr core = FindWindowEx(frameHwnd, IntPtr.Zero, CoreWindowClass, null);
+        if (core == IntPtr.Zero) return null;
+
+        aumid = GetWindowAppUserModelId(core);
+        if (!string.IsNullOrWhiteSpace(aumid)) return aumid;
+
+        Win32Interop.GetWindowThreadProcessId(core, out uint pid);
+        return pid != 0 ? GetProcessAppUserModelId(pid) : null;
+    }
+
+    public static string? GetWindowAppUserModelId(IntPtr hwnd)
+    {
+        if (hwnd == IntPtr.Zero) return null;
+
+        IPropertyStore? store = null;
+        var pv = new PROPVARIANT();
+        try
+        {
+            Guid iid = typeof(IPropertyStore).GUID;
+            if (SHGetPropertyStoreForWindow(hwnd, ref iid, out store) != 0 || store == null) return null;
+
+            var key = PKEY_AppUserModel_ID;
+            if (store.GetValue(ref key, out pv) != 0) return null;
+            return pv.vt == VT_LPWSTR && pv.pointerValue != IntPtr.Zero ? Marshal.PtrToStringUni(pv.pointerValue) : null;
+        }
+        catch
+        {
+            return null;
+        }
+        finally
+        {
+            PropVariantClear(ref pv);
+            if (store != null) Marshal.ReleaseComObject(store);
+        }
+    }
+
+    public static string? GetProcessAppUserModelId(uint pid)
+    {
+        IntPtr hProcess = Win32Interop.OpenProcess(Win32Interop.PROCESS_QUERY_LIMITED_INFORMATION, false, pid);
+        if (hProcess == IntPtr.Zero) return null;
+        try
+        {
+            uint length = 512;
+            var sb = new StringBuilder((int)length);
+            return GetApplicationUserModelId(hProcess, ref length, sb) == 0 ? sb.ToString() : null;
+        }
+        finally
+        {
+            Win32Interop.CloseHandle(hProcess);
+        }
+    }
+
+    /// <summary>
+    /// Loads the package logo for "shell:AppsFolder\&lt;AUMID&gt;" (or a bare AUMID) with its transparency.
+    /// </summary>
+    public static ImageSource? LoadAppsFolderIcon(string aumidOrPath, int size = 48)
+    {
+        if (string.IsNullOrWhiteSpace(aumidOrPath)) return null;
+        string path = IsAppsFolderPath(aumidOrPath) ? aumidOrPath : AppsFolderPrefix + aumidOrPath;
+
+        IShellItemImageFactory? factory = null;
+        IntPtr hBitmap = IntPtr.Zero;
+        try
+        {
+            Guid iid = typeof(IShellItemImageFactory).GUID;
+            if (SHCreateItemFromParsingName(path, IntPtr.Zero, ref iid, out factory) != 0 || factory == null) return null;
+            if (factory.GetImage(new SIZE { cx = size, cy = size }, SIIGBF_ICONONLY | SIIGBF_BIGGERSIZEOK, out hBitmap) != 0 ||
+                hBitmap == IntPtr.Zero)
+            {
+                return null;
+            }
+            return BitmapFromHBitmap(hBitmap);
+        }
+        catch
+        {
+            return null;
+        }
+        finally
+        {
+            if (hBitmap != IntPtr.Zero) DeleteObject(hBitmap);
+            if (factory != null) Marshal.ReleaseComObject(factory);
+        }
+    }
+
+    /// <summary>
+    /// Copies a 32bpp shell bitmap keeping its (premultiplied) alpha; CreateBitmapSourceFromHBitmap would drop it.
+    /// </summary>
+    private static BitmapSource? BitmapFromHBitmap(IntPtr hBitmap)
+    {
+        if (GetObject(hBitmap, Marshal.SizeOf<BITMAP>(), out BITMAP bm) == 0 || bm.bmWidth <= 0 || bm.bmHeight <= 0) return null;
+
+        int width = bm.bmWidth, height = bm.bmHeight, stride = width * 4;
+        var pixels = new byte[stride * height];
+        var info = new BITMAPINFOHEADER
+        {
+            biSize = (uint)Marshal.SizeOf<BITMAPINFOHEADER>(),
+            biWidth = width,
+            biHeight = -height, // top-down
+            biPlanes = 1,
+            biBitCount = 32
+        };
+
+        IntPtr hdc = GetDC(IntPtr.Zero);
+        try
+        {
+            if (GetDIBits(hdc, hBitmap, 0, (uint)height, pixels, ref info, 0) == 0) return null;
+        }
+        finally
+        {
+            ReleaseDC(IntPtr.Zero, hdc);
+        }
+
+        var source = BitmapSource.Create(width, height, 96, 96, PixelFormats.Pbgra32, null, pixels, stride);
+        source.Freeze();
+        return source;
+    }
+
+    private const ushort VT_LPWSTR = 31;
+    private const int SIIGBF_BIGGERSIZEOK = 0x1;
+    private const int SIIGBF_ICONONLY = 0x4;
+    private static readonly PROPERTYKEY PKEY_AppUserModel_ID = new()
+    {
+        fmtid = new Guid("9F4C2855-9F79-4B39-A8D0-E1D42DE1D5F3"),
+        pid = 5
+    };
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct PROPERTYKEY
+    {
+        public Guid fmtid;
+        public uint pid;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct PROPVARIANT
+    {
+        public ushort vt;
+        public ushort wReserved1;
+        public ushort wReserved2;
+        public ushort wReserved3;
+        public IntPtr pointerValue;
+        public IntPtr padding;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct SIZE
+    {
+        public int cx;
+        public int cy;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct BITMAP
+    {
+        public int bmType;
+        public int bmWidth;
+        public int bmHeight;
+        public int bmWidthBytes;
+        public ushort bmPlanes;
+        public ushort bmBitsPixel;
+        public IntPtr bmBits;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct BITMAPINFOHEADER
+    {
+        public uint biSize;
+        public int biWidth;
+        public int biHeight;
+        public ushort biPlanes;
+        public ushort biBitCount;
+        public uint biCompression;
+        public uint biSizeImage;
+        public int biXPelsPerMeter;
+        public int biYPelsPerMeter;
+        public uint biClrUsed;
+        public uint biClrImportant;
+    }
+
+    [ComImport]
+    [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    [Guid("886D8EEB-8CF2-4446-8D02-CDBA1DBDCF99")]
+    private interface IPropertyStore
+    {
+        [PreserveSig] int GetCount(out uint cProps);
+        [PreserveSig] int GetAt(uint iProp, out PROPERTYKEY pkey);
+        [PreserveSig] int GetValue(ref PROPERTYKEY key, out PROPVARIANT pv);
+        [PreserveSig] int SetValue(ref PROPERTYKEY key, ref PROPVARIANT pv);
+        [PreserveSig] int Commit();
+    }
+
+    [ComImport]
+    [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    [Guid("BCC18B79-BA16-442F-80C4-8A59C30C463B")]
+    private interface IShellItemImageFactory
+    {
+        [PreserveSig] int GetImage(SIZE size, int flags, out IntPtr phbm);
+    }
+
+    [DllImport("shell32.dll")]
+    private static extern int SHGetPropertyStoreForWindow(IntPtr hwnd, ref Guid riid, [MarshalAs(UnmanagedType.Interface)] out IPropertyStore? propertyStore);
+
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
+    private static extern int SHCreateItemFromParsingName(string pszPath, IntPtr pbc, ref Guid riid, [MarshalAs(UnmanagedType.Interface)] out IShellItemImageFactory? ppv);
+
+    [DllImport("ole32.dll")]
+    private static extern int PropVariantClear(ref PROPVARIANT pvar);
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
+    private static extern int GetApplicationUserModelId(IntPtr hProcess, ref uint applicationUserModelIdLength, StringBuilder applicationUserModelId);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern IntPtr FindWindowEx(IntPtr hwndParent, IntPtr hwndChildAfter, string? lpszClass, string? lpszWindow);
+
+    [DllImport("gdi32.dll")]
+    private static extern int GetObject(IntPtr h, int c, out BITMAP pv);
+
+    [DllImport("gdi32.dll")]
+    private static extern int GetDIBits(IntPtr hdc, IntPtr hbm, uint start, uint cLines, [Out] byte[] lpvBits, ref BITMAPINFOHEADER lpbmi, uint usage);
+
+    [DllImport("gdi32.dll")]
+    private static extern bool DeleteObject(IntPtr ho);
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr GetDC(IntPtr hWnd);
+
+    [DllImport("user32.dll")]
+    private static extern int ReleaseDC(IntPtr hWnd, IntPtr hDC);
+}
