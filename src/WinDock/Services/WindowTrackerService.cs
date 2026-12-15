@@ -103,7 +103,7 @@ public sealed class WindowTrackerService : IWindowTrackerService
             }
 
             activeHandles.Add(hWnd);
-            var metadata = GetOrExtractMetadata(hWnd, pid);
+            var metadata = GetOrExtractMetadata(hWnd, pid, title);
 
             results.Add(new AppWindowInfo
             {
@@ -339,6 +339,11 @@ public sealed class WindowTrackerService : IWindowTrackerService
 
     public ImageSource? ExtractIconForPath(string filePath)
     {
+        return ExtractIcon(filePath);
+    }
+
+    public static ImageSource? ExtractIcon(string filePath)
+    {
         if (string.IsNullOrWhiteSpace(filePath))
         {
             return null;
@@ -346,34 +351,81 @@ public sealed class WindowTrackerService : IWindowTrackerService
 
         try
         {
-            string cleanPath = Environment.ExpandEnvironmentVariables(filePath.Trim().Trim('\"'));
-            if (!File.Exists(cleanPath))
-            {
-                int exeIdx = cleanPath.IndexOf(".exe", StringComparison.OrdinalIgnoreCase);
-                if (exeIdx > 0)
-                {
-                    string candidate = cleanPath.Substring(0, exeIdx + 4);
-                    if (File.Exists(candidate))
-                    {
-                        cleanPath = candidate;
-                    }
-                }
-            }
-
-            if (!File.Exists(cleanPath))
+            ParsePathAndArguments(filePath, out string cleanPath, out string arguments);
+            if (string.IsNullOrWhiteSpace(cleanPath))
             {
                 return null;
             }
 
-            using var associatedIcon = System.Drawing.Icon.ExtractAssociatedIcon(cleanPath);
-            if (associatedIcon != null)
+            // 1. If path is a .lnk shortcut: resolve destination and icon via COM IShellLink / SHGetFileInfo
+            if (cleanPath.EndsWith(".lnk", StringComparison.OrdinalIgnoreCase))
             {
-                var bitmap = Imaging.CreateBitmapSourceFromHIcon(
-                    associatedIcon.Handle,
-                    Int32Rect.Empty,
-                    BitmapSizeOptions.FromEmptyOptions());
-                bitmap.Freeze();
-                return bitmap;
+                if (Win32Interop.TryResolveShortcut(cleanPath, out string target, out string lnkArgs, out string iconLoc))
+                {
+                    // Check if shortcut points to a PWA (e.g. YouTube with --app-id=...)
+                    if (!string.IsNullOrWhiteSpace(lnkArgs) && lnkArgs.Contains("--app-id=", StringComparison.OrdinalIgnoreCase))
+                    {
+                        var pwaIcon = TryFindPwaIcon(Path.GetFileNameWithoutExtension(cleanPath), lnkArgs);
+                        if (pwaIcon != null) return pwaIcon;
+                    }
+
+                    if (!string.IsNullOrWhiteSpace(iconLoc) && File.Exists(iconLoc))
+                    {
+                        var icon = LoadIconOrPng(iconLoc);
+                        if (icon != null) return icon;
+                    }
+
+                    var shellLnkIcon = Win32Interop.ExtractShellIcon(cleanPath, true);
+                    if (shellLnkIcon != null) return shellLnkIcon;
+
+                    cleanPath = target;
+                    arguments = lnkArgs;
+                }
+                else
+                {
+                    var shellLnkIcon = Win32Interop.ExtractShellIcon(cleanPath, true);
+                    if (shellLnkIcon != null) return shellLnkIcon;
+                }
+            }
+
+            // 2. If arguments contain --app-id= (Chrome / Edge PWAs)
+            if (!string.IsNullOrWhiteSpace(arguments) && arguments.Contains("--app-id=", StringComparison.OrdinalIgnoreCase))
+            {
+                var pwaIcon = TryFindPwaIcon(null, arguments);
+                if (pwaIcon != null) return pwaIcon;
+            }
+
+            // 3. Fallback path expansion and system directories check
+            if (!File.Exists(cleanPath))
+            {
+                string winDir = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
+                string sys32 = Environment.GetFolderPath(Environment.SpecialFolder.System);
+                if (File.Exists(Path.Combine(sys32, cleanPath)))
+                {
+                    cleanPath = Path.Combine(sys32, cleanPath);
+                }
+                else if (File.Exists(Path.Combine(winDir, cleanPath)))
+                {
+                    cleanPath = Path.Combine(winDir, cleanPath);
+                }
+            }
+
+            if (File.Exists(cleanPath))
+            {
+                // Prefer native Shell extraction for full fidelity
+                var shellIcon = Win32Interop.ExtractShellIcon(cleanPath, true);
+                if (shellIcon != null) return shellIcon;
+
+                using var associatedIcon = System.Drawing.Icon.ExtractAssociatedIcon(cleanPath);
+                if (associatedIcon != null)
+                {
+                    var bitmap = Imaging.CreateBitmapSourceFromHIcon(
+                        associatedIcon.Handle,
+                        Int32Rect.Empty,
+                        BitmapSizeOptions.FromEmptyOptions());
+                    bitmap.Freeze();
+                    return bitmap;
+                }
             }
         }
         catch
@@ -382,6 +434,230 @@ public sealed class WindowTrackerService : IWindowTrackerService
         }
 
         return null;
+    }
+
+    public static void ParsePathAndArguments(string rawPath, out string cleanPath, out string arguments)
+    {
+        cleanPath = string.Empty;
+        arguments = string.Empty;
+        if (string.IsNullOrWhiteSpace(rawPath)) return;
+
+        string trimmed = rawPath.Trim();
+        if (trimmed.StartsWith("\""))
+        {
+            int endQuote = trimmed.IndexOf('\"', 1);
+            if (endQuote > 1)
+            {
+                cleanPath = trimmed.Substring(1, endQuote - 1).Trim();
+                arguments = trimmed.Substring(endQuote + 1).Trim();
+            }
+            else
+            {
+                cleanPath = trimmed.Trim('\"');
+            }
+        }
+        else
+        {
+            cleanPath = trimmed;
+            if (!File.Exists(cleanPath))
+            {
+                int exeIdx = cleanPath.IndexOf(".exe", StringComparison.OrdinalIgnoreCase);
+                if (exeIdx > 0 && cleanPath.Length > exeIdx + 4 && char.IsWhiteSpace(cleanPath[exeIdx + 4]))
+                {
+                    string candidate = cleanPath.Substring(0, exeIdx + 4).Trim();
+                    arguments = cleanPath.Substring(exeIdx + 4).Trim();
+                    cleanPath = candidate;
+                }
+            }
+        }
+
+        cleanPath = Environment.ExpandEnvironmentVariables(cleanPath);
+    }
+
+    public static ImageSource? TryFindPwaIcon(string? appIdOrTitle, string? arguments = null)
+    {
+        try
+        {
+            string? appId = null;
+            if (!string.IsNullOrWhiteSpace(arguments))
+            {
+                int idIdx = arguments.IndexOf("--app-id=", StringComparison.OrdinalIgnoreCase);
+                if (idIdx >= 0)
+                {
+                    string sub = arguments.Substring(idIdx + 9).Trim('\"', ' ');
+                    int spaceIdx = sub.IndexOf(' ');
+                    appId = spaceIdx > 0 ? sub.Substring(0, spaceIdx) : sub;
+                }
+            }
+
+            if (string.IsNullOrWhiteSpace(appId) && !string.IsNullOrWhiteSpace(appIdOrTitle) && appIdOrTitle.Length >= 20 && !appIdOrTitle.Contains(" "))
+            {
+                appId = appIdOrTitle;
+            }
+
+            string localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            var chromeUserDataDirs = new List<string>
+            {
+                Path.Combine(localAppData, @"Google\Chrome\User Data\Default\Web Applications"),
+                Path.Combine(localAppData, @"Microsoft\Edge\User Data\Default\Web Applications")
+            };
+
+            string chromeUserBase = Path.Combine(localAppData, @"Google\Chrome\User Data");
+            if (Directory.Exists(chromeUserBase))
+            {
+                try
+                {
+                    foreach (var dir in Directory.GetDirectories(chromeUserBase, "Profile *"))
+                    {
+                        chromeUserDataDirs.Add(Path.Combine(dir, "Web Applications"));
+                    }
+                }
+                catch { }
+            }
+
+            if (!string.IsNullOrWhiteSpace(appId))
+            {
+                foreach (var webAppDir in chromeUserDataDirs)
+                {
+                    if (!Directory.Exists(webAppDir)) continue;
+
+                    string crxDir = Path.Combine(webAppDir, $"_crx_{appId}");
+                    if (Directory.Exists(crxDir))
+                    {
+                        var icoFiles = Directory.GetFiles(crxDir, "*.ico");
+                        if (icoFiles.Length > 0)
+                        {
+                            var img = LoadIconOrPng(icoFiles[0]);
+                            if (img != null) return img;
+                        }
+                    }
+
+                    string manifestDir = Path.Combine(webAppDir, "Manifest Resources", appId, "Icons");
+                    if (Directory.Exists(manifestDir))
+                    {
+                        var pngs = Directory.GetFiles(manifestDir, "*.png");
+                        string? best = null;
+                        int bestRes = 0;
+                        foreach (var png in pngs)
+                        {
+                            string fn = Path.GetFileNameWithoutExtension(png);
+                            if (int.TryParse(fn, out int res) && res > bestRes)
+                            {
+                                bestRes = res;
+                                best = png;
+                            }
+                        }
+                        if (best != null)
+                        {
+                            var img = LoadIconOrPng(best);
+                            if (img != null) return img;
+                        }
+                    }
+                }
+            }
+
+            string appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+            string startPrograms = Path.Combine(appData, @"Microsoft\Windows\Start Menu\Programs");
+            var startMenuAppDirs = new List<string>
+            {
+                Path.Combine(startPrograms, "apps do Chrome"),
+                Path.Combine(startPrograms, "Chrome Apps"),
+                Path.Combine(startPrograms, "Aplicativos do Chrome"),
+                Path.Combine(startPrograms, "Edge Apps"),
+                Path.Combine(startPrograms, "Aplicativos do Edge")
+            };
+
+            foreach (var sDir in startMenuAppDirs)
+            {
+                if (!Directory.Exists(sDir)) continue;
+
+                var lnks = Directory.GetFiles(sDir, "*.lnk");
+                foreach (var lnk in lnks)
+                {
+                    string name = Path.GetFileNameWithoutExtension(lnk);
+                    bool match = false;
+                    if (!string.IsNullOrWhiteSpace(appIdOrTitle) &&
+                        (name.IndexOf(appIdOrTitle, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                         appIdOrTitle.IndexOf(name, StringComparison.OrdinalIgnoreCase) >= 0))
+                    {
+                        match = true;
+                    }
+                    else if (!string.IsNullOrWhiteSpace(appId))
+                    {
+                        if (Win32Interop.TryResolveShortcut(lnk, out _, out string lnkArgs, out _))
+                        {
+                            if (lnkArgs.IndexOf(appId, StringComparison.OrdinalIgnoreCase) >= 0)
+                            {
+                                match = true;
+                            }
+                        }
+                    }
+
+                    if (match)
+                    {
+                        var icon = Win32Interop.ExtractShellIcon(lnk, true);
+                        if (icon != null) return icon;
+                    }
+                }
+            }
+
+            // Window titles may contain wildcard or path characters ('*', '?', '|', ':'), which are invalid search patterns.
+            if (!string.IsNullOrWhiteSpace(appIdOrTitle) &&
+                appIdOrTitle.IndexOfAny(Path.GetInvalidFileNameChars()) < 0 &&
+                appIdOrTitle.IndexOfAny(new[] { '*', '?' }) < 0)
+            {
+                foreach (var webAppDir in chromeUserDataDirs)
+                {
+                    if (!Directory.Exists(webAppDir)) continue;
+                    try
+                    {
+                        var matchedIcos = Directory.GetFiles(webAppDir, $"*{appIdOrTitle}*.ico", SearchOption.AllDirectories);
+                        if (matchedIcos.Length > 0)
+                        {
+                            var img = LoadIconOrPng(matchedIcos[0]);
+                            if (img != null) return img;
+                        }
+                    }
+                    catch { }
+                }
+            }
+        }
+        catch { }
+
+        return null;
+    }
+
+    public static ImageSource? LoadIconOrPng(string filePath)
+    {
+        try
+        {
+            if (!File.Exists(filePath)) return null;
+
+            if (filePath.EndsWith(".ico", StringComparison.OrdinalIgnoreCase))
+            {
+                using var icon = new System.Drawing.Icon(filePath, new System.Drawing.Size(48, 48));
+                var bitmap = Imaging.CreateBitmapSourceFromHIcon(
+                    icon.Handle,
+                    Int32Rect.Empty,
+                    BitmapSizeOptions.FromEmptyOptions());
+                bitmap.Freeze();
+                return bitmap;
+            }
+            else
+            {
+                var bitmap = new BitmapImage();
+                bitmap.BeginInit();
+                bitmap.UriSource = new Uri(filePath, UriKind.Absolute);
+                bitmap.CacheOption = BitmapCacheOption.OnLoad;
+                bitmap.EndInit();
+                bitmap.Freeze();
+                return bitmap;
+            }
+        }
+        catch
+        {
+            return null;
+        }
     }
 
     private static bool IsWindowCloaked(IntPtr hWnd)
@@ -415,15 +691,15 @@ public sealed class WindowTrackerService : IWindowTrackerService
         return read > 0 ? sb.ToString() : string.Empty;
     }
 
-    private CachedWindowMetadata GetOrExtractMetadata(IntPtr hWnd, uint pid)
+    private CachedWindowMetadata GetOrExtractMetadata(IntPtr hWnd, uint pid, string windowTitle)
     {
-        if (_metadataCache.TryGetValue(hWnd, out var cached))
+        if (_metadataCache.TryGetValue(hWnd, out var cached) && cached.Icon != null)
         {
             return cached;
         }
 
         string? exePath = TryGetExecutablePath(pid, out string processName);
-        ImageSource? icon = TryExtractWindowIcon(hWnd, exePath);
+        ImageSource? icon = TryExtractWindowIcon(hWnd, exePath, windowTitle);
 
         var metadata = new CachedWindowMetadata
         {
@@ -432,7 +708,11 @@ public sealed class WindowTrackerService : IWindowTrackerService
             Icon = icon
         };
 
-        _metadataCache[hWnd] = metadata;
+        if (icon != null)
+        {
+            _metadataCache[hWnd] = metadata;
+        }
+
         return metadata;
     }
 
@@ -485,8 +765,33 @@ public sealed class WindowTrackerService : IWindowTrackerService
         return exePath;
     }
 
-    private ImageSource? TryExtractWindowIcon(IntPtr hWnd, string? exePath)
+    private static bool IsLikelyPwaWindowTitle(string? windowTitle)
     {
+        if (string.IsNullOrWhiteSpace(windowTitle))
+        {
+            return false;
+        }
+
+        string t = windowTitle.TrimEnd();
+        return !(t.EndsWith("Google Chrome", StringComparison.OrdinalIgnoreCase) ||
+                 t.EndsWith("Microsoft Edge", StringComparison.OrdinalIgnoreCase) ||
+                 t.EndsWith("Microsoft\u200b Edge", StringComparison.OrdinalIgnoreCase));
+    }
+
+    private ImageSource? TryExtractWindowIcon(IntPtr hWnd, string? exePath, string windowTitle)
+    {
+        // 1. Installed PWAs (e.g. YouTube) run inside chrome.exe / msedge.exe with the app name as window title.
+        //    Regular browser windows end with " - Google Chrome" / " - Microsoft Edge" and keep the browser icon.
+        string procName = !string.IsNullOrWhiteSpace(exePath) ? Path.GetFileNameWithoutExtension(exePath) : string.Empty;
+        bool isBrowser = string.Equals(procName, "chrome", StringComparison.OrdinalIgnoreCase) ||
+                         string.Equals(procName, "msedge", StringComparison.OrdinalIgnoreCase);
+
+        if (isBrowser && IsLikelyPwaWindowTitle(windowTitle))
+        {
+            var pwaIcon = TryFindPwaIcon(windowTitle);
+            if (pwaIcon != null) return pwaIcon;
+        }
+
         try
         {
             IntPtr hIcon = QueryWindowHIcon(hWnd);
@@ -507,7 +812,7 @@ public sealed class WindowTrackerService : IWindowTrackerService
 
         if (!string.IsNullOrWhiteSpace(exePath))
         {
-            return ExtractIconForPath(exePath);
+            return ExtractIcon(exePath);
         }
 
         return null;

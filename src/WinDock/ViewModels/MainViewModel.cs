@@ -503,6 +503,10 @@ public sealed class AccentColorOption
 public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
 {
     private static readonly Dictionary<string, ImageSource?> IconCache = new(StringComparer.OrdinalIgnoreCase);
+    // Short-lived negative cache: paths whose icon could not be extracted are retried after IconMissRetryMs,
+    // so a closed/unresolved app does not re-run shell, .lnk and PWA lookups on every refresh tick.
+    private static readonly Dictionary<string, long> IconMissTicks = new(StringComparer.OrdinalIgnoreCase);
+    private const long IconMissRetryMs = 30_000;
     private static readonly Dictionary<IntPtr, string?> ExePathCache = new();
 
     private readonly IAppBarService _appBarService;
@@ -4575,41 +4579,25 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     {
         if (string.IsNullOrWhiteSpace(path)) return null;
 
-        if (IconCache.TryGetValue(path, out var cached))
+        if (IconCache.TryGetValue(path, out var cached) && cached != null)
         {
             return cached;
         }
 
+        long nowMs = Environment.TickCount64;
+        if (IconMissTicks.TryGetValue(path, out long missedAt) && nowMs - missedAt < IconMissRetryMs)
+        {
+            return null;
+        }
+
         try
         {
-            string resolvedPath = Environment.ExpandEnvironmentVariables(path);
-            if (!File.Exists(resolvedPath))
+            var icon = WindowTrackerService.ExtractIcon(path);
+            if (icon != null)
             {
-                string winDir = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
-                string sys32 = Environment.GetFolderPath(Environment.SpecialFolder.System);
-                if (File.Exists(Path.Combine(sys32, resolvedPath)))
-                {
-                    resolvedPath = Path.Combine(sys32, resolvedPath);
-                }
-                else if (File.Exists(Path.Combine(winDir, resolvedPath)))
-                {
-                    resolvedPath = Path.Combine(winDir, resolvedPath);
-                }
-            }
-
-            if (File.Exists(resolvedPath))
-            {
-                using var sysIcon = System.Drawing.Icon.ExtractAssociatedIcon(resolvedPath);
-                if (sysIcon != null)
-                {
-                    var bitmap = Imaging.CreateBitmapSourceFromHIcon(
-                        sysIcon.Handle,
-                        Int32Rect.Empty,
-                        BitmapSizeOptions.FromEmptyOptions());
-                    bitmap.Freeze();
-                    IconCache[path] = bitmap;
-                    return bitmap;
-                }
+                IconCache[path] = icon;
+                IconMissTicks.Remove(path);
+                return icon;
             }
         }
         catch
@@ -4617,7 +4605,9 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             // Ignore icon extraction failure
         }
 
-        IconCache[path] = null;
+        // Never permanently cache null for unstarted or uninitialized apps,
+        // allowing retry when the application opens or when its path is resolved.
+        IconMissTicks[path] = nowMs;
         return null;
     }
 
