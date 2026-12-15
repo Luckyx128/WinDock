@@ -28,6 +28,20 @@
         <BooleanToVisibilityConverter x:Key="BoolToVis" />
         <converters:PercentageToDashArrayConverter x:Key="PercentageToDashArrayConverter" />
 
+        <!-- Sombra do card numa camada SEPARADA, atrás do conteúdo. Um Effect no próprio card rasterizava
+             todo o texto do widget numa superfície intermediária (texto borrado). Esta camada copia posição,
+             tamanho, visibilidade e ZIndex do card via ElementName e não recebe cliques. -->
+        <Style x:Key="WidgetCardShadowStyle" TargetType="Border">
+            <Setter Property="IsHitTestVisible" Value="False" />
+            <Setter Property="Background" Value="{DynamicResource BarBackgroundBrush}" />
+            <Setter Property="CornerRadius" Value="14" />
+            <Setter Property="Effect">
+                <Setter.Value>
+                    <DropShadowEffect BlurRadius="18" ShadowDepth="4" Direction="270" Color="#000000" Opacity="0.45" />
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <!-- Glassmorphic Widget Card Style -->
         <Style x:Key="WidgetCardStyle" TargetType="Border">
             <Setter Property="Background" Value="{DynamicResource BarBackgroundBrush}" />
@@ -36,11 +50,6 @@
             <Setter Property="CornerRadius" Value="14" />
             <Setter Property="Padding" Value="14,12" />
             <Setter Property="Margin" Value="0" />
-            <Setter Property="Effect">
-                <Setter.Value>
-                    <DropShadowEffect BlurRadius="18" ShadowDepth="4" Direction="270" Color="#000000" Opacity="0.45" />
-                </Setter.Value>
-            </Setter>
             <Style.Triggers>
                 <DataTrigger Binding="{Binding IsDesktopWidgetEditMode}" Value="True">
                     <Setter Property="BorderBrush" Value="{DynamicResource AccentCyanBrush}" />
@@ -175,11 +184,7 @@
                                                Foreground="#F8FAFC"
                                                TextTrimming="CharacterEllipsis"
                                                VerticalAlignment="Bottom"
-                                               Margin="7,0,7,7">
-                                        <TextBlock.Effect>
-                                            <DropShadowEffect BlurRadius="4" ShadowDepth="1" Direction="270" Color="#000000" Opacity="0.85" />
-                                        </TextBlock.Effect>
-                                    </TextBlock>
+                                               Margin="7,0,7,7" />
                                 </Border>
 
                                 <!-- c) Botão central de Play (x:Name="PlayBadge") -->
@@ -345,6 +350,13 @@
         <Canvas x:Name="DesktopCanvas" ClipToBounds="False">
 
             <!-- ================= WIDGET 1: HEADER & HARDWARE GAUGES ================= -->
+            <Border Style="{StaticResource WidgetCardShadowStyle}"
+                    Canvas.Left="{Binding (Canvas.Left), ElementName=HardwareCard}"
+                    Canvas.Top="{Binding (Canvas.Top), ElementName=HardwareCard}"
+                    Panel.ZIndex="{Binding (Panel.ZIndex), ElementName=HardwareCard}"
+                    Width="{Binding ActualWidth, ElementName=HardwareCard}"
+                    Height="{Binding ActualHeight, ElementName=HardwareCard}"
+                    Visibility="{Binding Visibility, ElementName=HardwareCard}" />
             <Border x:Name="HardwareCard"
                     Tag="Hardware"
                     Style="{StaticResource WidgetCardStyle}"
@@ -534,6 +546,13 @@
             </Border>
 
             <!-- ================= WIDGET 2: MEDIA & YOUTUBE HUB ================= -->
+            <Border Style="{StaticResource WidgetCardShadowStyle}"
+                    Canvas.Left="{Binding (Canvas.Left), ElementName=MediaCard}"
+                    Canvas.Top="{Binding (Canvas.Top), ElementName=MediaCard}"
+                    Panel.ZIndex="{Binding (Panel.ZIndex), ElementName=MediaCard}"
+                    Width="{Binding ActualWidth, ElementName=MediaCard}"
+                    Height="{Binding ActualHeight, ElementName=MediaCard}"
+                    Visibility="{Binding Visibility, ElementName=MediaCard}" />
             <Border x:Name="MediaCard"
                     Tag="Media"
                     Style="{StaticResource WidgetCardStyle}"
@@ -695,6 +714,13 @@
             </Border>
 
             <!-- ================= WIDGET 3: STEAM VITRINE ================= -->
+            <Border Style="{StaticResource WidgetCardShadowStyle}"
+                    Canvas.Left="{Binding (Canvas.Left), ElementName=SteamCard}"
+                    Canvas.Top="{Binding (Canvas.Top), ElementName=SteamCard}"
+                    Panel.ZIndex="{Binding (Panel.ZIndex), ElementName=SteamCard}"
+                    Width="{Binding ActualWidth, ElementName=SteamCard}"
+                    Height="{Binding ActualHeight, ElementName=SteamCard}"
+                    Visibility="{Binding Visibility, ElementName=SteamCard}" />
             <Border x:Name="SteamCard"
                     Tag="Steam"
                     Style="{StaticResource WidgetCardStyle}"
@@ -782,6 +808,13 @@
             </Border>
 
             <!-- ================= WIDGET 4: DISCORD HUB ================= -->
+            <Border Style="{StaticResource WidgetCardShadowStyle}"
+                    Canvas.Left="{Binding (Canvas.Left), ElementName=DiscordCard}"
+                    Canvas.Top="{Binding (Canvas.Top), ElementName=DiscordCard}"
+                    Panel.ZIndex="{Binding (Panel.ZIndex), ElementName=DiscordCard}"
+                    Width="{Binding ActualWidth, ElementName=DiscordCard}"
+                    Height="{Binding ActualHeight, ElementName=DiscordCard}"
+                    Visibility="{Binding Visibility, ElementName=DiscordCard}" />
             <Border x:Name="DiscordCard"
                     Tag="Discord"
                     Style="{StaticResource WidgetCardStyle}"
@@ -838,6 +871,13 @@
             </Border>
 
             <!-- ================= WIDGET 5: AI USAGE SUMMARY ================= -->
+            <Border Style="{StaticResource WidgetCardShadowStyle}"
+                    Canvas.Left="{Binding (Canvas.Left), ElementName=AiCard}"
+                    Canvas.Top="{Binding (Canvas.Top), ElementName=AiCard}"
+                    Panel.ZIndex="{Binding (Panel.ZIndex), ElementName=AiCard}"
+                    Width="{Binding ActualWidth, ElementName=AiCard}"
+                    Height="{Binding ActualHeight, ElementName=AiCard}"
+                    Visibility="{Binding Visibility, ElementName=AiCard}" />
             <Border x:Name="AiCard"
                     Tag="Ai"
                     Style="{StaticResource WidgetCardStyle}"
@@ -962,6 +1002,13 @@
             </Border>
 
             <!-- ================= WIDGET 6: CALENDÁRIO EM FOLHINHA ================= -->
+            <Border Style="{StaticResource WidgetCardShadowStyle}"
+                    Canvas.Left="{Binding (Canvas.Left), ElementName=CalendarCard}"
+                    Canvas.Top="{Binding (Canvas.Top), ElementName=CalendarCard}"
+                    Panel.ZIndex="{Binding (Panel.ZIndex), ElementName=CalendarCard}"
+                    Width="{Binding ActualWidth, ElementName=CalendarCard}"
+                    Height="{Binding ActualHeight, ElementName=CalendarCard}"
+                    Visibility="{Binding Visibility, ElementName=CalendarCard}" />
             <Border x:Name="CalendarCard"
                     Tag="Calendar"
                     Style="{StaticResource WidgetCardStyle}"
@@ -1021,55 +1068,57 @@
                         </Grid.ColumnDefinitions>
 
                         <!-- Folhinha em destaque -->
-                        <Border Grid.Column="0"
-                                Width="84" Height="86"
-                                CornerRadius="10"
-                                Background="{DynamicResource PillBackgroundBrush}"
-                                BorderBrush="{DynamicResource BarBorderBrush}"
-                                BorderThickness="1.2"
-                                ClipToBounds="True"
-                                Margin="0,0,16,0"
-                                VerticalAlignment="Center">
-                            <Border.Effect>
-                                <DropShadowEffect BlurRadius="8" ShadowDepth="2" Direction="270" Color="#000000" Opacity="0.35" />
-                            </Border.Effect>
-                            <Grid>
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="24" />
-                                    <RowDefinition Height="*" />
-                                </Grid.RowDefinitions>
-                                <!-- Cabeçalho da folhinha com mês e ilhoses -->
-                                <Border Grid.Row="0" Background="{DynamicResource AccentColorBrush}">
-                                    <Grid>
-                                        <!-- Ilhoses / anéis decorativos da folhinha -->
-                                        <Ellipse Width="4" Height="4" Fill="#50FFFFFF" HorizontalAlignment="Left" Margin="10,0,0,0" VerticalAlignment="Center" />
-                                        <Ellipse Width="4" Height="4" Fill="#50FFFFFF" HorizontalAlignment="Right" Margin="0,0,10,0" VerticalAlignment="Center" />
-                                        <TextBlock Text="{Binding CalendarMonthShort}"
-                                                   FontSize="10"
-                                                   FontWeight="Bold"
-                                                   Foreground="#FFFFFF"
-                                                   HorizontalAlignment="Center"
-                                                   VerticalAlignment="Center" />
-                                    </Grid>
-                                </Border>
-                                <!-- Bloco central com número grande e dia da semana -->
-                                <Border Grid.Row="1" Background="{DynamicResource PillBackgroundBrush}">
-                                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,-2,0,0">
-                                        <TextBlock Text="{Binding CalendarDayNumber}"
-                                                   FontSize="28"
-                                                   FontWeight="Bold"
-                                                   Foreground="{DynamicResource TextPrimaryBrush}"
-                                                   HorizontalAlignment="Center" />
-                                        <TextBlock Text="{Binding CalendarDayOfWeekShort}"
-                                                   FontSize="9.5"
-                                                   FontWeight="SemiBold"
-                                                   Foreground="{DynamicResource AccentCyanBrush}"
-                                                   HorizontalAlignment="Center"
-                                                   Margin="0,-3,0,0" />
-                                    </StackPanel>
-                                </Border>
-                            </Grid>
-                        </Border>
+                        <!-- Sombra em camada separada atrás da folhinha (Effect no próprio Border borrava o texto do mês/dia) -->
+                        <Grid Grid.Column="0" Margin="0,0,16,0" VerticalAlignment="Center">
+                            <Border CornerRadius="10" Background="{DynamicResource PillBackgroundBrush}" IsHitTestVisible="False">
+                                <Border.Effect>
+                                    <DropShadowEffect BlurRadius="8" ShadowDepth="2" Direction="270" Color="#000000" Opacity="0.35" />
+                                </Border.Effect>
+                            </Border>
+                            <Border Width="84" Height="86"
+                                    CornerRadius="10"
+                                    Background="{DynamicResource PillBackgroundBrush}"
+                                    BorderBrush="{DynamicResource BarBorderBrush}"
+                                    BorderThickness="1.2"
+                                    ClipToBounds="True">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="24" />
+                                        <RowDefinition Height="*" />
+                                    </Grid.RowDefinitions>
+                                    <!-- Cabeçalho da folhinha com mês e ilhoses -->
+                                    <Border Grid.Row="0" Background="{DynamicResource AccentColorBrush}">
+                                        <Grid>
+                                            <!-- Ilhoses / anéis decorativos da folhinha -->
+                                            <Ellipse Width="4" Height="4" Fill="#50FFFFFF" HorizontalAlignment="Left" Margin="10,0,0,0" VerticalAlignment="Center" />
+                                            <Ellipse Width="4" Height="4" Fill="#50FFFFFF" HorizontalAlignment="Right" Margin="0,0,10,0" VerticalAlignment="Center" />
+                                            <TextBlock Text="{Binding CalendarMonthShort}"
+                                                       FontSize="10"
+                                                       FontWeight="Bold"
+                                                       Foreground="#FFFFFF"
+                                                       HorizontalAlignment="Center"
+                                                       VerticalAlignment="Center" />
+                                        </Grid>
+                                    </Border>
+                                    <!-- Bloco central com número grande e dia da semana -->
+                                    <Border Grid.Row="1" Background="{DynamicResource PillBackgroundBrush}">
+                                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,-2,0,0">
+                                            <TextBlock Text="{Binding CalendarDayNumber}"
+                                                       FontSize="28"
+                                                       FontWeight="Bold"
+                                                       Foreground="{DynamicResource TextPrimaryBrush}"
+                                                       HorizontalAlignment="Center" />
+                                            <TextBlock Text="{Binding CalendarDayOfWeekShort}"
+                                                       FontSize="9.5"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource AccentCyanBrush}"
+                                                       HorizontalAlignment="Center"
+                                                       Margin="0,-3,0,0" />
+                                        </StackPanel>
+                                    </Border>
+                                </Grid>
+                            </Border>
+                        </Grid>
 
                         <!-- Descrição Completa e Atalho da Agenda -->
                         <StackPanel Grid.Column="1" VerticalAlignment="Center">
@@ -1108,6 +1157,13 @@
             </Border>
 
             <!-- ================= WIDGET 7: CLIMA & TEMPERATURA ================= -->
+            <Border Style="{StaticResource WidgetCardShadowStyle}"
+                    Canvas.Left="{Binding (Canvas.Left), ElementName=WeatherCard}"
+                    Canvas.Top="{Binding (Canvas.Top), ElementName=WeatherCard}"
+                    Panel.ZIndex="{Binding (Panel.ZIndex), ElementName=WeatherCard}"
+                    Width="{Binding ActualWidth, ElementName=WeatherCard}"
+                    Height="{Binding ActualHeight, ElementName=WeatherCard}"
+                    Visibility="{Binding Visibility, ElementName=WeatherCard}" />
             <Border x:Name="WeatherCard"
                     Tag="Weather"
                     Style="{StaticResource WidgetCardStyle}"
@@ -1228,6 +1284,13 @@
             </Border>
 
             <!-- ================= WIDGET 8: POMODORO & TEMPORIZADOR DE FOCO ================= -->
+            <Border Style="{StaticResource WidgetCardShadowStyle}"
+                    Canvas.Left="{Binding (Canvas.Left), ElementName=PomodoroCard}"
+                    Canvas.Top="{Binding (Canvas.Top), ElementName=PomodoroCard}"
+                    Panel.ZIndex="{Binding (Panel.ZIndex), ElementName=PomodoroCard}"
+                    Width="{Binding ActualWidth, ElementName=PomodoroCard}"
+                    Height="{Binding ActualHeight, ElementName=PomodoroCard}"
+                    Visibility="{Binding Visibility, ElementName=PomodoroCard}" />
             <Border x:Name="PomodoroCard"
                     Tag="Pomodoro"
                     Style="{StaticResource WidgetCardStyle}"
@@ -1470,76 +1533,80 @@
         </Canvas>
 
         <!-- Floating Edit Mode Control Toolbar -->
-        <Border HorizontalAlignment="Center"
-                VerticalAlignment="Top"
-                Margin="0,24,0,0"
-                Visibility="{Binding IsDesktopWidgetEditMode, Converter={StaticResource BoolToVis}}"
-                Background="#EB0D1117"
-                BorderBrush="{DynamicResource AccentCyanBrush}"
-                BorderThickness="1.5"
-                CornerRadius="14"
-                Padding="16,8">
-            <Border.Effect>
-                <DropShadowEffect BlurRadius="20" ShadowDepth="4" Direction="270" Color="#000000" Opacity="0.65" />
-            </Border.Effect>
-            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="&#xE7B7;" FontSize="14" Foreground="{DynamicResource AccentCyanBrush}" Margin="0,0,8,0" VerticalAlignment="Center" />
-                <StackPanel VerticalAlignment="Center" Margin="0,0,18,0">
-                    <TextBlock Text="ORGANIZAÇÃO LIVRE DOS WIDGETS"
-                               FontFamily="{DynamicResource CompactFontFamily}"
-                               FontSize="10"
-                               FontWeight="Bold"
-                               Foreground="{DynamicResource AccentCyanBrush}" />
-                    <TextBlock Text="Arraste qualquer card para posicionar livremente • Alinhamento Snap-to-Grid (20px)"
-                               FontFamily="{DynamicResource CompactFontFamily}"
-                               FontSize="8.5"
-                               Foreground="{DynamicResource TextSecondaryBrush}" />
-                </StackPanel>
-
-                <!-- Reset Layout Button -->
-                <Button Style="{StaticResource WidgetPillButtonStyle}"
-                        Command="{Binding ResetDesktopWidgetsLayoutCommand}"
-                        Padding="12,5" Margin="0,0,8,0"
-                        ToolTip="Restaurar layout e posições padrão dos widgets">
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}"
-                                   Text="&#xE72C;"
-                                   FontSize="10.5"
-                                   Margin="0,0,6,0"
-                                   Foreground="{DynamicResource TextSecondaryBrush}"
-                                   VerticalAlignment="Center" />
-                        <TextBlock Text="Restaurar Padrão"
-                                   FontFamily="{DynamicResource CompactFontFamily}"
-                                   FontSize="9.5"
-                                   FontWeight="SemiBold"
-                                   Foreground="{DynamicResource TextSecondaryBrush}"
-                                   VerticalAlignment="Center" />
-                    </StackPanel>
-                </Button>
-
-                <!-- Concluir Button -->
-                <Button Style="{StaticResource WidgetPillButtonStyle}"
-                        Command="{Binding ToggleDesktopWidgetEditModeCommand}"
-                        Padding="14,5"
-                        ToolTip="Concluir e fechar modo de edição">
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}"
-                                   Text="&#xE73E;"
-                                   FontSize="11"
-                                   FontWeight="Bold"
-                                   Margin="0,0,6,0"
-                                   Foreground="{DynamicResource AccentCyanBrush}"
-                                   VerticalAlignment="Center" />
-                        <TextBlock Text="Concluir Edição"
+        <Grid HorizontalAlignment="Center"
+              VerticalAlignment="Top"
+              Margin="0,24,0,0"
+              Visibility="{Binding IsDesktopWidgetEditMode, Converter={StaticResource BoolToVis}}">
+            <!-- Sombra em camada separada (Effect no Border da barra borrava os textos dela) -->
+            <Border Background="#EB0D1117" CornerRadius="14" IsHitTestVisible="False">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="20" ShadowDepth="4" Direction="270" Color="#000000" Opacity="0.65" />
+                </Border.Effect>
+            </Border>
+            <Border Background="#EB0D1117"
+                    BorderBrush="{DynamicResource AccentCyanBrush}"
+                    BorderThickness="1.5"
+                    CornerRadius="14"
+                    Padding="16,8">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="&#xE7B7;" FontSize="14" Foreground="{DynamicResource AccentCyanBrush}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                    <StackPanel VerticalAlignment="Center" Margin="0,0,18,0">
+                        <TextBlock Text="ORGANIZAÇÃO LIVRE DOS WIDGETS"
                                    FontFamily="{DynamicResource CompactFontFamily}"
                                    FontSize="10"
                                    FontWeight="Bold"
-                                   Foreground="{DynamicResource AccentCyanBrush}"
-                                   VerticalAlignment="Center" />
+                                   Foreground="{DynamicResource AccentCyanBrush}" />
+                        <TextBlock Text="Arraste qualquer card para posicionar livremente • Alinhamento Snap-to-Grid (20px)"
+                                   FontFamily="{DynamicResource CompactFontFamily}"
+                                   FontSize="8.5"
+                                   Foreground="{DynamicResource TextSecondaryBrush}" />
                     </StackPanel>
-                </Button>
-            </StackPanel>
-        </Border>
+
+                    <!-- Reset Layout Button -->
+                    <Button Style="{StaticResource WidgetPillButtonStyle}"
+                            Command="{Binding ResetDesktopWidgetsLayoutCommand}"
+                            Padding="12,5" Margin="0,0,8,0"
+                            ToolTip="Restaurar layout e posições padrão dos widgets">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}"
+                                       Text="&#xE72C;"
+                                       FontSize="10.5"
+                                       Margin="0,0,6,0"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                       VerticalAlignment="Center" />
+                            <TextBlock Text="Restaurar Padrão"
+                                       FontFamily="{DynamicResource CompactFontFamily}"
+                                       FontSize="9.5"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+
+                    <!-- Concluir Button -->
+                    <Button Style="{StaticResource WidgetPillButtonStyle}"
+                            Command="{Binding ToggleDesktopWidgetEditModeCommand}"
+                            Padding="14,5"
+                            ToolTip="Concluir e fechar modo de edição">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}"
+                                       Text="&#xE73E;"
+                                       FontSize="11"
+                                       FontWeight="Bold"
+                                       Margin="0,0,6,0"
+                                       Foreground="{DynamicResource AccentCyanBrush}"
+                                       VerticalAlignment="Center" />
+                            <TextBlock Text="Concluir Edição"
+                                       FontFamily="{DynamicResource CompactFontFamily}"
+                                       FontSize="10"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource AccentCyanBrush}"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Border>
+        </Grid>
 
     </Grid>
 </Window>
