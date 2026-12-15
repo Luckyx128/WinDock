@@ -239,6 +239,50 @@ public sealed class StartupManagerService : IStartupManagerService
         return success;
     }
 
+    /// <summary>
+    /// Registers WinDock to start at logon for the current user via HKCU\...\Run (no elevation, no UAC prompt),
+    /// with no Explorer startup delay. Removes the slow legacy Startup-folder shortcut.
+    /// Returns true when the entry was created or changed; false when it was already correct or the exe is unknown.
+    /// </summary>
+    public bool EnsureRunAtLogon(string? executablePath = null)
+    {
+        RemoveLegacyStartupShortcut();
+
+        string exePath = ResolveExecutablePath(executablePath);
+        if (string.IsNullOrWhiteSpace(exePath) || !File.Exists(exePath))
+        {
+            return false;
+        }
+
+        string expected = $"\"{exePath}\"";
+        bool changed = false;
+        try
+        {
+            using var runKey = Registry.CurrentUser.CreateSubKey(RegistryRunKeyPath);
+            if (!string.Equals(runKey?.GetValue("WinDock") as string, expected, StringComparison.OrdinalIgnoreCase))
+            {
+                runKey?.SetValue("WinDock", expected);
+                changed = true;
+            }
+        }
+        catch
+        {
+            return false;
+        }
+
+        try
+        {
+            using var serKey = Registry.CurrentUser.CreateSubKey(RegistrySerializeKeyPath);
+            if (serKey?.GetValue("StartupDelayInMSec") is not int delay || delay != 0)
+            {
+                serKey?.SetValue("StartupDelayInMSec", 0, RegistryValueKind.DWord);
+            }
+        }
+        catch { }
+
+        return changed;
+    }
+
     public void EnsureOptimizedStartup(string? executablePath = null)
     {
         // Removes slow shortcut and registers task

@@ -136,6 +136,7 @@ public interface IStartupManagerService
     bool IsInstantStartupConfigured();
     bool ConfigureInstantStartup(string? executablePath = null);
     bool RemoveInstantStartup();
+    bool EnsureRunAtLogon(string? executablePath = null);
     void RemoveLegacyStartupShortcut();
     void EnsureOptimizedStartup(string? executablePath = null);
 }

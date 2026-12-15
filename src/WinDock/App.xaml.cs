@@ -65,17 +65,20 @@ public partial class App : System.Windows.Application
             LogDiagnostic($"[OnStartup] HideNativeTaskbar ex: {ex}");
         }
 
-        // Ensure WinDock is NOT in Windows startup per user preference.
-        // Runs off the UI thread: schtasks.exe can take seconds and must not delay the first frame.
+        // Always start WinDock with Windows (user preference): keep the HKCU Run entry pointing at this executable.
+        // Runs off the UI thread so registry/file work never delays the first frame.
         _ = System.Threading.Tasks.Task.Run(() =>
         {
             try
             {
-                new StartupManagerService().RemoveInstantStartup();
+                if (new StartupManagerService().EnsureRunAtLogon())
+                {
+                    LogDiagnostic("[OnStartup] Run-at-logon entry registered/updated.");
+                }
             }
             catch (Exception ex)
             {
-                LogDiagnostic($"[OnStartup] RemoveInstantStartup ex: {ex}");
+                LogDiagnostic($"[OnStartup] EnsureRunAtLogon ex: {ex}");
             }
         });
 
