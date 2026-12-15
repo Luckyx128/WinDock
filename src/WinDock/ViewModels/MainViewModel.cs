@@ -314,6 +314,9 @@ public sealed class DockAppItem : IDockOrderableItem, INotifyPropertyChanged
 
     public bool HasOpenWindow => IsOpen && WindowHandle != IntPtr.Zero;
 
+    /// <summary>Exactly one open window: shows the single "Fechar janela" menu entry instead of "Fechar todas".</summary>
+    public bool HasSingleWindow => HasOpenWindow && !HasMultipleWindows;
+
     public bool IsFocused
     {
         get => _isFocused;
@@ -398,10 +401,19 @@ public sealed class DockAppItem : IDockOrderableItem, INotifyPropertyChanged
 
     public string PinMenuText => IsPinned ? "Desafixar da Dock" : "Fixar na Dock";
 
+    public ObservableCollection<AppWindowInfo> OpenWindows { get; } = new();
+    public int WindowCount => OpenWindows.Count;
+    public bool HasMultipleWindows => WindowCount > 1;
+    public string MultiWindowBadge => WindowCount > 1 ? WindowCount.ToString() : string.Empty;
+
     public ICommand ClickCommand { get; }
     public ICommand TogglePinCommand { get; }
     public ICommand MoveLeftCommand { get; }
     public ICommand MoveRightCommand { get; }
+    public ICommand CloseAllWindowsCommand { get; }
+    public ICommand MinimizeAllWindowsCommand { get; }
+    public ICommand ActivateSpecificWindowCommand { get; }
+    public ICommand LaunchNewInstanceCommand { get; }
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -409,12 +421,109 @@ public sealed class DockAppItem : IDockOrderableItem, INotifyPropertyChanged
         Action<DockAppItem> onClick,
         Action<DockAppItem> onTogglePin,
         Action<DockAppItem>? onMoveLeft = null,
-        Action<DockAppItem>? onMoveRight = null)
+        Action<DockAppItem>? onMoveRight = null,
+        Action<IntPtr>? onActivateWindow = null,
+        Action<IntPtr>? onMinimizeWindow = null)
     {
         ClickCommand = new RelayCommand(() => onClick(this));
         TogglePinCommand = new RelayCommand(() => onTogglePin(this));
         MoveLeftCommand = new RelayCommand(() => onMoveLeft?.Invoke(this));
         MoveRightCommand = new RelayCommand(() => onMoveRight?.Invoke(this));
+
+        CloseAllWindowsCommand = new RelayCommand(() =>
+        {
+            if (OpenWindows.Count > 0)
+            {
+                foreach (var win in OpenWindows.ToList())
+                {
+                    Win32Interop.PostMessage(win.Handle, Win32Interop.WM_CLOSE, IntPtr.Zero, IntPtr.Zero);
+                }
+            }
+            else if (WindowHandle != IntPtr.Zero)
+            {
+                Win32Interop.PostMessage(WindowHandle, Win32Interop.WM_CLOSE, IntPtr.Zero, IntPtr.Zero);
+            }
+        });
+
+        MinimizeAllWindowsCommand = new RelayCommand(() =>
+        {
+            if (OpenWindows.Count > 0)
+            {
+                foreach (var win in OpenWindows.ToList())
+                {
+                    if (onMinimizeWindow != null)
+                    {
+                        onMinimizeWindow(win.Handle);
+                    }
+                    else
+                    {
+                        Win32Interop.ShowWindow(win.Handle, Win32Interop.SW_MINIMIZE);
+                    }
+                }
+            }
+            else if (WindowHandle != IntPtr.Zero)
+            {
+                if (onMinimizeWindow != null)
+                {
+                    onMinimizeWindow(WindowHandle);
+                }
+                else
+                {
+                    Win32Interop.ShowWindow(WindowHandle, Win32Interop.SW_MINIMIZE);
+                }
+            }
+        });
+
+        ActivateSpecificWindowCommand = new RelayCommand(param =>
+        {
+            IntPtr targetHwnd = IntPtr.Zero;
+            if (param is AppWindowInfo win) targetHwnd = win.Handle;
+            else if (param is IntPtr ptr) targetHwnd = ptr;
+            if (targetHwnd != IntPtr.Zero)
+            {
+                if (onActivateWindow != null)
+                {
+                    onActivateWindow(targetHwnd);
+                }
+                else
+                {
+                    Win32Interop.SetForegroundWindow(targetHwnd);
+                }
+            }
+        });
+
+        LaunchNewInstanceCommand = new RelayCommand(() =>
+        {
+            if (!string.IsNullOrWhiteSpace(ExecutablePath))
+            {
+                try
+                {
+                    Process.Start(new ProcessStartInfo(ExecutablePath) { UseShellExecute = true });
+                    return;
+                }
+                catch { }
+            }
+            if (!string.IsNullOrWhiteSpace(ProcessName))
+            {
+                try
+                {
+                    Process.Start(new ProcessStartInfo(ProcessName) { UseShellExecute = true });
+                }
+                catch { }
+            }
+        });
+
+        OpenWindows.CollectionChanged += (_, _) => NotifyWindowPropertiesChanged();
+    }
+
+    public void NotifyWindowPropertiesChanged()
+    {
+        OnPropertyChanged(nameof(WindowCount));
+        OnPropertyChanged(nameof(HasMultipleWindows));
+        OnPropertyChanged(nameof(MultiWindowBadge));
+        OnPropertyChanged(nameof(HasOpenWindow));
+        OnPropertyChanged(nameof(HasSingleWindow));
+        OnPropertyChanged(nameof(IsOpen));
     }
 
     private void OnPropertyChanged([CallerMemberName] string? propName = null)
@@ -3305,8 +3414,8 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             string? pinnedExe = pinned.TargetPath;
             string cleanPinnedName = Path.GetFileNameWithoutExtension(pinnedExe);
 
-            // Check if any open window corresponds to this pinned app
-            AppWindowInfo? matchedWindow = null;
+            // Collect all open windows that correspond to this pinned app
+            var matchedWindows = new List<AppWindowInfo>();
             foreach (var win in windows)
             {
                 if (matchedWindowHandles.Contains(win.Handle))
@@ -3316,76 +3425,124 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
 
                 if (IsWindowMatchForShortcut(win, pinned))
                 {
-                    matchedWindow = win;
+                    matchedWindows.Add(win);
+                }
+            }
+
+            foreach (var mw in matchedWindows)
+            {
+                matchedWindowHandles.Add(mw.Handle);
+            }
+
+            var item = CreateDockAppItem();
+            item.Title = pinned.Title;
+            item.ExecutablePath = pinnedExe;
+            item.ProcessName = cleanPinnedName;
+            item.IsPinned = true;
+            item.ShortcutId = pinned.Id;
+
+            if (matchedWindows.Count > 0)
+            {
+                var focused = matchedWindows.FirstOrDefault(w => w.IsFocused);
+                var activeWin = focused ?? matchedWindows[0];
+
+                if (!string.IsNullOrWhiteSpace(activeWin.Title) && string.IsNullOrWhiteSpace(pinned.Title))
+                {
+                    item.Title = activeWin.Title;
+                }
+                if (!string.IsNullOrWhiteSpace(activeWin.ProcessName))
+                {
+                    item.ProcessName = activeWin.ProcessName;
+                }
+
+                item.WindowHandle = activeWin.Handle;
+                item.IsOpen = true;
+                item.IsFocused = matchedWindows.Any(w => w.IsFocused);
+                item.IsMinimized = matchedWindows.All(w => w.IsMinimized);
+                item.Icon = activeWin.Icon ?? ExtractIconForPath(pinnedExe);
+
+                foreach (var mw in matchedWindows)
+                {
+                    item.OpenWindows.Add(mw);
+                }
+            }
+            else
+            {
+                item.WindowHandle = IntPtr.Zero;
+                item.IsOpen = false;
+                item.IsFocused = false;
+                item.IsMinimized = false;
+                item.Icon = ExtractIconForPath(pinnedExe);
+            }
+
+            item.NotifyWindowPropertiesChanged();
+            candidates.Add(item);
+        }
+
+        // 2. Process all open windows that were not already merged with a pinned app,
+        // grouped by app identity (same ExecutablePath or same ProcessName)
+        var remainingWindows = windows.Where(w => !matchedWindowHandles.Contains(w.Handle)).ToList();
+        var groupedUnpinned = new List<List<AppWindowInfo>>();
+
+        foreach (var win in remainingWindows)
+        {
+            string? exe = !string.IsNullOrWhiteSpace(win.ExecutablePath) ? win.ExecutablePath : TryGetExecutablePath(win.Handle);
+            bool addedToGroup = false;
+
+            foreach (var group in groupedUnpinned)
+            {
+                var rep = group[0];
+                string? repExe = !string.IsNullOrWhiteSpace(rep.ExecutablePath) ? rep.ExecutablePath : TryGetExecutablePath(rep.Handle);
+
+                bool match = false;
+                if (!string.IsNullOrWhiteSpace(exe) && !string.IsNullOrWhiteSpace(repExe))
+                {
+                    match = string.Equals(exe, repExe, StringComparison.OrdinalIgnoreCase);
+                }
+                if (!match && !string.IsNullOrWhiteSpace(win.ProcessName) && !string.IsNullOrWhiteSpace(rep.ProcessName))
+                {
+                    match = string.Equals(win.ProcessName, rep.ProcessName, StringComparison.OrdinalIgnoreCase);
+                }
+
+                if (match)
+                {
+                    group.Add(win);
+                    addedToGroup = true;
                     break;
                 }
             }
 
-            if (matchedWindow != null)
+            if (!addedToGroup)
             {
-                matchedWindowHandles.Add(matchedWindow.Handle);
-
-                var icon = matchedWindow.Icon ?? ExtractIconForPath(pinnedExe);
-                var item = new DockAppItem(ExecuteDockAppClick, TogglePinApp, MoveDockAppLeft, MoveDockAppRight)
-                {
-                    Title = !string.IsNullOrWhiteSpace(pinned.Title) ? pinned.Title : matchedWindow.Title,
-                    ExecutablePath = pinnedExe,
-                    ProcessName = matchedWindow.ProcessName,
-                    WindowHandle = matchedWindow.Handle,
-                    IsOpen = true,
-                    IsFocused = matchedWindow.IsFocused,
-                    IsMinimized = matchedWindow.IsMinimized,
-                    IsPinned = true,
-                    ShortcutId = pinned.Id,
-                    Icon = icon
-                };
-                candidates.Add(item);
-            }
-            else
-            {
-                // Pinned app is currently closed
-                var icon = ExtractIconForPath(pinnedExe);
-                var item = new DockAppItem(ExecuteDockAppClick, TogglePinApp, MoveDockAppLeft, MoveDockAppRight)
-                {
-                    Title = pinned.Title,
-                    ExecutablePath = pinnedExe,
-                    ProcessName = cleanPinnedName,
-                    WindowHandle = IntPtr.Zero,
-                    IsOpen = false,
-                    IsFocused = false,
-                    IsMinimized = false,
-                    IsPinned = true,
-                    ShortcutId = pinned.Id,
-                    Icon = icon
-                };
-                candidates.Add(item);
+                groupedUnpinned.Add(new List<AppWindowInfo> { win });
             }
         }
 
-        // 2. Process all open windows that were not already merged with a pinned app
-        foreach (var win in windows)
+        foreach (var group in groupedUnpinned)
         {
-            if (matchedWindowHandles.Contains(win.Handle))
+            var focused = group.FirstOrDefault(w => w.IsFocused);
+            var activeWin = focused ?? group[0];
+            string? exePath = !string.IsNullOrWhiteSpace(activeWin.ExecutablePath) ? activeWin.ExecutablePath : TryGetExecutablePath(activeWin.Handle);
+            var icon = group.FirstOrDefault(w => w.Icon != null)?.Icon ?? (exePath != null ? ExtractIconForPath(exePath) : null);
+
+            var item = CreateDockAppItem();
+            item.Title = activeWin.Title;
+            item.ExecutablePath = exePath;
+            item.ProcessName = activeWin.ProcessName;
+            item.WindowHandle = activeWin.Handle;
+            item.IsOpen = true;
+            item.IsFocused = group.Any(w => w.IsFocused);
+            item.IsMinimized = group.All(w => w.IsMinimized);
+            item.IsPinned = false;
+            item.ShortcutId = null;
+            item.Icon = icon;
+
+            foreach (var gw in group)
             {
-                continue;
+                item.OpenWindows.Add(gw);
             }
 
-            string? exePath = !string.IsNullOrWhiteSpace(win.ExecutablePath) ? win.ExecutablePath : TryGetExecutablePath(win.Handle);
-            var icon = win.Icon ?? (exePath != null ? ExtractIconForPath(exePath) : null);
-
-            var item = new DockAppItem(ExecuteDockAppClick, TogglePinApp, MoveDockAppLeft, MoveDockAppRight)
-            {
-                Title = win.Title,
-                ExecutablePath = exePath,
-                ProcessName = win.ProcessName,
-                WindowHandle = win.Handle,
-                IsOpen = true,
-                IsFocused = win.IsFocused,
-                IsMinimized = win.IsMinimized,
-                IsPinned = false,
-                ShortcutId = null,
-                Icon = icon
-            };
+            item.NotifyWindowPropertiesChanged();
             candidates.Add(item);
         }
 
@@ -3736,6 +3893,17 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         SyncPinnedShortcutsFromSettings();
     }
 
+    private DockAppItem CreateDockAppItem()
+    {
+        return new DockAppItem(
+            ExecuteDockAppClick,
+            TogglePinApp,
+            MoveDockAppLeft,
+            MoveDockAppRight,
+            onActivateWindow: hwnd => SafeInvoke(() => _windowTrackerService.ActivateWindow(hwnd)),
+            onMinimizeWindow: hwnd => SafeInvoke(() => _windowTrackerService.MinimizeWindow(hwnd)));
+    }
+
     private void SyncDockApps(List<DockAppItem> target)
     {
         for (int i = 0; i < target.Count; i++)
@@ -3788,6 +3956,14 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         {
             existing.Icon = newItem.Icon;
         }
+
+        // Synchronize OpenWindows collection
+        existing.OpenWindows.Clear();
+        foreach (var w in newItem.OpenWindows)
+        {
+            existing.OpenWindows.Add(w);
+        }
+        existing.NotifyWindowPropertiesChanged();
     }
 
     private static bool CanUpdateInPlace(DockAppItem existing, DockAppItem target)
@@ -3798,6 +3974,24 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         }
 
         if (existing.WindowHandle != IntPtr.Zero && existing.WindowHandle == target.WindowHandle)
+        {
+            return true;
+        }
+
+        if (existing.OpenWindows.Count > 0 && target.OpenWindows.Count > 0)
+        {
+            foreach (var ew in existing.OpenWindows)
+            {
+                if (target.OpenWindows.Any(tw => tw.Handle == ew.Handle))
+                {
+                    return true;
+                }
+            }
+        }
+
+        if (!string.IsNullOrWhiteSpace(existing.ExecutablePath) &&
+            string.Equals(existing.ExecutablePath, target.ExecutablePath, StringComparison.OrdinalIgnoreCase) &&
+            existing.IsPinned == target.IsPinned)
         {
             return true;
         }
@@ -3896,10 +4090,52 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     /// <summary>
     /// Requirement (2): Clicking an open app calls ToggleOrActivateWindow(handle),
     /// and clicking a closed pinned app launches its ExecutablePath!
+    /// Supports multi-window cycling when app has multiple open windows.
     /// </summary>
     private void ExecuteDockAppClick(DockAppItem item)
     {
         if (item == null) return;
+
+        // If app has multiple open windows:
+        if (item.HasMultipleWindows && item.OpenWindows.Count > 0)
+        {
+            long now = Environment.TickCount64;
+            if ((now - _lastClickTicks) < 250)
+            {
+                return; // Deduplicate simultaneous triggers
+            }
+            _lastClickTicks = now;
+
+            IntPtr fg = Win32Interop.GetForegroundWindow();
+            int focusedIdx = -1;
+            for (int i = 0; i < item.OpenWindows.Count; i++)
+            {
+                if (item.OpenWindows[i].Handle == fg)
+                {
+                    focusedIdx = i;
+                    break;
+                }
+            }
+
+            if (focusedIdx >= 0)
+            {
+                // Current focused window is one of this app's windows -> cycle to the next window!
+                int nextIdx = (focusedIdx + 1) % item.OpenWindows.Count;
+                IntPtr nextHwnd = item.OpenWindows[nextIdx].Handle;
+                _lastClickedHwnd = nextHwnd;
+                SafeInvoke(() => _windowTrackerService.ActivateWindow(nextHwnd));
+            }
+            else
+            {
+                // None in focus -> activate the most recent / unminimized or first window
+                var targetWin = item.OpenWindows.FirstOrDefault(w => !w.IsMinimized) ?? item.OpenWindows[0];
+                _lastClickedHwnd = targetWin.Handle;
+                SafeInvoke(() => _windowTrackerService.ActivateWindow(targetWin.Handle));
+            }
+
+            RefreshFastState();
+            return;
+        }
 
         if (item.IsOpen && item.WindowHandle != IntPtr.Zero && Win32Interop.IsWindow(item.WindowHandle))
         {

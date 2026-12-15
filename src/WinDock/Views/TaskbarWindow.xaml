@@ -653,6 +653,46 @@
                 <!-- Right-click dark context menu for any app icon -->
                 <Button.ContextMenu>
                     <ContextMenu Style="{StaticResource DarkContextMenuStyle}">
+                        <!-- Nova Janela / Instância -->
+                        <MenuItem Header="Nova janela"
+                                  Command="{Binding LaunchNewInstanceCommand}"
+                                  Style="{StaticResource DarkMenuItemStyle}">
+                            <MenuItem.Icon>
+                                <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="&#xE710;" FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" />
+                            </MenuItem.Icon>
+                        </MenuItem>
+
+                        <!-- Fechar janela única ou todas -->
+                        <MenuItem Header="Fechar todas as janelas"
+                                  Command="{Binding CloseAllWindowsCommand}"
+                                  Visibility="{Binding HasMultipleWindows, Converter={StaticResource BoolToVis}}"
+                                  Style="{StaticResource DarkMenuItemStyle}">
+                            <MenuItem.Icon>
+                                <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="&#xE711;" FontSize="10" Foreground="{DynamicResource AccentRedBrush}" />
+                            </MenuItem.Icon>
+                        </MenuItem>
+
+                        <MenuItem Header="Minimizar todas as janelas"
+                                  Command="{Binding MinimizeAllWindowsCommand}"
+                                  Visibility="{Binding HasMultipleWindows, Converter={StaticResource BoolToVis}}"
+                                  Style="{StaticResource DarkMenuItemStyle}">
+                            <MenuItem.Icon>
+                                <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="&#xE921;" FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" />
+                            </MenuItem.Icon>
+                        </MenuItem>
+
+                        <!-- Fechar janela (quando apenas 1 janela aberta) -->
+                        <MenuItem Header="Fechar janela"
+                                  Command="{Binding CloseAllWindowsCommand}"
+                                  Visibility="{Binding HasSingleWindow, Converter={StaticResource BoolToVis}}"
+                                  Style="{StaticResource DarkMenuItemStyle}">
+                            <MenuItem.Icon>
+                                <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="&#xE711;" FontSize="10" Foreground="{DynamicResource AccentRedBrush}" />
+                            </MenuItem.Icon>
+                        </MenuItem>
+
+                        <Separator Background="{DynamicResource BarBorderBrush}" Margin="2,3" />
+
                         <!-- Fixar / Desafixar da Dock: saves to JSON immediately! -->
                         <MenuItem Header="{Binding PinMenuText}"
                                   Command="{Binding TogglePinCommand}"
@@ -726,13 +766,42 @@
                     </ContextMenu>
                 </Button.ContextMenu>
 
-                <!-- Real App Icon slot -->
-                <Grid Width="22" Height="22" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <!-- Real App Icon slot with Multi-Window Badge -->
+                <Grid Width="26" Height="26" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <!-- Subtle glass fallback tile when icon is loading or null -->
+                    <Border Width="20" Height="20" CornerRadius="5" Background="#18FFFFFF" BorderBrush="#20FFFFFF" BorderThickness="0.8">
+                        <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}"
+                                   Text="&#xE71D;"
+                                   FontSize="11"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center" />
+                    </Border>
+
                     <Image Source="{Binding Icon}"
                            Width="20"
                            Height="20"
                            Stretch="Uniform"
                            RenderOptions.BitmapScalingMode="HighQuality" />
+
+                    <!-- Multi-Window Count Badge -->
+                    <Border Background="{DynamicResource AccentColorBrush}"
+                            CornerRadius="5"
+                            MinWidth="11"
+                            Height="11"
+                            Padding="2,0"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Top"
+                            Margin="0,-1,-2,0"
+                            Visibility="{Binding HasMultipleWindows, Converter={StaticResource BoolToVis}}"
+                            IsHitTestVisible="False">
+                        <TextBlock Text="{Binding MultiWindowBadge}"
+                                   FontSize="8"
+                                   FontWeight="Bold"
+                                   Foreground="White"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center" />
+                    </Border>
                 </Grid>
             </Button>
         </DataTemplate>
