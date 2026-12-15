@@ -2945,26 +2945,11 @@
                     </Grid>
                 </Grid>
 
-                <!-- Subtle Base Indicator Bar (harmonized with app icons FocusBar) -->
-                <Border x:Name="WidgetFocusBar"
-                        Height="2.5"
-                        Width="12"
-                        CornerRadius="1.25"
-                        VerticalAlignment="Bottom"
-                        HorizontalAlignment="Center"
-                        Margin="0,0,0,2.5"
-                        Background="{DynamicResource TextSecondaryBrush}"
-                        Opacity="0.45"
-                        IsHitTestVisible="False" />
+                <!-- Sem barrinha indicadora embaixo dos widgets: ela só faz sentido nos ícones de apps (aberto/ativo). -->
             </Grid>
         </Border>
 
             <DataTemplate.Triggers>
-                <Trigger SourceName="WidgetRoot" Property="IsMouseOver" Value="True">
-                    <Setter TargetName="WidgetFocusBar" Property="Background" Value="{DynamicResource AccentColorBrush}" />
-                    <Setter TargetName="WidgetFocusBar" Property="Width" Value="18" />
-                    <Setter TargetName="WidgetFocusBar" Property="Opacity" Value="0.90" />
-                </Trigger>
                 <DataTrigger Binding="{Binding Id}" Value="hardware">
                     <Setter TargetName="HardwareWidgetPanel" Property="Visibility" Value="Visible" />
                 </DataTrigger>
