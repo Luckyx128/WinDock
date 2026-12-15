@@ -213,6 +213,8 @@ public sealed class DockSettingsService : IDockSettingsService
 
     public void SaveSettings()
     {
+        if (App.IsSnapshotMode) return; // off-screen rendering must never write the user's settings
+
         lock (_lock)
         {
             try

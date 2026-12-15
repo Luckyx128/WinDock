@@ -1,0 +1,223 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Threading;
+using Microsoft.Win32;
+using WinDock.Services;
+using WinDock.ViewModels;
+using WinDock.Views;
+using Brush = System.Windows.Media.Brush;
+using Brushes = System.Windows.Media.Brushes;
+using Color = System.Windows.Media.Color;
+using Size = System.Windows.Size;
+using HorizontalAlignment = System.Windows.HorizontalAlignment;
+using Orientation = System.Windows.Controls.Orientation;
+
+namespace WinDock.Snapshots;
+
+/// <summary>
+/// Off-screen visual check: builds the settings and desktop widgets windows, moves their content into a host window
+/// placed far outside the desktop (never activated, not in the taskbar, not pinned to the desktop) and saves PNGs
+/// with RenderTargetBitmap. Used to review the UI without disturbing the running WinDock or a game in front.
+/// </summary>
+public static class SnapshotRenderer
+{
+    public static void Run(string outputDir, bool widgetEditMode)
+    {
+        Directory.CreateDirectory(outputDir);
+        try
+        {
+            RenderIconSheet(Path.Combine(outputDir, "icons.png"));
+
+            var vm = new MainViewModel(
+                new AppBarService(),
+                new NativeTaskbarService(),
+                new WindowTrackerService(),
+                new HardwareMonitorService(),
+                new MediaIntegrationService(),
+                new SteamIntegrationService(),
+                new AiUsageService(),
+                new DiscordStatusService(),
+                new DockSettingsService(),
+                recycleBinService: new RecycleBinService(),
+                weatherService: new WeatherService(),
+                pomodoroService: new PomodoroService());
+
+            Pump(2500); // let telemetry, weather and Steam posters arrive
+
+            // Settings: one PNG per sidebar section.
+            var settings = new CustomizationWindow(vm);
+            var settingsHost = HostOffscreen(settings, 920, 680);
+            Pump(800);
+            var sidebar = settings.FindName("SidebarList") as System.Windows.Controls.ListBox;
+            int tabs = sidebar?.Items.Count ?? 1;
+            for (int i = 0; i < tabs; i++)
+            {
+                settings.SelectTab(i);
+                Pump(500);
+                Save((FrameworkElement)settingsHost.Content, Path.Combine(outputDir, $"settings-{i}.png"), null);
+            }
+            settingsHost.Close();
+
+            // Desktop widgets over the real wallpaper, normal and edit (grid) mode.
+            var area = SystemParameters.WorkArea;
+            var widgets = new DesktopWidgetsWindow(vm, new AppBarService());
+            var widgetsHost = HostOffscreen(widgets, area.Width, area.Height);
+            var wallpaper = LoadWallpaper();
+            vm.IsDesktopWidgetEditMode = false;
+            Pump(1200);
+            Save((FrameworkElement)widgetsHost.Content, Path.Combine(outputDir, "widgets.png"), wallpaper);
+            vm.IsDesktopWidgetEditMode = true;
+            Pump(800);
+            Save((FrameworkElement)widgetsHost.Content, Path.Combine(outputDir, "widgets-grid.png"), wallpaper);
+            vm.IsDesktopWidgetEditMode = widgetEditMode;
+            widgetsHost.Close();
+
+            // Dock strip: the TaskbarWindow is constructed but never shown, so no AppBar is registered.
+            var dock = new TaskbarWindow(vm, new AppBarService(), widgets);
+            var dockHost = HostOffscreen(dock, SystemParameters.PrimaryScreenWidth, vm.BarHeightDip);
+            Pump(1200);
+            Save((FrameworkElement)dockHost.Content, Path.Combine(outputDir, "dock.png"), null);
+            dockHost.Close();
+
+            vm.Dispose();
+            File.WriteAllText(Path.Combine(outputDir, "done.txt"), DateTime.Now.ToString("O"));
+        }
+        catch (Exception ex)
+        {
+            File.WriteAllText(Path.Combine(outputDir, "error.txt"), ex.ToString());
+        }
+        finally
+        {
+            Environment.Exit(0);
+        }
+    }
+
+    /// <summary>Moves a window's content (with its resources and inherited text settings) into an off-screen host.</summary>
+    private static Window HostOffscreen(Window source, double width, double height)
+    {
+        var content = (FrameworkElement)source.Content;
+        source.Content = null;
+
+        var host = new Window
+        {
+            WindowStyle = WindowStyle.None,
+            ResizeMode = ResizeMode.NoResize,
+            ShowInTaskbar = false,
+            ShowActivated = false,
+            Topmost = false,
+            WindowStartupLocation = WindowStartupLocation.Manual,
+            Left = -32000,
+            Top = -32000,
+            Width = width,
+            Height = height,
+            Background = source.Background,
+            FontFamily = source.FontFamily,
+            DataContext = source.DataContext,
+            UseLayoutRounding = true,
+            SnapsToDevicePixels = true
+        };
+        host.Resources.MergedDictionaries.Add(source.Resources);
+        TextOptions.SetTextFormattingMode(host, TextOptions.GetTextFormattingMode(source));
+        TextOptions.SetTextRenderingMode(host, TextOptions.GetTextRenderingMode(source));
+        TextOptions.SetTextHintingMode(host, TextOptions.GetTextHintingMode(source));
+        host.Content = content;
+
+        // Keep x:Name lookups (FindName) working against the original window's name scope.
+        NameScope.SetNameScope(host, NameScope.GetNameScope(source));
+        host.Show();
+        return host;
+    }
+
+    private static void Save(FrameworkElement element, string path, ImageSource? background)
+    {
+        int w = (int)Math.Ceiling(element.ActualWidth);
+        int h = (int)Math.Ceiling(element.ActualHeight);
+        if (w <= 0 || h <= 0) return;
+
+        var visual = new DrawingVisual();
+        using (var dc = visual.RenderOpen())
+        {
+            if (background != null)
+            {
+                dc.DrawImage(background, new Rect(0, 0, w, h));
+            }
+            dc.DrawRectangle(new VisualBrush(element) { Stretch = Stretch.None, AlignmentX = AlignmentX.Left, AlignmentY = AlignmentY.Top },
+                null, new Rect(0, 0, w, h));
+        }
+
+        var rtb = new RenderTargetBitmap(w, h, 96, 96, PixelFormats.Pbgra32);
+        rtb.Render(visual);
+        var encoder = new PngBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(rtb));
+        using var fs = File.Create(path);
+        encoder.Save(fs);
+    }
+
+    /// <summary>Every icon of the pack at 16 and 24 DIPs with its name: parse check and visual reference.</summary>
+    private static void RenderIconSheet(string path)
+    {
+        var names = Controls.LucideIcons.PathData.Keys.OrderBy(k => k).ToList();
+        var panel = new WrapPanel { Width = 1200, Background = new SolidColorBrush(Color.FromRgb(0x1C, 0x1C, 0x1E)) };
+        var bad = new System.Collections.Generic.List<string>();
+        foreach (string name in names)
+        {
+            if (Controls.Icon.GetGeometry(name) == null || Controls.Icon.GetGeometry(name)!.Bounds.IsEmpty) bad.Add(name);
+            var cell = new StackPanel { Width = 100, Margin = new Thickness(0, 8, 0, 8) };
+            var row = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center };
+            row.Children.Add(new Controls.Icon { Kind = name, Size = 16, Foreground = Brushes.Gainsboro, Margin = new Thickness(0, 4, 10, 0) });
+            row.Children.Add(new Controls.Icon { Kind = name, Size = 24, Foreground = Brushes.Gainsboro });
+            cell.Children.Add(row);
+            cell.Children.Add(new TextBlock { Text = name, FontSize = 9, Foreground = Brushes.Gray, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 4, 0, 0) });
+            panel.Children.Add(cell);
+        }
+        panel.Measure(new Size(1200, double.PositiveInfinity));
+        panel.Arrange(new Rect(panel.DesiredSize));
+        panel.UpdateLayout();
+        var rtb = new RenderTargetBitmap((int)panel.ActualWidth, (int)panel.ActualHeight, 96, 96, PixelFormats.Pbgra32);
+        rtb.Render(panel);
+        var encoder = new PngBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(rtb));
+        using (var fs = File.Create(path)) encoder.Save(fs);
+        File.WriteAllText(Path.ChangeExtension(path, ".txt"), $"{names.Count} icons, invalid: {string.Join(", ", bad)}");
+    }
+
+    private static ImageSource? LoadWallpaper()
+    {
+        try
+        {
+            string? path = Registry.GetValue(@"HKEY_CURRENT_USER\Control Panel\Desktop", "WallPaper", null) as string;
+            if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
+            {
+                path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+                    @"Microsoft\Windows\Themes\TranscodedWallpaper");
+            }
+            if (!File.Exists(path)) return null;
+
+            var bmp = new BitmapImage();
+            bmp.BeginInit();
+            bmp.CacheOption = BitmapCacheOption.OnLoad;
+            bmp.UriSource = new Uri(path);
+            bmp.EndInit();
+            bmp.Freeze();
+            return bmp;
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    private static void Pump(int milliseconds)
+    {
+        var frame = new DispatcherFrame();
+        var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(milliseconds) };
+        timer.Tick += (_, _) => { timer.Stop(); frame.Continue = false; };
+        timer.Start();
+        Dispatcher.PushFrame(frame);
+    }
+}

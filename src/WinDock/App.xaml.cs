@@ -40,9 +40,25 @@ public partial class App : System.Windows.Application
     private static System.Threading.Mutex? _singleInstanceMutex;
     private bool _isSecondaryInstance;
 
+    /// <summary>
+    /// "--render-snapshots &lt;folder&gt;": renders the settings and desktop widgets windows off-screen to PNGs and exits.
+    /// No dock, no AppBar, no taskbar changes, no single-instance mutex, no settings writes, never activated, so it can
+    /// run next to the user's WinDock (and a game in front) to check visuals.
+    /// </summary>
+    public static bool IsSnapshotMode { get; private set; }
+
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+
+        int snapshotArg = Array.IndexOf(e.Args ?? Array.Empty<string>(), "--render-snapshots");
+        if (snapshotArg >= 0 && snapshotArg + 1 < e.Args!.Length)
+        {
+            IsSnapshotMode = true;
+            _isSecondaryInstance = true; // OnExit: skip save/restore paths
+            Snapshots.SnapshotRenderer.Run(e.Args[snapshotArg + 1], e.Args.Contains("--edit-mode"));
+            return;
+        }
 
         _singleInstanceMutex = new System.Threading.Mutex(true, "Global\\WinDock_SingleInstance_Mutex", out bool createdNew);
         if (!createdNew)

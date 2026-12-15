@@ -1918,7 +1918,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
 
     public void SaveAllCustomizationsToDisk()
     {
-        if (_isLoadingCustomizations || _isDisposed)
+        if (_isLoadingCustomizations || _isDisposed || App.IsSnapshotMode)
         {
             return;
         }
