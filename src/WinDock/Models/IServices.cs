@@ -130,3 +130,12 @@ public interface IPomodoroService
     void SetMode(PomodoroMode mode);
     event EventHandler<PomodoroStatus>? StatusChanged;
 }
+
+public interface IStartupManagerService
+{
+    bool IsInstantStartupConfigured();
+    bool ConfigureInstantStartup(string? executablePath = null);
+    bool RemoveInstantStartup();
+    void RemoveLegacyStartupShortcut();
+    void EnsureOptimizedStartup(string? executablePath = null);
+}

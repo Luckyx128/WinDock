@@ -37,10 +37,47 @@ public partial class App : System.Windows.Application
     private DesktopWidgetsWindow? _widgetsWindow;
     private CustomizationWindow? _customizationWindow;
     private MainViewModel? _mainViewModel;
+    private static System.Threading.Mutex? _singleInstanceMutex;
+    private bool _isSecondaryInstance;
 
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+
+        _singleInstanceMutex = new System.Threading.Mutex(true, "Global\\WinDock_SingleInstance_Mutex", out bool createdNew);
+        if (!createdNew)
+        {
+            // Another WinDock already owns the shell: exit without touching the taskbar/AppBar state.
+            _isSecondaryInstance = true;
+            Shutdown();
+            return;
+        }
+
+        // Millisecond 0: Hide native Windows taskbar immediately so WinDock seamlessly takes its place
+        _nativeTaskbarService = new NativeTaskbarService();
+        try
+        {
+            _nativeTaskbarService.HideNativeTaskbar();
+            LogDiagnostic("[OnStartup] HideNativeTaskbar called immediately at millisecond zero.");
+        }
+        catch (Exception ex)
+        {
+            LogDiagnostic($"[OnStartup] HideNativeTaskbar ex: {ex}");
+        }
+
+        // Ensure WinDock is NOT in Windows startup per user preference.
+        // Runs off the UI thread: schtasks.exe can take seconds and must not delay the first frame.
+        _ = System.Threading.Tasks.Task.Run(() =>
+        {
+            try
+            {
+                new StartupManagerService().RemoveInstantStartup();
+            }
+            catch (Exception ex)
+            {
+                LogDiagnostic($"[OnStartup] RemoveInstantStartup ex: {ex}");
+            }
+        });
 
         LogDiagnostic("[OnStartup] WinDock starting up.");
 
@@ -62,7 +99,6 @@ public partial class App : System.Windows.Application
             args.Handled = true;
         };
 
-        _nativeTaskbarService = new NativeTaskbarService();
         _appBarService = new AppBarService();
 
         var windowTracker = new WindowTrackerService();
@@ -98,17 +134,6 @@ public partial class App : System.Windows.Application
             catch { }
             SafeRestoreTaskbar();
         };
-
-        // Automatically hide the native Windows taskbar on startup so WinDock takes its exact place
-        try
-        {
-            _nativeTaskbarService.HideNativeTaskbar();
-            LogDiagnostic("[OnStartup] HideNativeTaskbar called.");
-        }
-        catch (Exception ex)
-        {
-            LogDiagnostic($"[OnStartup] HideNativeTaskbar ex: {ex}");
-        }
 
         _mainViewModel = new MainViewModel(
             _appBarService,
@@ -184,6 +209,12 @@ public partial class App : System.Windows.Application
 
     protected override void OnExit(ExitEventArgs e)
     {
+        if (_isSecondaryInstance)
+        {
+            base.OnExit(e);
+            return;
+        }
+
         LogDiagnostic("[OnExit] ExitCode: " + e.ApplicationExitCode);
         try
         {
