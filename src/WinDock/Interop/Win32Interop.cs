@@ -69,6 +69,7 @@ public static class Win32Interop
     public const byte VK_A = 0x41;
     public const byte VK_N = 0x4E;
     public const byte VK_B = 0x42;
+    public const byte VK_X = 0x58;
     public const byte VK_RETURN = 0x0D;
     public const byte VK_SPACE = 0x20;
     public const byte VK_ESCAPE = 0x1B;
@@ -513,6 +514,14 @@ public static class Win32Interop
     public static void OpenNotifications()
     {
         SimulateKeyCombination(VK_LWIN, VK_N);
+    }
+
+    /// <summary>
+    /// Opens the native Windows Win+X Quick Link menu (simulates Win + X).
+    /// </summary>
+    public static void OpenWinXMenu()
+    {
+        SimulateKeyCombination(VK_LWIN, VK_X);
     }
 
     /// <summary>

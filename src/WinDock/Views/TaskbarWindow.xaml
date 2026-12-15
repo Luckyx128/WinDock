@@ -3011,10 +3011,22 @@
                 <Button x:Name="Windows11StartButton"
                         Style="{StaticResource Windows11StartButtonStyle}"
                         Command="{Binding OpenStartMenuCommand}"
+                        PreviewMouseRightButtonUp="Windows11StartButton_PreviewMouseRightButtonUp"
                         Visibility="{Binding ShowStartButton, Converter={StaticResource BoolToVis}}"
-                        ToolTip="Iniciar (Windows 11)"
+                        ToolTip="Iniciar (Windows 11) | Clique direito: Menu Win + X"
                         Margin="2,0"
                         ClipToBounds="False">
+                    <Button.ContextMenu>
+                        <ContextMenu Style="{StaticResource DarkContextMenuStyle}">
+                            <MenuItem Header="Menu Win + X"
+                                      Command="{Binding OpenWinXMenuCommand}"
+                                      Style="{StaticResource DarkMenuItemStyle}">
+                                <MenuItem.Icon>
+                                    <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="&#xE713;" FontSize="11" Foreground="{DynamicResource AccentCyanBrush}" />
+                                </MenuItem.Icon>
+                            </MenuItem>
+                        </ContextMenu>
+                    </Button.ContextMenu>
                     <Grid Width="20" Height="20">
                         <!-- Windows 11 Fluent 4-Square Vector Logo -->
                         <Path Data="M2 2h7.2v7.2H2z M10.8 2H18v7.2h-7.2z M2 10.8h7.2V18H2z M10.8 10.8H18V18h-7.2z"

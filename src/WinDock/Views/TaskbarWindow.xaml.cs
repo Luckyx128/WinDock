@@ -558,6 +558,12 @@ public partial class TaskbarWindow : Window
         _previewFlyout?.HidePreview();
     }
 
+    private void Windows11StartButton_PreviewMouseRightButtonUp(object sender, MouseButtonEventArgs e)
+    {
+        e.Handled = true;
+        _viewModel.OpenWinXMenuCommand.Execute(null);
+    }
+
     // Backward-compatibility forwarders
     private void DockAppButton_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e) => DockItem_PreviewMouseLeftButtonDown(sender, e);
     private void DockAppButton_PreviewMouseMove(object sender, MouseEventArgs e) => DockItem_PreviewMouseMove(sender, e);

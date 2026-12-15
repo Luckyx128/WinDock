@@ -733,6 +733,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     public ICommand ExitAppCommand { get; }
     public ICommand OpenCustomizationCommand { get; }
     public ICommand OpenStartMenuCommand { get; }
+    public ICommand OpenWinXMenuCommand { get; }
     public ICommand OpenQuickSettingsCommand { get; }
     public ICommand OpenNotificationsCommand { get; }
     public ICommand OpenVolumeMixerCommand { get; }
@@ -923,6 +924,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         ExitAppCommand = new RelayCommand(ExecuteExitApp);
         OpenCustomizationCommand = new RelayCommand(() => OpenCustomizationRequested?.Invoke());
         OpenStartMenuCommand = new RelayCommand(ExecuteOpenStartMenu);
+        OpenWinXMenuCommand = new RelayCommand(ExecuteOpenWinXMenu);
         OpenQuickSettingsCommand = new RelayCommand(ExecuteOpenQuickSettings);
         OpenNotificationsCommand = new RelayCommand(ExecuteOpenNotifications);
         OpenVolumeMixerCommand = new RelayCommand(ExecuteOpenVolumeMixer);
@@ -4367,6 +4369,11 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     private static void ExecuteOpenStartMenu()
     {
         Win32Interop.ToggleStartMenu();
+    }
+
+    private static void ExecuteOpenWinXMenu()
+    {
+        Win32Interop.OpenWinXMenu();
     }
 
     private static void ExecuteOpenQuickSettings()
