@@ -1,0 +1,138 @@
+<!--
+    WinDock design tokens: the ONLY place where colors, radii, spacing, typography and icon sizes are defined.
+    Views reference these keys (DynamicResource for anything a theme can change); never write hex colors in a view.
+
+    Visual language (inspired by the Maestri canvas): graphite neutrals, panels with generous radii and a 1px light
+    stroke, floating pill toolbars, Lucide line icons (controls:Icon), small uppercase grey section labels, subtle grey
+    rounded selection, few accents (accent = active state, danger = small red badges).
+
+    Theme-dependent keys (Bar*, Pill*, Window*, Surface*, Accent*) are overwritten at runtime by
+    MainViewModel.ApplyTheme(); the values here are the defaults (the "Grafite" theme).
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+
+    <!-- ===================== Color tokens (Color) ===================== -->
+    <Color x:Key="AccentColor">#3B82F6</Color>
+    <Color x:Key="TextPrimaryColor">#EDEDEF</Color>
+    <Color x:Key="TextSecondaryColor">#A1A1AA</Color>
+    <Color x:Key="TextMutedColor">#71717A</Color>
+    <Color x:Key="TextOnAccentColor">#FFFFFF</Color>
+    <Color x:Key="DangerColor">#EF4444</Color>
+    <Color x:Key="SuccessColor">#22C55E</Color>
+    <Color x:Key="WarningColor">#F59E0B</Color>
+    <Color x:Key="ShadowColor">#000000</Color>
+    <!-- Scrims: dark veils over posters/album art so text stays readable. -->
+    <Color x:Key="ScrimClearColor">#00101012</Color>
+    <Color x:Key="ScrimSoftColor">#66101012</Color>
+    <Color x:Key="ScrimColor">#99101012</Color>
+    <Color x:Key="ScrimStrongColor">#E6101012</Color>
+    <!-- Brand marks (only for third-party logos/badges). -->
+    <Color x:Key="BrandDiscordColor">#5865F2</Color>
+    <Color x:Key="BrandMediaStartColor">#FF833A</Color>
+    <Color x:Key="BrandMediaMidColor">#E63956</Color>
+    <Color x:Key="BrandMediaEndColor">#6C2BD9</Color>
+    <Color x:Key="BrandWindowsColor">#0078D4</Color>
+
+    <!-- ===================== Brushes: bar & pills (theme) ===================== -->
+    <SolidColorBrush x:Key="BarBackgroundBrush" Color="#18181B" />
+    <SolidColorBrush x:Key="BarBorderBrush" Color="#2A2A2E" />
+    <SolidColorBrush x:Key="EffectiveBarBackgroundBrush" Color="#18181B" />
+    <SolidColorBrush x:Key="EffectiveBarBorderBrush" Color="#2A2A2E" />
+    <Thickness x:Key="EffectiveBarBorderThickness">0,1,0,0</Thickness>
+    <SolidColorBrush x:Key="PillBackgroundBrush" Color="#1F1F23" />
+    <SolidColorBrush x:Key="PillHoverBrush" Color="#2A2A2F" />
+    <SolidColorBrush x:Key="PillActiveBrush" Color="#323238" />
+
+    <!-- ===================== Brushes: windows & surfaces (theme) ===================== -->
+    <!-- Window/canvas background. -->
+    <SolidColorBrush x:Key="WindowBackgroundBrush" Color="#141416" />
+    <!-- Panels and cards. -->
+    <SolidColorBrush x:Key="WindowCardBrush" Color="#1C1C1F" />
+    <SolidColorBrush x:Key="WindowCardHoverBrush" Color="#2A2A2F" />
+    <SolidColorBrush x:Key="WindowBorderBrush" Color="#2C2C31" />
+    <SolidColorBrush x:Key="SurfaceBrush" Color="#1C1C1F" />
+    <!-- Controls, chips, hovered rows and selection inside a panel. -->
+    <SolidColorBrush x:Key="SurfaceRaisedBrush" Color="#26262A" />
+    <!-- Wells: inputs, previews and inset areas. -->
+    <SolidColorBrush x:Key="SurfaceSunkenBrush" Color="#161618" />
+    <!-- Floating toolbars and widget cards over the wallpaper (translucent). -->
+    <SolidColorBrush x:Key="SurfaceOverlayBrush" Color="#E61C1C1F" />
+    <!-- 1px light strokes (constant across themes: a light line over any dark surface). -->
+    <SolidColorBrush x:Key="StrokeBrush" Color="#17FFFFFF" />
+    <SolidColorBrush x:Key="StrokeStrongBrush" Color="#2BFFFFFF" />
+    <!-- Dots of the canvas grid in widget edit mode. -->
+    <SolidColorBrush x:Key="CanvasDotBrush" Color="#33FFFFFF" />
+    <!-- Almost-transparent fill that still receives clicks (thin hit areas). Never use on desktop-layer windows. -->
+    <SolidColorBrush x:Key="HitTestBrush" Color="#01FFFFFF" />
+    <SolidColorBrush x:Key="ScrollThumbBrush" Color="#33FFFFFF" />
+    <SolidColorBrush x:Key="ScrollThumbHoverBrush" Color="#66FFFFFF" />
+    <SolidColorBrush x:Key="ScrollThumbActiveBrush" Color="#99FFFFFF" />
+
+    <!-- ===================== Brushes: accent & status ===================== -->
+    <SolidColorBrush x:Key="AccentColorBrush" Color="#3B82F6" />
+    <SolidColorBrush x:Key="AccentCyanBrush" Color="#3B82F6" />
+    <!-- Accent at low opacity: selected chips, active toggles' track, focus halos. -->
+    <SolidColorBrush x:Key="AccentSoftBrush" Color="#263B82F6" />
+    <SolidColorBrush x:Key="AccentPurpleBrush" Color="#A855F7" />
+    <SolidColorBrush x:Key="AccentGreenBrush" Color="#22C55E" />
+    <SolidColorBrush x:Key="AccentAmberBrush" Color="#F59E0B" />
+    <SolidColorBrush x:Key="AccentRedBrush" Color="#EF4444" />
+    <SolidColorBrush x:Key="DangerBrush" Color="#EF4444" />
+    <SolidColorBrush x:Key="DangerSoftBrush" Color="#26EF4444" />
+    <SolidColorBrush x:Key="SuccessBrush" Color="#22C55E" />
+    <SolidColorBrush x:Key="SuccessSoftBrush" Color="#2622C55E" />
+    <SolidColorBrush x:Key="WarningBrush" Color="#F59E0B" />
+    <SolidColorBrush x:Key="BrandDiscordBrush" Color="#5865F2" />
+
+    <!-- ===================== Brushes: text ===================== -->
+    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#EDEDEF" />
+    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#A1A1AA" />
+    <SolidColorBrush x:Key="TextMutedBrush" Color="#71717A" />
+    <SolidColorBrush x:Key="TextOnAccentBrush" Color="#FFFFFF" />
+    <!-- Text/icons drawn over images (album art, posters). -->
+    <SolidColorBrush x:Key="TextOnMediaBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="TextOnMediaSecondaryBrush" Color="#B3FFFFFF" />
+    <SolidColorBrush x:Key="ScrimBrush" Color="#99101012" />
+    <SolidColorBrush x:Key="ScrimStrongBrush" Color="#E6101012" />
+
+    <!-- ===================== Radii ===================== -->
+    <CornerRadius x:Key="RadiusXs">4</CornerRadius>
+    <CornerRadius x:Key="RadiusSm">6</CornerRadius>
+    <CornerRadius x:Key="RadiusMd">8</CornerRadius>
+    <CornerRadius x:Key="RadiusLg">12</CornerRadius>
+    <CornerRadius x:Key="RadiusXl">16</CornerRadius>
+    <CornerRadius x:Key="RadiusPill">999</CornerRadius>
+
+    <!-- ===================== Spacing (4px grid) ===================== -->
+    <sys:Double x:Key="Space1">4</sys:Double>
+    <sys:Double x:Key="Space2">8</sys:Double>
+    <sys:Double x:Key="Space3">12</sys:Double>
+    <sys:Double x:Key="Space4">16</sys:Double>
+    <sys:Double x:Key="Space5">20</sys:Double>
+    <sys:Double x:Key="Space6">24</sys:Double>
+    <Thickness x:Key="PaddingPanel">16</Thickness>
+    <Thickness x:Key="PaddingCard">14,12</Thickness>
+    <Thickness x:Key="PaddingControl">10,6</Thickness>
+    <Thickness x:Key="PaddingChip">8,3</Thickness>
+    <Thickness x:Key="PaddingToolbar">6,4</Thickness>
+    <Thickness x:Key="StrokeThickness">1</Thickness>
+
+    <!-- ===================== Typography ===================== -->
+    <!-- UI text: Segoe UI Variable (Inter-like). Mono: numbers/telemetry in the dock and widgets. -->
+    <FontFamily x:Key="UiFont">Segoe UI Variable Text, Segoe UI Variable, Inter, Segoe UI, sans-serif</FontFamily>
+    <FontFamily x:Key="UiDisplayFont">Segoe UI Variable Display, Segoe UI Variable, Inter, Segoe UI, sans-serif</FontFamily>
+    <sys:Double x:Key="FontSizeCaption">10</sys:Double>
+    <sys:Double x:Key="FontSizeSmall">11</sys:Double>
+    <sys:Double x:Key="FontSizeBody">12</sys:Double>
+    <sys:Double x:Key="FontSizeTitle">13</sys:Double>
+    <sys:Double x:Key="FontSizeHeading">16</sys:Double>
+    <sys:Double x:Key="FontSizeDisplay">26</sys:Double>
+
+    <!-- ===================== Icon sizes (controls:Icon Size) ===================== -->
+    <sys:Double x:Key="IconSizeXs">12</sys:Double>
+    <sys:Double x:Key="IconSizeSm">14</sys:Double>
+    <sys:Double x:Key="IconSizeMd">16</sys:Double>
+    <sys:Double x:Key="IconSizeLg">20</sys:Double>
+</ResourceDictionary>

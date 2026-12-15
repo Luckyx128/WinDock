@@ -8,7 +8,7 @@
         ShowInTaskbar="False"
         Topmost="True"
         AllowsTransparency="False"
-        Background="#1E1E1E"
+        Background="{DynamicResource SurfaceBrush}"
         Width="256"
         Height="190"
         UseLayoutRounding="True"
@@ -19,7 +19,7 @@
         RenderOptions.ClearTypeHint="Enabled"
         FontFamily="{DynamicResource MainAppFont}">
 
-    <Grid Background="#1E1E1E">
+    <Grid Background="{DynamicResource SurfaceBrush}">
         <Grid.RowDefinitions>
             <!-- Header (Title & Close Button) -->
             <RowDefinition Height="32" />
@@ -29,8 +29,8 @@
 
         <!-- Header -->
         <Border Grid.Row="0"
-                Background="#252525"
-                BorderBrush="#33FFFFFF"
+                Background="{DynamicResource SurfaceBrush}"
+                BorderBrush="{DynamicResource StrokeStrongBrush}"
                 BorderThickness="0,0,0,1"
                 Padding="10,0,6,0">
             <Grid>
@@ -42,7 +42,7 @@
                 <TextBlock x:Name="TitleTextBlock"
                            Grid.Column="0"
                            Text="Janela"
-                           Foreground="#E0E0E0"
+                           Foreground="{DynamicResource TextPrimaryBrush}"
                            FontSize="12"
                            FontFamily="Segoe UI Variable, Segoe UI, sans-serif"
                            FontWeight="Medium"
@@ -65,11 +65,11 @@
                                 <Setter.Value>
                                     <ControlTemplate TargetType="Button">
                                         <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="4">
-                                            <controls:Icon Kind="x" Size="13" Foreground="#AAAAAA" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                            <controls:Icon Kind="x" Size="13" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                         </Border>
                                         <ControlTemplate.Triggers>
                                             <Trigger Property="IsMouseOver" Value="True">
-                                                <Setter TargetName="Bd" Property="Background" Value="#C42B1C" />
+                                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource DangerBrush}" />
                                             </Trigger>
                                         </ControlTemplate.Triggers>
                                     </ControlTemplate>
@@ -84,10 +84,10 @@
         <!-- Central Preview Area -->
         <Border x:Name="PreviewArea"
                 Grid.Row="1"
-                Background="#141414"
+                Background="{DynamicResource SurfaceSunkenBrush}"
                 Margin="8"
                 CornerRadius="4"
-                BorderBrush="#22FFFFFF"
+                BorderBrush="{DynamicResource StrokeBrush}"
                 BorderThickness="1"
                 Cursor="Hand"
                 MouseLeftButtonUp="PreviewArea_MouseLeftButtonUp">

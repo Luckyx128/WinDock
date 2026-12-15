@@ -49,7 +49,7 @@
                           BlurRadius="2"
                           ShadowDepth="1"
                           Direction="270"
-                          Color="#000000"
+                          Color="{DynamicResource ShadowColor}"
                           Opacity="0.7"
                           RenderingBias="Quality" />
 
@@ -358,10 +358,10 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="QuickBorder" Property="Background" Value="#22FFFFFF" />
+                                <Setter TargetName="QuickBorder" Property="Background" Value="{DynamicResource StrokeBrush}" />
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="QuickBorder" Property="Background" Value="#33FFFFFF" />
+                                <Setter TargetName="QuickBorder" Property="Background" Value="{DynamicResource StrokeStrongBrush}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -644,7 +644,7 @@
             <Setter Property="Height" Value="3.5" />
             <Setter Property="Minimum" Value="0" />
             <Setter Property="Maximum" Value="100" />
-            <Setter Property="Background" Value="#22FFFFFF" />
+            <Setter Property="Background" Value="{DynamicResource StrokeBrush}" />
             <Setter Property="BorderThickness" Value="0" />
             <Setter Property="Template">
                 <Setter.Value>
@@ -795,7 +795,7 @@
                     <!-- Glass fallback tile ONLY while the icon is loading or null. It used to stay visible behind every
                          icon: a 20x20 square glued to the icon edges, showing at the corners of round logos (e.g. Xbox).
                          AGENTS.md §6: no static background/border behind dock icons at rest. -->
-                    <Border Width="20" Height="20" CornerRadius="5" Background="#18FFFFFF" BorderBrush="#20FFFFFF" BorderThickness="0.8">
+                    <Border Width="20" Height="20" CornerRadius="5" Background="{DynamicResource StrokeBrush}" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="0.8">
                         <Border.Style>
                             <Style TargetType="Border">
                                 <Style.Triggers>
@@ -893,8 +893,8 @@
                                     <Condition Binding="{Binding Id}" Value="clock" />
                                     <Condition Binding="{Binding DataContext.IsBarTransparent, RelativeSource={RelativeSource AncestorType=Window}}" Value="True" />
                                 </MultiDataTrigger.Conditions>
-                                <Setter Property="Background" Value="#26000000" />
-                                <Setter Property="BorderBrush" Value="#15FFFFFF" />
+                                <Setter Property="Background" Value="{DynamicResource ScrimBrush}" />
+                                <Setter Property="BorderBrush" Value="{DynamicResource StrokeBrush}" />
                                 <Setter Property="BorderThickness" Value="1" />
                                 <Setter Property="CornerRadius" Value="8" />
                                 <Setter Property="Padding" Value="4,2" />
@@ -921,7 +921,7 @@
                         <Grid Visibility="{Binding IsSize1x1, Converter={StaticResource BoolToVis}}" HorizontalAlignment="Center" VerticalAlignment="Center">
                             <Grid Width="28" Height="28" HorizontalAlignment="Center" VerticalAlignment="Center">
                                 <!-- CPU Track & Ring (Outer, Cyan) -->
-                                <Ellipse Width="28" Height="28" Stroke="#2038BDF8" StrokeThickness="2.2" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                <Ellipse Width="28" Height="28" Stroke="{DynamicResource AccentSoftBrush}" StrokeThickness="2.2" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                 <Ellipse Width="28" Height="28"
                                          Stroke="{DynamicResource AccentCyanBrush}"
                                          StrokeThickness="2.2"
@@ -935,7 +935,7 @@
                                 </Ellipse>
 
                                 <!-- RAM Track & Ring (Middle, Green) -->
-                                <Ellipse Width="21" Height="21" Stroke="#2010B981" StrokeThickness="2.2" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                <Ellipse Width="21" Height="21" Stroke="{DynamicResource SuccessSoftBrush}" StrokeThickness="2.2" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                 <Ellipse Width="21" Height="21"
                                          Stroke="{DynamicResource AccentGreenBrush}"
                                          StrokeThickness="2.2"
@@ -949,7 +949,7 @@
                                 </Ellipse>
 
                                 <!-- GPU Track & Ring (Inner, Purple) -->
-                                <Ellipse Width="14" Height="14" Stroke="#20A855F7" StrokeThickness="2.2" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                <Ellipse Width="14" Height="14" Stroke="{DynamicResource StrokeBrush}" StrokeThickness="2.2" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                 <Ellipse Width="14" Height="14"
                                          Stroke="{DynamicResource AccentPurpleBrush}"
                                          StrokeThickness="2.2"
@@ -972,7 +972,7 @@
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                 <!-- Micro-Rings -->
                                 <Grid Width="28" Height="28" Margin="0,0,6,0" VerticalAlignment="Center">
-                                    <Ellipse Width="28" Height="28" Stroke="#2038BDF8" StrokeThickness="2.2" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    <Ellipse Width="28" Height="28" Stroke="{DynamicResource AccentSoftBrush}" StrokeThickness="2.2" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                     <Ellipse Width="28" Height="28"
                                              Stroke="{DynamicResource AccentCyanBrush}"
                                              StrokeThickness="2.2"
@@ -985,7 +985,7 @@
                                         </Ellipse.RenderTransform>
                                     </Ellipse>
 
-                                    <Ellipse Width="21" Height="21" Stroke="#2010B981" StrokeThickness="2.2" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    <Ellipse Width="21" Height="21" Stroke="{DynamicResource SuccessSoftBrush}" StrokeThickness="2.2" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                     <Ellipse Width="21" Height="21"
                                              Stroke="{DynamicResource AccentGreenBrush}"
                                              StrokeThickness="2.2"
@@ -998,7 +998,7 @@
                                         </Ellipse.RenderTransform>
                                     </Ellipse>
 
-                                    <Ellipse Width="14" Height="14" Stroke="#20A855F7" StrokeThickness="2.2" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    <Ellipse Width="14" Height="14" Stroke="{DynamicResource StrokeBrush}" StrokeThickness="2.2" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                     <Ellipse Width="14" Height="14"
                                              Stroke="{DynamicResource AccentPurpleBrush}"
                                              StrokeThickness="2.2"
@@ -1036,7 +1036,7 @@
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                 <!-- Micro-Rings -->
                                 <Grid Width="28" Height="28" Margin="0,0,8,0" VerticalAlignment="Center">
-                                    <Ellipse Width="28" Height="28" Stroke="#2038BDF8" StrokeThickness="2.2" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    <Ellipse Width="28" Height="28" Stroke="{DynamicResource AccentSoftBrush}" StrokeThickness="2.2" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                     <Ellipse Width="28" Height="28"
                                              Stroke="{DynamicResource AccentCyanBrush}"
                                              StrokeThickness="2.2"
@@ -1049,7 +1049,7 @@
                                         </Ellipse.RenderTransform>
                                     </Ellipse>
 
-                                    <Ellipse Width="21" Height="21" Stroke="#2010B981" StrokeThickness="2.2" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    <Ellipse Width="21" Height="21" Stroke="{DynamicResource SuccessSoftBrush}" StrokeThickness="2.2" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                     <Ellipse Width="21" Height="21"
                                              Stroke="{DynamicResource AccentGreenBrush}"
                                              StrokeThickness="2.2"
@@ -1062,7 +1062,7 @@
                                         </Ellipse.RenderTransform>
                                     </Ellipse>
 
-                                    <Ellipse Width="14" Height="14" Stroke="#20A855F7" StrokeThickness="2.2" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    <Ellipse Width="14" Height="14" Stroke="{DynamicResource StrokeBrush}" StrokeThickness="2.2" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                     <Ellipse Width="14" Height="14"
                                              Stroke="{DynamicResource AccentPurpleBrush}"
                                              StrokeThickness="2.2"
@@ -1122,21 +1122,21 @@
                                     Command="{Binding DataContext.PlayPauseCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                     ToolTip="{Binding DataContext.MediaTitle, RelativeSource={RelativeSource AncestorType=Window}}">
                                 <Border Width="26" Height="26" CornerRadius="6" ClipToBounds="True"
-                                        BorderBrush="#25FFFFFF" BorderThickness="0.8">
+                                        BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="0.8">
                                     <Border.Background>
                                         <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                            <GradientStop Color="#FF833A" Offset="0.0" />
-                                            <GradientStop Color="#E63956" Offset="0.5" />
-                                            <GradientStop Color="#6C2BD9" Offset="1.0" />
+                                            <GradientStop Color="{DynamicResource BrandMediaStartColor}" Offset="0.0" />
+                                            <GradientStop Color="{DynamicResource BrandMediaMidColor}" Offset="0.5" />
+                                            <GradientStop Color="{DynamicResource BrandMediaEndColor}" Offset="1.0" />
                                         </LinearGradientBrush>
                                     </Border.Background>
                                     <Grid>
                                         <Image Source="{Binding DataContext.MediaThumbnail, RelativeSource={RelativeSource AncestorType=Window}}"
                                                Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality" />
                                         <Border Width="16" Height="16" CornerRadius="8"
-                                                Background="#99080C14" BorderBrush="#33FFFFFF" BorderThickness="0.6"
+                                                Background="{DynamicResource ScrimBrush}" BorderBrush="{DynamicResource StrokeStrongBrush}" BorderThickness="0.6"
                                                 HorizontalAlignment="Center" VerticalAlignment="Center">
-                                            <controls:Icon Size="10" Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="1,0,0,0">
+                                            <controls:Icon Size="10" Foreground="{DynamicResource TextOnAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="1,0,0,0">
                                                 <controls:Icon.Style>
                                                     <Style TargetType="controls:Icon">
                                                         <Setter Property="Kind" Value="play" />
@@ -1166,7 +1166,7 @@
                                 </Border.Background>
                             </Border>
                             <!-- 2. Overlay escuro translucido para contraste perfeito de leitura -->
-                            <Border CornerRadius="9.5" Background="#770A0E18" />
+                            <Border CornerRadius="9.5" Background="{DynamicResource ScrimBrush}" />
 
                             <!-- 3. Conteudo Principal: Thumbnail + Titulo/Canal ocupando 100% da largura restante -->
                             <Grid Margin="5,0" VerticalAlignment="Center">
@@ -1177,18 +1177,18 @@
 
                                 <!-- Thumbnail real a esquerda (CornerRadius 6) -->
                                 <Border Grid.Column="0" Width="22" Height="22" CornerRadius="6" ClipToBounds="True"
-                                        Margin="0,0,5,0" VerticalAlignment="Center" BorderBrush="#25FFFFFF" BorderThickness="0.8">
+                                        Margin="0,0,5,0" VerticalAlignment="Center" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="0.8">
                                     <Border.Background>
                                         <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                            <GradientStop Color="#FF833A" Offset="0.0" />
-                                            <GradientStop Color="#E63956" Offset="0.5" />
-                                            <GradientStop Color="#6C2BD9" Offset="1.0" />
+                                            <GradientStop Color="{DynamicResource BrandMediaStartColor}" Offset="0.0" />
+                                            <GradientStop Color="{DynamicResource BrandMediaMidColor}" Offset="0.5" />
+                                            <GradientStop Color="{DynamicResource BrandMediaEndColor}" Offset="1.0" />
                                         </LinearGradientBrush>
                                     </Border.Background>
                                     <Grid>
                                         <Image Source="{Binding DataContext.MediaThumbnail, RelativeSource={RelativeSource AncestorType=Window}}"
                                                Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality" />
-                                        <controls:Icon Kind="eighth-notes" Size="9" Foreground="#80FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        <controls:Icon Kind="eighth-notes" Size="9" Foreground="{DynamicResource TextOnMediaSecondaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                     </Grid>
                                 </Border>
 
@@ -1208,7 +1208,7 @@
                                                Margin="0,-1,0,1" />
                                     <!-- Mini barra de progresso horizontal fina -->
                                     <ProgressBar Style="{StaticResource MiniGaugeStyle}" Height="2" Value="48"
-                                                 Foreground="{DynamicResource AccentCyanBrush}" Background="#25FFFFFF" />
+                                                 Foreground="{DynamicResource AccentCyanBrush}" Background="{DynamicResource StrokeBrush}" />
                                 </StackPanel>
                             </Grid>
 
@@ -1219,9 +1219,9 @@
                                     Padding="14,0,4,0">
                                 <Border.Background>
                                     <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                        <GradientStop Color="#000A0E18" Offset="0.0" />
-                                        <GradientStop Color="#D90A0E18" Offset="0.45" />
-                                        <GradientStop Color="#F50A0E18" Offset="1.0" />
+                                        <GradientStop Color="{DynamicResource ScrimClearColor}" Offset="0.0" />
+                                        <GradientStop Color="{DynamicResource ScrimStrongColor}" Offset="0.45" />
+                                        <GradientStop Color="{DynamicResource ScrimStrongColor}" Offset="1.0" />
                                     </LinearGradientBrush>
                                 </Border.Background>
                                 <Border.Style>
@@ -1293,7 +1293,7 @@
                                 </Border.Background>
                             </Border>
                             <!-- 2. Overlay escuro translucido para contraste perfeito de leitura -->
-                            <Border CornerRadius="9.5" Background="#770A0E18" />
+                            <Border CornerRadius="9.5" Background="{DynamicResource ScrimBrush}" />
 
                             <!-- 3. Conteudo Principal: Thumbnail + Titulo/Canal ocupando 100% da largura restante -->
                             <Grid Margin="6,0" VerticalAlignment="Center">
@@ -1304,18 +1304,18 @@
 
                                 <!-- Thumbnail real a esquerda (CornerRadius 6) -->
                                 <Border Grid.Column="0" Width="26" Height="26" CornerRadius="6" ClipToBounds="True"
-                                        Margin="0,0,6,0" VerticalAlignment="Center" BorderBrush="#30FFFFFF" BorderThickness="0.8">
+                                        Margin="0,0,6,0" VerticalAlignment="Center" BorderBrush="{DynamicResource StrokeStrongBrush}" BorderThickness="0.8">
                                     <Border.Background>
                                         <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                            <GradientStop Color="#FF833A" Offset="0.0" />
-                                            <GradientStop Color="#E63956" Offset="0.5" />
-                                            <GradientStop Color="#6C2BD9" Offset="1.0" />
+                                            <GradientStop Color="{DynamicResource BrandMediaStartColor}" Offset="0.0" />
+                                            <GradientStop Color="{DynamicResource BrandMediaMidColor}" Offset="0.5" />
+                                            <GradientStop Color="{DynamicResource BrandMediaEndColor}" Offset="1.0" />
                                         </LinearGradientBrush>
                                     </Border.Background>
                                     <Grid>
                                         <Image Source="{Binding DataContext.MediaThumbnail, RelativeSource={RelativeSource AncestorType=Window}}"
                                                Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality" />
-                                        <controls:Icon Kind="eighth-notes" Size="12" Foreground="#80FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        <controls:Icon Kind="eighth-notes" Size="12" Foreground="{DynamicResource TextOnMediaSecondaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                     </Grid>
                                 </Border>
 
@@ -1335,7 +1335,7 @@
                                                Margin="0,-1,0,2" />
                                     <!-- Mini barra de progresso horizontal fina -->
                                     <ProgressBar Style="{StaticResource MiniGaugeStyle}" Height="2" Value="52"
-                                                 Foreground="{DynamicResource AccentCyanBrush}" Background="#25FFFFFF" />
+                                                 Foreground="{DynamicResource AccentCyanBrush}" Background="{DynamicResource StrokeBrush}" />
                                 </StackPanel>
                             </Grid>
 
@@ -1346,9 +1346,9 @@
                                     Padding="18,0,5,0">
                                 <Border.Background>
                                     <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                        <GradientStop Color="#000A0E18" Offset="0.0" />
-                                        <GradientStop Color="#CC0A0E18" Offset="0.28" />
-                                        <GradientStop Color="#F50A0E18" Offset="1.0" />
+                                        <GradientStop Color="{DynamicResource ScrimClearColor}" Offset="0.0" />
+                                        <GradientStop Color="{DynamicResource ScrimStrongColor}" Offset="0.28" />
+                                        <GradientStop Color="{DynamicResource ScrimStrongColor}" Offset="1.0" />
                                     </LinearGradientBrush>
                                 </Border.Background>
                                 <Border.Style>
@@ -1442,7 +1442,7 @@
                                                        Stretch="UniformToFill" />
                                         </Border.Background>
                                     </Border>
-                                    <Border Width="10" Height="10" CornerRadius="5" Background="#DD101826"
+                                    <Border Width="10" Height="10" CornerRadius="5" Background="{DynamicResource ScrimStrongBrush}"
                                             HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-1,-1">
                                         <controls:Icon Kind="play" Size="7" Foreground="{DynamicResource AccentCyanBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                     </Border>
@@ -1464,7 +1464,7 @@
                                                        RenderOptions.BitmapScalingMode="HighQuality" />
                                         </Border.Background>
                                     </Border>
-                                    <Border CornerRadius="9.5" Background="#660A0E18" />
+                                    <Border CornerRadius="9.5" Background="{DynamicResource ScrimBrush}" />
                                     <Grid Margin="6,0" VerticalAlignment="Center">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="Auto" />
@@ -1507,7 +1507,7 @@
                                                        RenderOptions.BitmapScalingMode="HighQuality" />
                                         </Border.Background>
                                     </Border>
-                                    <Border CornerRadius="9.5" Background="#550A0E18" />
+                                    <Border CornerRadius="9.5" Background="{DynamicResource ScrimBrush}" />
                                     <Grid Margin="6,0" VerticalAlignment="Center">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="Auto" />
@@ -1635,7 +1635,7 @@
                                                        RenderOptions.BitmapScalingMode="HighQuality" Stretch="UniformToFill" />
                                         </Border.Background>
                                     </Border>
-                                    <Border CornerRadius="3" Background="#DD101826" Padding="2,0.5"
+                                    <Border CornerRadius="3" Background="{DynamicResource ScrimStrongBrush}" Padding="2,0.5"
                                             HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-2,-2">
                                         <TextBlock Text="{Binding DataContext.SteamDownloadStatusText, RelativeSource={RelativeSource AncestorType=Window}}"
                                                    FontSize="7" FontWeight="Bold" Foreground="{DynamicResource AccentCyanBrush}" />
@@ -1729,7 +1729,7 @@
                                                        RenderOptions.BitmapScalingMode="HighQuality" Stretch="UniformToFill" />
                                         </Border.Background>
                                     </Border>
-                                    <Ellipse Width="6" Height="6" Fill="#2ECC71" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,1,1" />
+                                    <Ellipse Width="6" Height="6" Fill="{DynamicResource SuccessBrush}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,1,1" />
                                 </Grid>
                             </Button>
                         </Grid>
@@ -1757,7 +1757,7 @@
                                                    Foreground="{DynamicResource TextPrimaryBrush}" />
                                         <TextBlock Text="{Binding DataContext.SteamSessionStatusText, RelativeSource={RelativeSource AncestorType=Window}}"
                                                    FontSize="8" TextTrimming="CharacterEllipsis"
-                                                   Foreground="#2ECC71" />
+                                                   Foreground="{DynamicResource SuccessBrush}" />
                                     </StackPanel>
                                 </Grid>
                             </Button>
@@ -1786,7 +1786,7 @@
                                                    Foreground="{DynamicResource TextPrimaryBrush}" />
                                         <TextBlock Text="{Binding DataContext.SteamSessionStatusText, RelativeSource={RelativeSource AncestorType=Window}}"
                                                    FontSize="8.5" TextTrimming="CharacterEllipsis"
-                                                   Foreground="#2ECC71" />
+                                                   Foreground="{DynamicResource SuccessBrush}" />
                                     </StackPanel>
                                 </Grid>
                             </Button>
@@ -1976,7 +1976,7 @@
                                         </Path.Style>
                                     </Path>
                                     <!-- Online Active Dot -->
-                                    <Ellipse Width="6" Height="6" Fill="#2ECC71" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-1,-1" />
+                                    <Ellipse Width="6" Height="6" Fill="{DynamicResource SuccessBrush}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-1,-1" />
                                 </Grid>
                             </Button>
                         </Grid>
@@ -2047,8 +2047,8 @@
                                     ToolTip="{Binding DataContext.DiscordVoiceStatusText, RelativeSource={RelativeSource AncestorType=Window}}"
                                     Width="36" Height="34">
                                 <Grid Width="26" Height="26">
-                                    <controls:Icon Kind="headphones" Size="17" Foreground="#2ECC71" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                    <Ellipse Width="5" Height="5" Fill="#2ECC71" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,1,1" />
+                                    <controls:Icon Kind="headphones" Size="17" Foreground="{DynamicResource SuccessBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    <Ellipse Width="5" Height="5" Fill="{DynamicResource SuccessBrush}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,1,1" />
                                 </Grid>
                             </Button>
                         </Grid>
@@ -2064,9 +2064,9 @@
                                         <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
-                                    <controls:Icon Kind="headphones" Size="16" Grid.Column="0" Foreground="#2ECC71" Margin="0,0,5,0" VerticalAlignment="Center" />
+                                    <controls:Icon Kind="headphones" Size="16" Grid.Column="0" Foreground="{DynamicResource SuccessBrush}" Margin="0,0,5,0" VerticalAlignment="Center" />
                                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                        <TextBlock Text="EM CALL" FontSize="7" FontWeight="Bold" Foreground="#2ECC71" />
+                                        <TextBlock Text="EM CALL" FontSize="7" FontWeight="Bold" Foreground="{DynamicResource SuccessBrush}" />
                                         <TextBlock Text="{Binding DataContext.DiscordVoiceDurationText, RelativeSource={RelativeSource AncestorType=Window}}"
                                                    FontSize="9" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
                                     </StackPanel>
@@ -2085,9 +2085,9 @@
                                         ToolTip="{Binding DataContext.DiscordVoiceStatusText, RelativeSource={RelativeSource AncestorType=Window}}"
                                         Padding="4,2" HorizontalContentAlignment="Left">
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                        <controls:Icon Kind="headphones" Size="16" Foreground="#2ECC71" Margin="0,0,5,0" VerticalAlignment="Center" />
+                                        <controls:Icon Kind="headphones" Size="16" Foreground="{DynamicResource SuccessBrush}" Margin="0,0,5,0" VerticalAlignment="Center" />
                                         <StackPanel VerticalAlignment="Center">
-                                            <TextBlock Text="CHAMADA" FontSize="7" FontWeight="Bold" Foreground="#2ECC71" />
+                                            <TextBlock Text="CHAMADA" FontSize="7" FontWeight="Bold" Foreground="{DynamicResource SuccessBrush}" />
                                             <TextBlock Text="{Binding DataContext.DiscordVoiceStatusText, RelativeSource={RelativeSource AncestorType=Window}}"
                                                        FontSize="8" FontWeight="SemiBold" MaxWidth="62" TextTrimming="CharacterEllipsis"
                                                        Foreground="{DynamicResource TextPrimaryBrush}" />
@@ -2098,7 +2098,7 @@
                                         Command="{Binding DataContext.DisconnectDiscordVoiceCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                         ToolTip="Desconectar da chamada de voz"
                                         Width="26" Height="26" Margin="3,0,0,0">
-                                    <controls:Icon Kind="phone-off" Size="14" Foreground="#ED4245" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    <controls:Icon Kind="phone-off" Size="14" Foreground="{DynamicResource DangerBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                 </Button>
                             </Grid>
                         </Grid>
@@ -2120,7 +2120,7 @@
                                             <Style.Triggers>
                                                 <DataTrigger Binding="{Binding DataContext.IsDiscordMuted, RelativeSource={RelativeSource AncestorType=Window}}" Value="True">
                                                     <Setter Property="Kind" Value="mic-off" />
-                                                    <Setter Property="Foreground" Value="#ED4245" />
+                                                    <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
                                                 </DataTrigger>
                                             </Style.Triggers>
                                         </Style>
@@ -2143,7 +2143,7 @@
                                                 <Style.Triggers>
                                                     <DataTrigger Binding="{Binding DataContext.IsDiscordMuted, RelativeSource={RelativeSource AncestorType=Window}}" Value="True">
                                                         <Setter Property="Kind" Value="mic-off" />
-                                                        <Setter Property="Foreground" Value="#ED4245" />
+                                                        <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
                                                     </DataTrigger>
                                                 </Style.Triggers>
                                             </Style>
@@ -2161,7 +2161,7 @@
                                                 <Setter Property="Foreground" Value="{DynamicResource AccentCyanBrush}" />
                                                 <Style.Triggers>
                                                     <DataTrigger Binding="{Binding DataContext.IsDiscordDeafened, RelativeSource={RelativeSource AncestorType=Window}}" Value="True">
-                                                        <Setter Property="Foreground" Value="#ED4245" />
+                                                        <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
                                                     </DataTrigger>
                                                 </Style.Triggers>
                                             </Style>
@@ -2185,7 +2185,7 @@
                                                 <Style.Triggers>
                                                     <DataTrigger Binding="{Binding DataContext.IsDiscordMuted, RelativeSource={RelativeSource AncestorType=Window}}" Value="True">
                                                         <Setter Property="Kind" Value="mic-off" />
-                                                        <Setter Property="Foreground" Value="#ED4245" />
+                                                        <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
                                                     </DataTrigger>
                                                 </Style.Triggers>
                                             </Style>
@@ -2203,7 +2203,7 @@
                                                 <Setter Property="Foreground" Value="{DynamicResource AccentCyanBrush}" />
                                                 <Style.Triggers>
                                                     <DataTrigger Binding="{Binding DataContext.IsDiscordDeafened, RelativeSource={RelativeSource AncestorType=Window}}" Value="True">
-                                                        <Setter Property="Foreground" Value="#ED4245" />
+                                                        <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
                                                     </DataTrigger>
                                                 </Style.Triggers>
                                             </Style>
@@ -2214,7 +2214,7 @@
                                         Command="{Binding DataContext.DisconnectDiscordVoiceCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                         ToolTip="Desconectar voz"
                                         Width="36" Height="30">
-                                    <controls:Icon Kind="phone-off" Size="14" Foreground="#ED4245" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    <controls:Icon Kind="phone-off" Size="14" Foreground="{DynamicResource DangerBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                 </Button>
                             </StackPanel>
                         </Grid>
@@ -2231,7 +2231,7 @@
                                 <Grid Width="26" Height="26">
                                     <controls:Icon Kind="message-square" Size="16" Foreground="{DynamicResource AccentCyanBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                     <!-- Red Mention Badge -->
-                                    <Border Background="#ED4245" CornerRadius="5" Padding="2.5,0.5"
+                                    <Border Background="{DynamicResource DangerBrush}" CornerRadius="5" Padding="2.5,0.5"
                                             HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,0,-2,-1">
                                         <Border.Style>
                                             <Style TargetType="Border">
@@ -2269,12 +2269,12 @@
                                         </Border.Background>
                                     </Border>
                                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                        <TextBlock Text="MENÇÕES" FontSize="7" FontWeight="Bold" Foreground="#ED4245" />
+                                        <TextBlock Text="MENÇÕES" FontSize="7" FontWeight="Bold" Foreground="{DynamicResource DangerBrush}" />
                                         <TextBlock Text="{Binding DataContext.DiscordMentionBadgeText, StringFormat='{}{0} novas', RelativeSource={RelativeSource AncestorType=Window}}"
                                                    FontSize="8.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
                                                    Foreground="{DynamicResource TextPrimaryBrush}" />
                                     </StackPanel>
-                                    <Border Grid.Column="2" Background="#ED4245" CornerRadius="7" Padding="5,1" VerticalAlignment="Center">
+                                    <Border Grid.Column="2" Background="{DynamicResource DangerBrush}" CornerRadius="7" Padding="5,1" VerticalAlignment="Center">
                                         <Border.Style>
                                             <Style TargetType="Border">
                                                 <Setter Property="Visibility" Value="Collapsed" />
@@ -2311,12 +2311,12 @@
                                         </Border.Background>
                                     </Border>
                                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                        <TextBlock Text="MENÇÕES &amp; DMs" FontSize="7" FontWeight="Bold" Foreground="#ED4245" />
+                                        <TextBlock Text="MENÇÕES &amp; DMs" FontSize="7" FontWeight="Bold" Foreground="{DynamicResource DangerBrush}" />
                                         <TextBlock Text="{Binding DataContext.DiscordMentionBadgeText, StringFormat='{}{0} não lidas', RelativeSource={RelativeSource AncestorType=Window}}"
                                                    FontSize="9" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
                                                    Foreground="{DynamicResource TextPrimaryBrush}" />
                                     </StackPanel>
-                                    <Border Grid.Column="2" Background="#ED4245" CornerRadius="8" Padding="6,2" VerticalAlignment="Center">
+                                    <Border Grid.Column="2" Background="{DynamicResource DangerBrush}" CornerRadius="8" Padding="6,2" VerticalAlignment="Center">
                                         <TextBlock Text="{Binding DataContext.DiscordMentionBadgeText, RelativeSource={RelativeSource AncestorType=Window}}"
                                                    FontSize="8.5" FontWeight="Bold" Foreground="White" />
                                     </Border>
@@ -2333,7 +2333,7 @@
                                     Command="{Binding DataContext.FocusDiscordCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                     ToolTip="Canal em foco"
                                     Width="36" Height="34">
-                                <Border Width="26" Height="26" CornerRadius="13" Background="#5865F2">
+                                <Border Width="26" Height="26" CornerRadius="13" Background="{DynamicResource BrandDiscordBrush}">
                                     <TextBlock Text="{Binding DataContext.DiscordServerInitials, RelativeSource={RelativeSource AncestorType=Window}}"
                                                FontSize="9.5" FontWeight="Bold" Foreground="White"
                                                HorizontalAlignment="Center" VerticalAlignment="Center" />
@@ -2352,7 +2352,7 @@
                                         <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
-                                    <Border Grid.Column="0" Width="22" Height="22" CornerRadius="11" Background="#5865F2" Margin="0,0,5,0">
+                                    <Border Grid.Column="0" Width="22" Height="22" CornerRadius="11" Background="{DynamicResource BrandDiscordBrush}" Margin="0,0,5,0">
                                         <TextBlock Text="{Binding DataContext.DiscordServerInitials, RelativeSource={RelativeSource AncestorType=Window}}"
                                                    FontSize="8.5" FontWeight="Bold" Foreground="White"
                                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
@@ -2380,7 +2380,7 @@
                                         <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
-                                    <Border Grid.Column="0" Width="24" Height="24" CornerRadius="12" Background="#5865F2" Margin="0,0,6,0">
+                                    <Border Grid.Column="0" Width="24" Height="24" CornerRadius="12" Background="{DynamicResource BrandDiscordBrush}" Margin="0,0,6,0">
                                         <TextBlock Text="{Binding DataContext.DiscordServerInitials, RelativeSource={RelativeSource AncestorType=Window}}"
                                                    FontSize="9.5" FontWeight="Bold" Foreground="White"
                                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
@@ -2572,7 +2572,7 @@
                                         <TextBlock Text="{Binding DataContext.CalendarDayOfWeekShort, RelativeSource={RelativeSource AncestorType=Window}}"
                                                    FontSize="7"
                                                    FontWeight="Bold"
-                                                   Foreground="#FFFFFF"
+                                                   Foreground="{DynamicResource TextOnAccentBrush}"
                                                    HorizontalAlignment="Center"
                                                    VerticalAlignment="Center" />
                                     </Border>
@@ -2608,7 +2608,7 @@
                                             <TextBlock Text="{Binding DataContext.CalendarDayOfWeekShort, RelativeSource={RelativeSource AncestorType=Window}}"
                                                        FontSize="6.5"
                                                        FontWeight="Bold"
-                                                       Foreground="#FFFFFF"
+                                                       Foreground="{DynamicResource TextOnAccentBrush}"
                                                        HorizontalAlignment="Center"
                                                        VerticalAlignment="Center" />
                                         </Border>
@@ -2654,7 +2654,7 @@
                                             <TextBlock Text="{Binding DataContext.CalendarDayOfWeekShort, RelativeSource={RelativeSource AncestorType=Window}}"
                                                        FontSize="7"
                                                        FontWeight="Bold"
-                                                       Foreground="#FFFFFF"
+                                                       Foreground="{DynamicResource TextOnAccentBrush}"
                                                        HorizontalAlignment="Center"
                                                        VerticalAlignment="Center" />
                                         </Border>
@@ -3040,7 +3040,7 @@
                               Width="15" Height="15"
                               Fill="{DynamicResource AccentCyanBrush}">
                             <Path.Effect>
-                                <DropShadowEffect BlurRadius="6" ShadowDepth="0" Color="#0078D4" Opacity="0.45" />
+                                <DropShadowEffect BlurRadius="6" ShadowDepth="0" Color="{DynamicResource BrandWindowsColor}" Opacity="0.45" />
                             </Path.Effect>
                         </Path>
                     </Grid>
@@ -3173,8 +3173,8 @@
                                         <ControlTemplate.Triggers>
                                             <!-- Elegant glass capsule on white/light wallpapers when bar is transparent -->
                                             <DataTrigger Binding="{Binding IsBarTransparent}" Value="True">
-                                                <Setter TargetName="ClusterBorder" Property="Background" Value="#22000000" />
-                                                <Setter TargetName="ClusterBorder" Property="BorderBrush" Value="#15FFFFFF" />
+                                                <Setter TargetName="ClusterBorder" Property="Background" Value="{DynamicResource PillActiveBrush}" />
+                                                <Setter TargetName="ClusterBorder" Property="BorderBrush" Value="{DynamicResource StrokeBrush}" />
                                                 <Setter TargetName="ClusterBorder" Property="BorderThickness" Value="1" />
                                             </DataTrigger>
                                             <Trigger Property="IsMouseOver" Value="True">
@@ -3256,7 +3256,7 @@
                 VerticalAlignment="Top"
                 HorizontalAlignment="Stretch"
                 Cursor="SizeNS"
-                Background="#01FFFFFF"
+                Background="{DynamicResource HitTestBrush}"
                 ToolTip="Arraste para redimensionar a altura da Dock (ou use Ctrl + Scroll do mouse)"
                 MouseLeftButtonDown="ResizeGrip_MouseLeftButtonDown"
                 MouseMove="ResizeGrip_MouseMove"

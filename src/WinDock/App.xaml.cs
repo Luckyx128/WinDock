@@ -56,7 +56,12 @@ public partial class App : System.Windows.Application
         {
             IsSnapshotMode = true;
             _isSecondaryInstance = true; // OnExit: skip save/restore paths
-            Snapshots.SnapshotRenderer.Run(e.Args[snapshotArg + 1], e.Args.Contains("--edit-mode"));
+            string? ArgAfter(string name)
+            {
+                int i = Array.IndexOf(e.Args, name);
+                return i >= 0 && i + 1 < e.Args.Length ? e.Args[i + 1] : null;
+            }
+            Snapshots.SnapshotRenderer.Run(e.Args[snapshotArg + 1], e.Args.Contains("--edit-mode"), ArgAfter("--theme"), ArgAfter("--accent"));
             return;
         }
 

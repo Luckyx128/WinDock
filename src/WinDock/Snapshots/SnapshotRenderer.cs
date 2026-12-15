@@ -26,7 +26,7 @@ namespace WinDock.Snapshots;
 /// </summary>
 public static class SnapshotRenderer
 {
-    public static void Run(string outputDir, bool widgetEditMode)
+    public static void Run(string outputDir, bool widgetEditMode, string? themeId = null, string? accentHex = null)
     {
         Directory.CreateDirectory(outputDir);
         try
@@ -46,6 +46,15 @@ public static class SnapshotRenderer
                 recycleBinService: new RecycleBinService(),
                 weatherService: new WeatherService(),
                 pomodoroService: new PomodoroService());
+
+            // Optional theme/accent preview (in memory only: snapshot mode never saves settings).
+            var theme = vm.AvailableThemes.FirstOrDefault(t => string.Equals(t.Id, themeId, StringComparison.OrdinalIgnoreCase));
+            if (theme != null) vm.CurrentTheme = theme;
+            if (!string.IsNullOrWhiteSpace(accentHex))
+            {
+                var color = (Color)System.Windows.Media.ColorConverter.ConvertFromString(accentHex);
+                vm.CurrentAccent = vm.AvailableAccents.FirstOrDefault(a => a.Color == color) ?? vm.CurrentAccent;
+            }
 
             Pump(2500); // let telemetry, weather and Steam posters arrive
 

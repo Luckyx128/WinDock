@@ -1135,7 +1135,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         // Initialize Themes & Accents
         InitializeThemesAndAccents();
         _currentTheme = AvailableThemes[0];
-        _currentAccent = AvailableAccents[0];
+        _currentAccent = AvailableAccents.FirstOrDefault(a => a.Color == _currentTheme.DefaultAccent) ?? AvailableAccents[0];
 
         // Clean Dock initialization: no fake emoji shortcuts & all dock widgets IsVisible = false by default!
         InitializeCleanPinnedShortcuts();
@@ -1214,8 +1214,24 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
 
         AvailableThemes.Add(new ThemePreset
         {
+            Id = "grafite",
+            Name = "Grafite",
+            Description = "Grafite neutro, contornos finos e destaque azul (estilo Maestri)",
+            BarBackgroundColor = (Color)ColorConverter.ConvertFromString("#18181B"),
+            BarBorderColor = (Color)ColorConverter.ConvertFromString("#2A2A2E"),
+            PillBackgroundColor = (Color)ColorConverter.ConvertFromString("#1F1F23"),
+            PillHoverColor = (Color)ColorConverter.ConvertFromString("#2A2A2F"),
+            PillActiveColor = (Color)ColorConverter.ConvertFromString("#323238"),
+            WindowBackgroundColor = (Color)ColorConverter.ConvertFromString("#141416"),
+            WindowCardColor = (Color)ColorConverter.ConvertFromString("#1C1C1F"),
+            WindowBorderColor = (Color)ColorConverter.ConvertFromString("#2C2C31"),
+            DefaultAccent = (Color)ColorConverter.ConvertFromString("#3B82F6")
+        });
+
+        AvailableThemes.Add(new ThemePreset
+        {
             Id = "dark_glass",
-            Name = "Dark Glass (Padrão)",
+            Name = "Dark Glass",
             Description = "Fundo escuro profundo com blur e reflexos sutis",
             BarBackgroundColor = (Color)ColorConverter.ConvertFromString("#111318"),
             BarBorderColor = (Color)ColorConverter.ConvertFromString("#223344"),
@@ -3268,6 +3284,14 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             res["AccentColorBrush"] = new SolidColorBrush(accent);
             res["AccentCyanBrush"] = new SolidColorBrush(accent);
 
+            // Design tokens (Themes/Tokens.xaml) derived from the theme: surfaces and the soft accent.
+            res["AccentColor"] = accent;
+            res["AccentSoftBrush"] = new SolidColorBrush(Color.FromArgb(0x26, accent.R, accent.G, accent.B));
+            res["SurfaceBrush"] = new SolidColorBrush(theme.WindowCardColor);
+            res["SurfaceRaisedBrush"] = new SolidColorBrush(Blend(theme.WindowCardColor, Colors.White, 0.05));
+            res["SurfaceSunkenBrush"] = new SolidColorBrush(Blend(theme.WindowBackgroundColor, theme.WindowCardColor, 0.35));
+            res["SurfaceOverlayBrush"] = new SolidColorBrush(Color.FromArgb(0xE6, theme.WindowCardColor.R, theme.WindowCardColor.G, theme.WindowCardColor.B));
+
             UpdateBarTransparencyResources();
         }
         catch
@@ -3275,6 +3299,11 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             // Ignore resource update issues during shutdown
         }
     }
+
+    private static Color Blend(Color a, Color b, double t) => Color.FromRgb(
+        (byte)Math.Round(a.R + (b.R - a.R) * t),
+        (byte)Math.Round(a.G + (b.G - a.G) * t),
+        (byte)Math.Round(a.B + (b.B - a.B) * t));
 
     public void UpdateBarTransparencyResources()
     {

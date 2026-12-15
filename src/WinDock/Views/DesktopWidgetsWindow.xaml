@@ -38,7 +38,7 @@
             <Setter Property="CornerRadius" Value="14" />
             <Setter Property="Effect">
                 <Setter.Value>
-                    <DropShadowEffect BlurRadius="18" ShadowDepth="4" Direction="270" Color="#000000" Opacity="0.45" />
+                    <DropShadowEffect BlurRadius="18" ShadowDepth="4" Direction="270" Color="{DynamicResource ShadowColor}" Opacity="0.45" />
                 </Setter.Value>
             </Setter>
         </Style>
@@ -99,7 +99,7 @@
             <Setter Property="Height" Value="6" />
             <Setter Property="Minimum" Value="0" />
             <Setter Property="Maximum" Value="100" />
-            <Setter Property="Background" Value="#24FFFFFF" />
+            <Setter Property="Background" Value="{DynamicResource StrokeBrush}" />
             <Setter Property="BorderThickness" Value="0" />
             <Setter Property="Template">
                 <Setter.Value>
@@ -148,7 +148,7 @@
                                 <Border CornerRadius="8" ClipToBounds="True">
                                     <Grid>
                                         <!-- Fallback placeholder se CoverImage for nula -->
-                                        <Border Background="#161B26">
+                                        <Border Background="{DynamicResource SurfaceBrush}">
                                             <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="6">
                                                 <controls:Icon Kind="gamepad-2" Size="29" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center" Opacity="0.4" Margin="0,0,0,4" />
                                                 <TextBlock Text="{Binding Name}"
@@ -174,15 +174,15 @@
                                         IsHitTestVisible="False">
                                     <Border.Background>
                                         <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                            <GradientStop Color="#00000000" Offset="0.0" />
-                                            <GradientStop Color="#B0090D14" Offset="0.35" />
-                                            <GradientStop Color="#E6090D14" Offset="1.0" />
+                                            <GradientStop Color="{DynamicResource ScrimClearColor}" Offset="0.0" />
+                                            <GradientStop Color="{DynamicResource ScrimColor}" Offset="0.35" />
+                                            <GradientStop Color="{DynamicResource ScrimStrongColor}" Offset="1.0" />
                                         </LinearGradientBrush>
                                     </Border.Background>
                                     <TextBlock Text="{Binding Name}"
                                                FontSize="10"
                                                FontWeight="SemiBold"
-                                               Foreground="#F8FAFC"
+                                               Foreground="{DynamicResource TextPrimaryBrush}"
                                                TextTrimming="CharacterEllipsis"
                                                VerticalAlignment="Bottom"
                                                Margin="7,0,7,7" />
@@ -193,7 +193,7 @@
                                         Width="38"
                                         Height="38"
                                         CornerRadius="19"
-                                        Background="#D0111318"
+                                        Background="{DynamicResource SurfaceOverlayBrush}"
                                         BorderBrush="{DynamicResource AccentGreenBrush}"
                                         BorderThickness="1.5"
                                         HorizontalAlignment="Center"
@@ -304,7 +304,7 @@
                             <!-- Minor 20px grid lines (Snap-to-Grid interval) -->
                             <GeometryDrawing>
                                 <GeometryDrawing.Pen>
-                                    <Pen Brush="#1838BDF8" Thickness="0.6">
+                                    <Pen Brush="{DynamicResource AccentSoftBrush}" Thickness="0.6">
                                         <Pen.DashStyle>
                                             <DashStyle Dashes="2 2" />
                                         </Pen.DashStyle>
@@ -326,7 +326,7 @@
                             <!-- Major 100px grid lines -->
                             <GeometryDrawing>
                                 <GeometryDrawing.Pen>
-                                    <Pen Brush="#3238BDF8" Thickness="1" />
+                                    <Pen Brush="{DynamicResource AccentSoftBrush}" Thickness="1" />
                                 </GeometryDrawing.Pen>
                                 <GeometryDrawing.Geometry>
                                     <GeometryGroup>
@@ -406,7 +406,7 @@
                         <!-- Concentric Circular Rings Display (CPU / RAM / GPU) -->
                         <Grid Grid.Column="0" Width="102" Height="102" Margin="0,0,16,0" VerticalAlignment="Center" HorizontalAlignment="Center">
                             <!-- CPU Track (Outer) -->
-                            <Ellipse Width="96" Height="96" Stroke="#1838BDF8" StrokeThickness="5.5" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            <Ellipse Width="96" Height="96" Stroke="{DynamicResource AccentSoftBrush}" StrokeThickness="5.5" HorizontalAlignment="Center" VerticalAlignment="Center" />
                             <!-- CPU Progress (Outer, Cyan) -->
                             <Ellipse Width="96" Height="96"
                                      Stroke="{DynamicResource AccentCyanBrush}"
@@ -421,7 +421,7 @@
                             </Ellipse>
 
                             <!-- RAM Track (Middle) -->
-                            <Ellipse Width="78" Height="78" Stroke="#1810B981" StrokeThickness="5.5" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            <Ellipse Width="78" Height="78" Stroke="{DynamicResource SuccessSoftBrush}" StrokeThickness="5.5" HorizontalAlignment="Center" VerticalAlignment="Center" />
                             <!-- RAM Progress (Middle, Neon Green) -->
                             <Ellipse Width="78" Height="78"
                                      Stroke="{DynamicResource AccentGreenBrush}"
@@ -436,7 +436,7 @@
                             </Ellipse>
 
                             <!-- GPU Track (Inner) -->
-                            <Ellipse Width="60" Height="60" Stroke="#18A855F7" StrokeThickness="5.5" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            <Ellipse Width="60" Height="60" Stroke="{DynamicResource StrokeBrush}" StrokeThickness="5.5" HorizontalAlignment="Center" VerticalAlignment="Center" />
                             <!-- GPU Progress (Inner, Purple / Magenta) -->
                             <Ellipse Width="60" Height="60"
                                      Stroke="{DynamicResource AccentPurpleBrush}"
@@ -561,7 +561,7 @@
                         </Border.Background>
                     </Border>
                     <!-- Overlay escuro translúcido para contraste de leitura -->
-                    <Border CornerRadius="12" Background="#770A0E18" />
+                    <Border CornerRadius="12" Background="{DynamicResource ScrimBrush}" />
 
                     <!-- Conteúdo do Card -->
                     <StackPanel Margin="14">
@@ -579,10 +579,10 @@
                             <Border Grid.Column="1" CornerRadius="5" Padding="6,2">
                                 <Border.Style>
                                     <Style TargetType="Border">
-                                        <Setter Property="Background" Value="#2838BDF8" />
+                                        <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
                                         <Style.Triggers>
                                             <DataTrigger Binding="{Binding IsYouTubeActive}" Value="True">
-                                                <Setter Property="Background" Value="#D9EF4444" />
+                                                <Setter Property="Background" Value="{DynamicResource DangerBrush}" />
                                             </DataTrigger>
                                         </Style.Triggers>
                                     </Style>
@@ -881,7 +881,7 @@
                         </StackPanel>
 
                         <Border Grid.Column="1"
-                                Background="#28A855F7"
+                                Background="{DynamicResource StrokeBrush}"
                                 CornerRadius="5"
                                 Padding="6,2">
                             <TextBlock Text="{Binding AiActiveModelSummary}"
@@ -918,7 +918,7 @@
                     <ItemsControl ItemsSource="{Binding AiProviders}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Border Background="#12FFFFFF"
+                                <Border Background="{DynamicResource StrokeBrush}"
                                         CornerRadius="6"
                                         Padding="8,4"
                                         Margin="0,0,0,4">
@@ -1037,7 +1037,7 @@
                         <Grid Grid.Column="0" Margin="0,0,16,0" VerticalAlignment="Center">
                             <Border CornerRadius="10" Background="{DynamicResource PillBackgroundBrush}" IsHitTestVisible="False">
                                 <Border.Effect>
-                                    <DropShadowEffect BlurRadius="8" ShadowDepth="2" Direction="270" Color="#000000" Opacity="0.35" />
+                                    <DropShadowEffect BlurRadius="8" ShadowDepth="2" Direction="270" Color="{DynamicResource ShadowColor}" Opacity="0.35" />
                                 </Border.Effect>
                             </Border>
                             <Border Width="84" Height="86"
@@ -1055,12 +1055,12 @@
                                     <Border Grid.Row="0" Background="{DynamicResource AccentColorBrush}">
                                         <Grid>
                                             <!-- Ilhoses / anéis decorativos da folhinha -->
-                                            <Ellipse Width="4" Height="4" Fill="#50FFFFFF" HorizontalAlignment="Left" Margin="10,0,0,0" VerticalAlignment="Center" />
-                                            <Ellipse Width="4" Height="4" Fill="#50FFFFFF" HorizontalAlignment="Right" Margin="0,0,10,0" VerticalAlignment="Center" />
+                                            <Ellipse Width="4" Height="4" Fill="{DynamicResource TextOnMediaSecondaryBrush}" HorizontalAlignment="Left" Margin="10,0,0,0" VerticalAlignment="Center" />
+                                            <Ellipse Width="4" Height="4" Fill="{DynamicResource TextOnMediaSecondaryBrush}" HorizontalAlignment="Right" Margin="0,0,10,0" VerticalAlignment="Center" />
                                             <TextBlock Text="{Binding CalendarMonthShort}"
                                                        FontSize="10"
                                                        FontWeight="Bold"
-                                                       Foreground="#FFFFFF"
+                                                       Foreground="{DynamicResource TextOnAccentBrush}"
                                                        HorizontalAlignment="Center"
                                                        VerticalAlignment="Center" />
                                         </Grid>
@@ -1175,8 +1175,8 @@
                         <!-- Ícone do Clima Vetorial Grande + Temperatura -->
                         <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,16,0">
                             <Border Width="56" Height="56" CornerRadius="12"
-                                    Background="#1838BDF8"
-                                    BorderBrush="#3038BDF8"
+                                    Background="{DynamicResource AccentSoftBrush}"
+                                    BorderBrush="{DynamicResource AccentSoftBrush}"
                                     BorderThickness="1"
                                     Margin="0,0,12,0"
                                     VerticalAlignment="Center">
@@ -1448,12 +1448,12 @@
               Margin="0,24,0,0"
               Visibility="{Binding IsDesktopWidgetEditMode, Converter={StaticResource BoolToVis}}">
             <!-- Sombra em camada separada (Effect no Border da barra borrava os textos dela) -->
-            <Border Background="#EB0D1117" CornerRadius="14" IsHitTestVisible="False">
+            <Border Background="{DynamicResource SurfaceOverlayBrush}" CornerRadius="14" IsHitTestVisible="False">
                 <Border.Effect>
-                    <DropShadowEffect BlurRadius="20" ShadowDepth="4" Direction="270" Color="#000000" Opacity="0.65" />
+                    <DropShadowEffect BlurRadius="20" ShadowDepth="4" Direction="270" Color="{DynamicResource ShadowColor}" Opacity="0.65" />
                 </Border.Effect>
             </Border>
-            <Border Background="#EB0D1117"
+            <Border Background="{DynamicResource SurfaceOverlayBrush}"
                     BorderBrush="{DynamicResource AccentCyanBrush}"
                     BorderThickness="1.5"
                     CornerRadius="14"

@@ -4,40 +4,17 @@
              xmlns:converters="clr-namespace:WinDock.Converters"
              ShutdownMode="OnExplicitShutdown">
     <Application.Resources>
-        <!-- Theme & UI Brushes (Defined for DynamicResource support) -->
-        <SolidColorBrush x:Key="BarBackgroundBrush" Color="#111318" />
-        <SolidColorBrush x:Key="BarBorderBrush" Color="#223344" />
-        <SolidColorBrush x:Key="EffectiveBarBackgroundBrush" Color="#111318" />
-        <SolidColorBrush x:Key="EffectiveBarBorderBrush" Color="#223344" />
-        <Thickness x:Key="EffectiveBarBorderThickness">0,1,0,0</Thickness>
-        <SolidColorBrush x:Key="PillBackgroundBrush" Color="#1A1E29" />
-        <SolidColorBrush x:Key="PillHoverBrush" Color="#262F40" />
-        <SolidColorBrush x:Key="PillActiveBrush" Color="#2E3A50" />
-        
-        <SolidColorBrush x:Key="AccentCyanBrush" Color="#38BDF8" />
-        <SolidColorBrush x:Key="AccentPurpleBrush" Color="#A855F7" />
-        <SolidColorBrush x:Key="AccentGreenBrush" Color="#22C55E" />
-        <SolidColorBrush x:Key="AccentAmberBrush" Color="#F59E0B" />
-        <SolidColorBrush x:Key="AccentRedBrush" Color="#EF4444" />
-        <SolidColorBrush x:Key="AccentColorBrush" Color="#38BDF8" />
-
-        <SolidColorBrush x:Key="TextPrimaryBrush" Color="#F8FAFC" />
-        <SolidColorBrush x:Key="TextSecondaryBrush" Color="#94A3B8" />
-        <SolidColorBrush x:Key="TextMutedBrush" Color="#64748B" />
-
-        <!-- Window & Dialog Brushes -->
-        <SolidColorBrush x:Key="WindowBackgroundBrush" Color="#0E1117" />
-        <SolidColorBrush x:Key="WindowCardBrush" Color="#161B24" />
-        <SolidColorBrush x:Key="WindowCardHoverBrush" Color="#212836" />
-        <SolidColorBrush x:Key="WindowBorderBrush" Color="#2B3442" />
-
+        <ResourceDictionary>
+        <ResourceDictionary.MergedDictionaries>
+            <!-- Design tokens: colors, radii, spacing, typography, icon sizes. The only place with raw values. -->
+            <ResourceDictionary Source="Themes/Tokens.xaml" />
+        </ResourceDictionary.MergedDictionaries>
         <!-- Standard Converters -->
         <BooleanToVisibilityConverter x:Key="BoolToVis" />
         <converters:InverseBoolConverter x:Key="InverseBoolConverter" />
         <converters:PercentageToDashArrayConverter x:Key="PercentageToDashArrayConverter" />
 
-        <!-- Native Fluent Icons and Compact Font Families -->
-        <FontFamily x:Key="SegoeFluentIcons">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+        <!-- Font family cascades used by each window (font sizes and UI fonts: Themes/Tokens.xaml). -->
         <FontFamily x:Key="ConfigAppFont">Segoe UI Variable Display, Segoe UI Variable Text, Segoe UI Variable, Plus Jakarta Sans, Poppins, Nunito, Segoe UI, sans-serif</FontFamily>
         <FontFamily x:Key="MainAppFont">JetBrains Mono, JetBrainsMonoNL NFP, JetBrainsMono Nerd Font, JetBrainsMono NF, Segoe UI Variable Text, Segoe UI, sans-serif</FontFamily>
         <FontFamily x:Key="CompactFontFamily">JetBrains Mono, JetBrainsMonoNL NFP, JetBrainsMono Nerd Font, JetBrainsMono NF, Segoe UI Variable Small, Segoe UI, sans-serif</FontFamily>
@@ -65,15 +42,15 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="{x:Type Thumb}">
                         <Border x:Name="ThumbBorder"
-                                Background="#33FFFFFF"
+                                Background="{DynamicResource StrokeStrongBrush}"
                                 CornerRadius="2.5"
                                 SnapsToDevicePixels="True" />
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="ThumbBorder" Property="Background" Value="#66FFFFFF" />
+                                <Setter TargetName="ThumbBorder" Property="Background" Value="{DynamicResource ScrollThumbHoverBrush}" />
                             </Trigger>
                             <Trigger Property="IsDragging" Value="True">
-                                <Setter TargetName="ThumbBorder" Property="Background" Value="#99FFFFFF" />
+                                <Setter TargetName="ThumbBorder" Property="Background" Value="{DynamicResource ScrollThumbActiveBrush}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -191,7 +168,7 @@
         <Style TargetType="ToolTip">
             <Setter Property="OverridesDefaultStyle" Value="True" />
             <Setter Property="HasDropShadow" Value="True" />
-            <Setter Property="Background" Value="#121620" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
             <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
             <Setter Property="BorderBrush" Value="{DynamicResource BarBorderBrush}" />
             <Setter Property="BorderThickness" Value="1" />
@@ -248,5 +225,6 @@
                 </Setter.Value>
             </Setter>
         </Style>
+        </ResourceDictionary>
     </Application.Resources>
 </Application>
