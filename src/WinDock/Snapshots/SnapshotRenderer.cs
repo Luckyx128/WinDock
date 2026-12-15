@@ -155,6 +155,11 @@ public static class SnapshotRenderer
             {
                 dc.DrawImage(background, new Rect(0, 0, w, h));
             }
+            else if (Window.GetWindow(element)?.Background is Brush windowBackground)
+            {
+                // The window's own background is not part of the content visual: paint it like the real window does.
+                dc.DrawRectangle(windowBackground, null, new Rect(0, 0, w, h));
+            }
             dc.DrawRectangle(new VisualBrush(element) { Stretch = Stretch.None, AlignmentX = AlignmentX.Left, AlignmentY = AlignmentY.Top },
                 null, new Rect(0, 0, w, h));
         }
