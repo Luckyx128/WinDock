@@ -3705,6 +3705,13 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             return false;
         }
 
+        // Store/UWP apps pinned as "shell:AppsFolder\<AUMID>": the tracker gives their windows the same path.
+        // Never fall through to the file-name rules: "Microsoft.WindowsCalculator_...!App" has no real extension.
+        if (PackagedAppInterop.IsAppsFolderPath(shortcut.TargetPath))
+        {
+            return string.Equals(win.ExecutablePath, shortcut.TargetPath, StringComparison.OrdinalIgnoreCase);
+        }
+
         string cleanShortcutName = Path.GetFileNameWithoutExtension(shortcut.TargetPath);
         if (cleanShortcutName.Equals(win.ProcessName, StringComparison.OrdinalIgnoreCase))
         {

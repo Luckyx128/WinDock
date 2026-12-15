@@ -354,6 +354,13 @@ public sealed class WindowTrackerService : IWindowTrackerService
             return PackagedAppInterop.LoadAppsFolderIcon(filePath);
         }
 
+        // Packaged desktop apps (Xbox, Dia...): the unplated package logo instead of the .exe icon.
+        var packageLogo = PackagedAppInterop.LoadPackageLogoForExecutable(filePath);
+        if (packageLogo != null)
+        {
+            return packageLogo;
+        }
+
         try
         {
             ParsePathAndArguments(filePath, out string cleanPath, out string arguments);
@@ -823,6 +830,13 @@ public sealed class WindowTrackerService : IWindowTrackerService
         {
             var pwaIcon = TryFindPwaIcon(windowTitle);
             if (pwaIcon != null) return pwaIcon;
+        }
+
+        // 2. Packaged desktop apps: same unplated package logo as their pinned item, not the window's HICON.
+        if (exePath != null)
+        {
+            var packageLogo = PackagedAppInterop.LoadPackageLogoForExecutable(exePath);
+            if (packageLogo != null) return packageLogo;
         }
 
         try

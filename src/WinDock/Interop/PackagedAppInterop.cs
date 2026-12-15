@@ -1,5 +1,9 @@
 using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
 using System.Runtime.InteropServices;
+using System.Xml.Linq;
 using System.Text;
 using System.Windows;
 using System.Windows.Media;
@@ -79,6 +83,96 @@ public static class PackagedAppInterop
         {
             Win32Interop.CloseHandle(hProcess);
         }
+    }
+
+    private static readonly Dictionary<string, ImageSource?> PackageLogoCache = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// True for executables of packaged (Store/MSIX) desktop apps, e.g. "...\WindowsApps\Microsoft.GamingApp_...\XboxPcAppCE.exe".
+    /// </summary>
+    public static bool IsPackagedExecutable(string? exePath) =>
+        !string.IsNullOrWhiteSpace(exePath) &&
+        exePath.IndexOf(@"\WindowsApps\", StringComparison.OrdinalIgnoreCase) >= 0 &&
+        exePath.EndsWith(".exe", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Logo of a packaged desktop app, read from its AppxManifest: the Square44x44Logo of the &lt;Application&gt;
+    /// that runs this executable, in its UNPLATED variant (no accent-colored plate behind it), at 48px or larger.
+    /// The .exe icon of these apps is often a plated tile or a low-quality fallback.
+    /// </summary>
+    public static ImageSource? LoadPackageLogoForExecutable(string exePath)
+    {
+        if (!IsPackagedExecutable(exePath)) return null;
+        if (PackageLogoCache.TryGetValue(exePath, out var cached)) return cached;
+
+        ImageSource? logo = null;
+        try
+        {
+            int idx = exePath.IndexOf(@"\WindowsApps\", StringComparison.OrdinalIgnoreCase) + @"\WindowsApps\".Length;
+            int end = exePath.IndexOf('\\', idx);
+            if (end > idx)
+            {
+                string packageRoot = exePath.Substring(0, end);
+                string relativeExe = exePath.Substring(end + 1);
+                string manifestPath = Path.Combine(packageRoot, "AppxManifest.xml");
+                if (File.Exists(manifestPath))
+                {
+                    var doc = XDocument.Load(manifestPath);
+                    var apps = doc.Descendants().Where(e => e.Name.LocalName == "Application").ToList();
+                    var app = apps.FirstOrDefault(a => string.Equals(((string?)a.Attribute("Executable"))?.Replace('/', '\\'), relativeExe, StringComparison.OrdinalIgnoreCase))
+                              ?? apps.FirstOrDefault();
+                    string? logoRel = app?.Descendants().FirstOrDefault(e => e.Name.LocalName == "VisualElements")
+                                         ?.Attribute("Square44x44Logo")?.Value;
+                    if (!string.IsNullOrWhiteSpace(logoRel))
+                    {
+                        string? file = FindBestLogoFile(Path.Combine(packageRoot, logoRel.Replace('/', '\\')));
+                        if (file != null)
+                        {
+                            var bmp = new BitmapImage();
+                            bmp.BeginInit();
+                            bmp.CacheOption = BitmapCacheOption.OnLoad;
+                            bmp.UriSource = new Uri(file);
+                            bmp.EndInit();
+                            bmp.Freeze();
+                            logo = bmp;
+                        }
+                    }
+                }
+            }
+        }
+        catch
+        {
+            logo = null;
+        }
+
+        PackageLogoCache[exePath] = logo;
+        return logo;
+    }
+
+    /// <summary>
+    /// Picks the resource file for a logo base path ("Assets\Xbox_AppList.png"): unplated target sizes first
+    /// (transparent background), then plain target sizes, then scale variants, then the base file.
+    /// </summary>
+    private static string? FindBestLogoFile(string basePath)
+    {
+        string dir = Path.GetDirectoryName(basePath) ?? string.Empty;
+        string name = Path.GetFileNameWithoutExtension(basePath);
+        string ext = Path.GetExtension(basePath);
+        if (!Directory.Exists(dir)) return null;
+
+        string[] candidates =
+        {
+            "targetsize-48_altform-unplated", "targetsize-64_altform-unplated", "targetsize-96_altform-unplated",
+            "targetsize-256_altform-unplated", "targetsize-32_altform-unplated",
+            "targetsize-48", "targetsize-64", "targetsize-256",
+            "scale-200", "scale-150", "scale-125", "scale-100"
+        };
+        foreach (string qualifier in candidates)
+        {
+            string p = Path.Combine(dir, $"{name}.{qualifier}{ext}");
+            if (File.Exists(p)) return p;
+        }
+        return File.Exists(basePath) ? basePath : null;
     }
 
     /// <summary>
