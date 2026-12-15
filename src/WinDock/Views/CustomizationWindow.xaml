@@ -78,12 +78,12 @@
 
                             <Border x:Name="SwitchTrack"
                                     Grid.Column="0"
-                                    Width="36"
+                                    Width="32"
                                     Height="18"
-                                    CornerRadius="9"
+                                    CornerRadius="{StaticResource RadiusPill}"
                                     Background="{DynamicResource SurfaceRaisedBrush}"
-                                    BorderBrush="{DynamicResource BarBorderBrush}"
-                                    BorderThickness="1">
+                                    BorderBrush="{DynamicResource StrokeStrongBrush}"
+                                    BorderThickness="{StaticResource StrokeThickness}">
                                 <Ellipse x:Name="SwitchThumb"
                                          Width="12"
                                          Height="12"
@@ -101,7 +101,7 @@
                             <Trigger Property="IsChecked" Value="True">
                                 <Setter TargetName="SwitchTrack" Property="Background" Value="{DynamicResource AccentColorBrush}" />
                                 <Setter TargetName="SwitchTrack" Property="BorderBrush" Value="{DynamicResource AccentColorBrush}" />
-                                <Setter TargetName="SwitchThumb" Property="Fill" Value="{DynamicResource SurfaceSunkenBrush}" />
+                                <Setter TargetName="SwitchThumb" Property="Fill" Value="{DynamicResource TextOnAccentBrush}" />
                                 <Setter TargetName="SwitchThumb" Property="HorizontalAlignment" Value="Right" />
                                 <Setter TargetName="SwitchThumb" Property="Margin" Value="0,0,2.5,0" />
                             </Trigger>
@@ -116,11 +116,11 @@
 
         <!-- Standard Card Action Button Style -->
         <Style x:Key="CardActionButtonStyle" TargetType="Button">
-            <Setter Property="Background" Value="{DynamicResource PillBackgroundBrush}" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
             <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource BarBorderBrush}" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="Padding" Value="9,4" />
+            <Setter Property="BorderBrush" Value="{DynamicResource StrokeBrush}" />
+            <Setter Property="BorderThickness" Value="{StaticResource StrokeThickness}" />
+            <Setter Property="Padding" Value="{StaticResource PaddingControl}" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="FontWeight" Value="Medium" />
             <Setter Property="FontSize" Value="11" />
@@ -132,14 +132,14 @@
                                 Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="7"
+                                CornerRadius="{StaticResource RadiusMd}"
                                 Padding="{TemplateBinding Padding}">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="BtnBorder" Property="Background" Value="{DynamicResource PillHoverBrush}" />
-                                <Setter TargetName="BtnBorder" Property="BorderBrush" Value="{DynamicResource AccentColorBrush}" />
+                                <Setter TargetName="BtnBorder" Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
+                                <Setter TargetName="BtnBorder" Property="BorderBrush" Value="{DynamicResource StrokeStrongBrush}" />
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter TargetName="BtnBorder" Property="Opacity" Value="0.8" />
@@ -166,7 +166,7 @@
                     <ControlTemplate TargetType="Button">
                         <Border x:Name="Border"
                                 Background="{TemplateBinding Background}"
-                                CornerRadius="5">
+                                CornerRadius="{StaticResource RadiusSm}">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <ControlTemplate.Triggers>
@@ -181,11 +181,11 @@
 
         <!-- Settings Card Container Style -->
         <Style x:Key="SettingsCardStyle" TargetType="Border">
-            <Setter Property="Background" Value="{DynamicResource WindowCardBrush}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource WindowBorderBrush}" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="10" />
-            <Setter Property="Padding" Value="14" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource StrokeBrush}" />
+            <Setter Property="BorderThickness" Value="{StaticResource StrokeThickness}" />
+            <Setter Property="CornerRadius" Value="{StaticResource RadiusLg}" />
+            <Setter Property="Padding" Value="{StaticResource PaddingPanel}" />
             <Setter Property="Margin" Value="0,0,0,12" />
         </Style>
 
@@ -194,7 +194,7 @@
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderThickness" Value="0" />
             <Setter Property="Padding" Value="0" />
-            <Setter Property="Margin" Value="0,0,0,4" />
+            <Setter Property="Margin" Value="0,0,0,2" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="FocusVisualStyle" Value="{x:Null}" />
             <Setter Property="Template">
@@ -202,10 +202,10 @@
                     <ControlTemplate TargetType="ListBoxItem">
                         <Border x:Name="ItemBorder"
                                 Background="Transparent"
-                                CornerRadius="8"
-                                Padding="12,10"
+                                CornerRadius="{StaticResource RadiusMd}"
+                                Padding="8,7"
                                 BorderBrush="Transparent"
-                                BorderThickness="1">
+                                BorderThickness="0">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="3" />
@@ -225,16 +225,15 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsSelected" Value="True">
-                                <Setter TargetName="ItemBorder" Property="Background" Value="{DynamicResource PillActiveBrush}" />
-                                <Setter TargetName="ItemBorder" Property="BorderBrush" Value="{DynamicResource BarBorderBrush}" />
-                                <Setter TargetName="ActiveIndicator" Property="Visibility" Value="Visible" />
+                                <Setter TargetName="ItemBorder" Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
                             </Trigger>
                             <MultiTrigger>
                                 <MultiTrigger.Conditions>
                                     <Condition Property="IsMouseOver" Value="True" />
                                     <Condition Property="IsSelected" Value="False" />
                                 </MultiTrigger.Conditions>
-                                <Setter TargetName="ItemBorder" Property="Background" Value="{DynamicResource PillHoverBrush}" />
+                                <Setter TargetName="ItemBorder" Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
+                                <Setter TargetName="ItemBorder" Property="Opacity" Value="0.7" />
                             </MultiTrigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -244,10 +243,10 @@
 
         <!-- ================= APP GROUP HEADER TEMPLATE (SPRINT 11-A) ================= -->
         <DataTemplate x:Key="DockWidgetGroupHeaderTemplate">
-            <Border Background="{DynamicResource PillBackgroundBrush}"
-                    BorderBrush="{DynamicResource BarBorderBrush}"
-                    BorderThickness="1"
-                    CornerRadius="8"
+            <Border Background="{DynamicResource SurfaceBrush}"
+                    BorderBrush="{DynamicResource StrokeBrush}"
+                    BorderThickness="{StaticResource StrokeThickness}"
+                    CornerRadius="{StaticResource RadiusLg}"
                     Padding="12,7"
                     Margin="0,12,0,6">
                 <Grid>
@@ -258,7 +257,7 @@
 
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                         <!-- App Category Icon Badge (Real Icons & Vectors - No Emojis) -->
-                        <Border Width="26" Height="26" CornerRadius="6" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BarBorderBrush}" BorderThickness="1" Margin="0,0,9,0" VerticalAlignment="Center">
+                        <Border Width="26" Height="26" CornerRadius="6" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1" Margin="0,0,9,0" VerticalAlignment="Center">
                             <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
                                 <!-- 1. STEAM ICON (Real steam.exe client icon) -->
                                 <Border x:Name="SteamGroupIcon" Width="16" Height="16" CornerRadius="4" Visibility="Collapsed">
@@ -303,8 +302,8 @@
                     </StackPanel>
 
                     <!-- Widget Count Badge -->
-                    <Border Grid.Column="1" Background="{DynamicResource SurfaceRaisedBrush}" BorderBrush="{DynamicResource BarBorderBrush}" BorderThickness="1"
-                            CornerRadius="10" Padding="8,3" VerticalAlignment="Center">
+                    <Border Grid.Column="1" Background="{DynamicResource SurfaceRaisedBrush}" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1"
+                            CornerRadius="{StaticResource RadiusLg}" Padding="8,3" VerticalAlignment="Center">
                         <TextBlock Text="{Binding ItemCount, StringFormat='{}{0} widgets'}" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentCyanBrush}" />
                     </Border>
                 </Grid>
@@ -336,9 +335,9 @@
                     Height="34"
                     HorizontalAlignment="Center"
                     Background="{DynamicResource SurfaceSunkenBrush}"
-                    BorderBrush="{DynamicResource BarBorderBrush}"
+                    BorderBrush="{DynamicResource StrokeBrush}"
                     BorderThickness="1"
-                    CornerRadius="7"
+                    CornerRadius="{StaticResource RadiusMd}"
                     ClipToBounds="True"
                     VerticalAlignment="Center">
                 <Grid>
@@ -548,7 +547,7 @@
                                         <Grid>
                                             <Image Source="{Binding DataContext.MediaThumbnail, RelativeSource={RelativeSource AncestorType=Window}}"
                                                    Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality" />
-                                            <Border Width="14" Height="14" CornerRadius="7"
+                                            <Border Width="14" Height="14" CornerRadius="{StaticResource RadiusMd}"
                                                     Background="{DynamicResource ScrimBrush}" BorderBrush="{DynamicResource StrokeStrongBrush}" BorderThickness="0.6"
                                                     HorizontalAlignment="Center" VerticalAlignment="Center">
                                                 <controls:Icon Kind="play" Size="7" Foreground="{DynamicResource TextOnAccentBrush}" Margin="1,0,0,0" />
@@ -1134,7 +1133,7 @@
                                                        FontSize="7.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
                                                        Foreground="{DynamicResource TextPrimaryBrush}" />
                                         </StackPanel>
-                                        <Border Grid.Column="2" Width="16" Height="16" CornerRadius="8" Background="{DynamicResource DangerSoftBrush}" Margin="3,0,0,0" VerticalAlignment="Center">
+                                        <Border Grid.Column="2" Width="16" Height="16" CornerRadius="{StaticResource RadiusMd}" Background="{DynamicResource DangerSoftBrush}" Margin="3,0,0,0" VerticalAlignment="Center">
                                             <controls:Icon Kind="phone-off" Size="10" Foreground="{DynamicResource DangerBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                         </Border>
                                     </Grid>
@@ -1281,7 +1280,7 @@
                                                        FontSize="8" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
                                                        Foreground="{DynamicResource TextPrimaryBrush}" />
                                         </StackPanel>
-                                        <Border Grid.Column="2" Background="{DynamicResource DangerBrush}" CornerRadius="7" Padding="5,1.5" VerticalAlignment="Center">
+                                        <Border Grid.Column="2" Background="{DynamicResource DangerBrush}" CornerRadius="{StaticResource RadiusMd}" Padding="5,1.5" VerticalAlignment="Center">
                                             <TextBlock Text="{Binding DataContext.DiscordMentionBadgeText, RelativeSource={RelativeSource AncestorType=Window}}"
                                                        FontSize="7.5" FontWeight="Bold" Foreground="White" />
                                         </Border>
@@ -1304,7 +1303,7 @@
                                             <ColumnDefinition Width="Auto" />
                                             <ColumnDefinition Width="*" />
                                         </Grid.ColumnDefinitions>
-                                        <Border Grid.Column="0" Width="20" Height="20" CornerRadius="10" Background="{DynamicResource BrandDiscordBrush}" Margin="0,0,4,0">
+                                        <Border Grid.Column="0" Width="20" Height="20" CornerRadius="{StaticResource RadiusLg}" Background="{DynamicResource BrandDiscordBrush}" Margin="0,0,4,0">
                                             <TextBlock Text="{Binding DataContext.DiscordServerInitials, RelativeSource={RelativeSource AncestorType=Window}}"
                                                        FontSize="8" FontWeight="Bold" Foreground="White"
                                                        HorizontalAlignment="Center" VerticalAlignment="Center" />
@@ -1448,7 +1447,7 @@
                             <Grid x:Name="CalendarPreview" Visibility="Collapsed">
                                 <!-- 1x1: Folhinha compacta -->
                                 <Grid Visibility="{Binding IsSize1x1, Converter={StaticResource BoolToVis}}" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                    <Border Width="28" Height="28" CornerRadius="5" Background="{DynamicResource PillBackgroundBrush}" BorderBrush="{DynamicResource BarBorderBrush}" BorderThickness="1" ClipToBounds="True">
+                                    <Border Width="28" Height="28" CornerRadius="5" Background="{DynamicResource SurfaceRaisedBrush}" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1" ClipToBounds="True">
                                         <Grid>
                                             <Grid.RowDefinitions>
                                                 <RowDefinition Height="9" />
@@ -1458,7 +1457,7 @@
                                                 <TextBlock Text="{Binding DataContext.CalendarDayOfWeekShort, RelativeSource={RelativeSource AncestorType=Window}}"
                                                            FontSize="6.5" FontWeight="Bold" Foreground="{DynamicResource TextOnAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                             </Border>
-                                            <Border Grid.Row="1" Background="{DynamicResource PillBackgroundBrush}">
+                                            <Border Grid.Row="1" Background="{DynamicResource SurfaceRaisedBrush}">
                                                 <TextBlock Text="{Binding DataContext.CalendarDayNumber, RelativeSource={RelativeSource AncestorType=Window}}"
                                                            FontSize="11" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-1,0,0" />
                                             </Border>
@@ -1468,7 +1467,7 @@
                                 <!-- 1x2: Folhinha + Mês e Dia -->
                                 <Grid Visibility="{Binding IsSize1x2, Converter={StaticResource BoolToVis}}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2,0">
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                        <Border Width="26" Height="26" CornerRadius="5" Background="{DynamicResource PillBackgroundBrush}" BorderBrush="{DynamicResource BarBorderBrush}" BorderThickness="1" ClipToBounds="True" Margin="0,0,5,0">
+                                        <Border Width="26" Height="26" CornerRadius="5" Background="{DynamicResource SurfaceRaisedBrush}" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1" ClipToBounds="True" Margin="0,0,5,0">
                                             <Grid>
                                                 <Grid.RowDefinitions>
                                                     <RowDefinition Height="8" />
@@ -1478,7 +1477,7 @@
                                                     <TextBlock Text="{Binding DataContext.CalendarDayOfWeekShort, RelativeSource={RelativeSource AncestorType=Window}}"
                                                                FontSize="6" FontWeight="Bold" Foreground="{DynamicResource TextOnAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                                 </Border>
-                                                <Border Grid.Row="1" Background="{DynamicResource PillBackgroundBrush}">
+                                                <Border Grid.Row="1" Background="{DynamicResource SurfaceRaisedBrush}">
                                                     <TextBlock Text="{Binding DataContext.CalendarDayNumber, RelativeSource={RelativeSource AncestorType=Window}}"
                                                                FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                                 </Border>
@@ -1495,7 +1494,7 @@
                                 <!-- 1x3: Folhinha + Cabeçalho Completo -->
                                 <Grid Visibility="{Binding IsSize1x3, Converter={StaticResource BoolToVis}}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="3,0">
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                        <Border Width="28" Height="28" CornerRadius="5" Background="{DynamicResource PillBackgroundBrush}" BorderBrush="{DynamicResource BarBorderBrush}" BorderThickness="1" ClipToBounds="True" Margin="0,0,6,0">
+                                        <Border Width="28" Height="28" CornerRadius="5" Background="{DynamicResource SurfaceRaisedBrush}" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1" ClipToBounds="True" Margin="0,0,6,0">
                                             <Grid>
                                                 <Grid.RowDefinitions>
                                                     <RowDefinition Height="9" />
@@ -1505,7 +1504,7 @@
                                                     <TextBlock Text="{Binding DataContext.CalendarDayOfWeekShort, RelativeSource={RelativeSource AncestorType=Window}}"
                                                                FontSize="6.5" FontWeight="Bold" Foreground="{DynamicResource TextOnAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                                 </Border>
-                                                <Border Grid.Row="1" Background="{DynamicResource PillBackgroundBrush}">
+                                                <Border Grid.Row="1" Background="{DynamicResource SurfaceRaisedBrush}">
                                                     <TextBlock Text="{Binding DataContext.CalendarDayNumber, RelativeSource={RelativeSource AncestorType=Window}}"
                                                                FontSize="11" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                                 </Border>
@@ -1673,10 +1672,10 @@
 
         <!-- ================= MINIMALIST 52PX WIDGET ROW TEMPLATE (LIST VIEW) ================= -->
         <DataTemplate x:Key="CompactWidgetRowTemplate">
-            <Border Background="{DynamicResource PillBackgroundBrush}"
-                    BorderBrush="{DynamicResource BarBorderBrush}"
+            <Border Background="{DynamicResource SurfaceBrush}"
+                    BorderBrush="{DynamicResource StrokeBrush}"
                     BorderThickness="1"
-                    CornerRadius="8"
+                    CornerRadius="{StaticResource RadiusMd}"
                     Padding="10,6"
                     Margin="0,0,0,6">
                 <Grid Height="40">
@@ -1717,7 +1716,7 @@
                                     <Style.Triggers>
                                         <DataTrigger Binding="{Binding IsSize1x1}" Value="True">
                                             <Setter Property="BorderBrush" Value="{DynamicResource AccentColorBrush}" />
-                                            <Setter Property="Background" Value="{DynamicResource PillActiveBrush}" />
+                                            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
                                             <Setter Property="Foreground" Value="{DynamicResource AccentColorBrush}" />
                                             <Setter Property="FontWeight" Value="SemiBold" />
                                         </DataTrigger>
@@ -1731,7 +1730,7 @@
                                     <Style.Triggers>
                                         <DataTrigger Binding="{Binding IsSize1x2}" Value="True">
                                             <Setter Property="BorderBrush" Value="{DynamicResource AccentColorBrush}" />
-                                            <Setter Property="Background" Value="{DynamicResource PillActiveBrush}" />
+                                            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
                                             <Setter Property="Foreground" Value="{DynamicResource AccentColorBrush}" />
                                             <Setter Property="FontWeight" Value="SemiBold" />
                                         </DataTrigger>
@@ -1745,7 +1744,7 @@
                                     <Style.Triggers>
                                         <DataTrigger Binding="{Binding IsSize1x3}" Value="True">
                                             <Setter Property="BorderBrush" Value="{DynamicResource AccentColorBrush}" />
-                                            <Setter Property="Background" Value="{DynamicResource PillActiveBrush}" />
+                                            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
                                             <Setter Property="Foreground" Value="{DynamicResource AccentColorBrush}" />
                                             <Setter Property="FontWeight" Value="SemiBold" />
                                         </DataTrigger>
@@ -1782,10 +1781,10 @@
 
         <!-- ================= GALLERY DIRECT DOCK WIDGET CARD TEMPLATE (MINIMALIST RESPONSIVE SPRINT 32) ================= -->
         <DataTemplate x:Key="GalleryDockWidgetCardTemplate">
-            <Border Background="{DynamicResource PillBackgroundBrush}"
-                    BorderBrush="{DynamicResource BarBorderBrush}"
+            <Border Background="{DynamicResource SurfaceBrush}"
+                    BorderBrush="{DynamicResource StrokeBrush}"
                     BorderThickness="1"
-                    CornerRadius="9"
+                    CornerRadius="{StaticResource RadiusLg}"
                     Padding="11,9"
                     Margin="4">
                 <Grid>
@@ -1807,7 +1806,7 @@
                         </Grid.ColumnDefinitions>
 
                         <!-- Icon Badge -->
-                        <Border Grid.Column="0" Width="26" Height="26" CornerRadius="6" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BarBorderBrush}" BorderThickness="1" Margin="0,0,8,0" VerticalAlignment="Center">
+                        <Border Grid.Column="0" Width="26" Height="26" CornerRadius="6" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1" Margin="0,0,8,0" VerticalAlignment="Center">
                             <controls:Icon Kind="{Binding IconKind}" Size="14" Foreground="{DynamicResource AccentCyanBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
 
@@ -1848,7 +1847,7 @@
                                         <Style.Triggers>
                                             <DataTrigger Binding="{Binding IsSize1x1}" Value="True">
                                                 <Setter Property="BorderBrush" Value="{DynamicResource AccentColorBrush}" />
-                                                <Setter Property="Background" Value="{DynamicResource PillActiveBrush}" />
+                                                <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
                                                 <Setter Property="Foreground" Value="{DynamicResource AccentColorBrush}" />
                                                 <Setter Property="FontWeight" Value="SemiBold" />
                                             </DataTrigger>
@@ -1862,7 +1861,7 @@
                                         <Style.Triggers>
                                             <DataTrigger Binding="{Binding IsSize1x2}" Value="True">
                                                 <Setter Property="BorderBrush" Value="{DynamicResource AccentColorBrush}" />
-                                                <Setter Property="Background" Value="{DynamicResource PillActiveBrush}" />
+                                                <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
                                                 <Setter Property="Foreground" Value="{DynamicResource AccentColorBrush}" />
                                                 <Setter Property="FontWeight" Value="SemiBold" />
                                             </DataTrigger>
@@ -1876,7 +1875,7 @@
                                         <Style.Triggers>
                                             <DataTrigger Binding="{Binding IsSize1x3}" Value="True">
                                                 <Setter Property="BorderBrush" Value="{DynamicResource AccentColorBrush}" />
-                                                <Setter Property="Background" Value="{DynamicResource PillActiveBrush}" />
+                                                <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
                                                 <Setter Property="Foreground" Value="{DynamicResource AccentColorBrush}" />
                                                 <Setter Property="FontWeight" Value="SemiBold" />
                                             </DataTrigger>
@@ -1906,10 +1905,10 @@
 
         <!-- ================= UNIFIED DOCK STRIP ITEM TEMPLATE (APPS + WIDGETS JUNTOS) ================= -->
         <DataTemplate x:Key="UnifiedDockStripItemTemplate">
-            <Border Background="{DynamicResource PillBackgroundBrush}"
-                    BorderBrush="{DynamicResource BarBorderBrush}"
+            <Border Background="{DynamicResource SurfaceBrush}"
+                    BorderBrush="{DynamicResource StrokeBrush}"
                     BorderThickness="1"
-                    CornerRadius="8"
+                    CornerRadius="{StaticResource RadiusMd}"
                     Padding="10,6"
                     Margin="0,0,0,6">
                 <Grid>
@@ -2037,10 +2036,10 @@
 
         <!-- Standard DockAppItem Template -->
         <DataTemplate x:Key="DockAppItemTemplate">
-            <Border Background="{DynamicResource PillBackgroundBrush}"
-                    BorderBrush="{DynamicResource BarBorderBrush}"
+            <Border Background="{DynamicResource SurfaceBrush}"
+                    BorderBrush="{DynamicResource StrokeBrush}"
                     BorderThickness="1"
-                    CornerRadius="8"
+                    CornerRadius="{StaticResource RadiusMd}"
                     Padding="10,6"
                     Margin="0,0,0,6">
                 <Grid>
@@ -2147,17 +2146,18 @@
         <!-- ================= MAIN LAYOUT ================= -->
         <Grid>
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="220" />
+                <ColumnDefinition Width="244" />
                 <ColumnDefinition Width="1" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
             <!-- ================= LEFT SIDEBAR ================= -->
             <Border Grid.Column="0"
-                    Background="{DynamicResource WindowCardBrush}"
-                    Padding="12,12,12,12">
+                    Background="{DynamicResource SurfaceBrush}"
+                    Padding="10,12,10,12">
                 <Grid>
                     <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="*" />
                         <RowDefinition Height="Auto" />
@@ -2165,12 +2165,12 @@
 
                     <!-- SEARCH / FILTER BOX -->
                     <Border Grid.Row="0"
-                            Background="{DynamicResource PillBackgroundBrush}"
-                            BorderBrush="{DynamicResource BarBorderBrush}"
-                            BorderThickness="1"
-                            CornerRadius="8"
-                            Padding="8,4"
-                            Margin="0,0,0,14">
+                            Background="{DynamicResource SurfaceRaisedBrush}"
+                            BorderBrush="{DynamicResource StrokeBrush}"
+                            BorderThickness="{StaticResource StrokeThickness}"
+                            CornerRadius="{StaticResource RadiusLg}"
+                            Padding="8,5"
+                            Margin="0,0,0,16">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
@@ -2190,6 +2190,19 @@
                                      VerticalAlignment="Center"
                                      TextChanged="SearchBox_TextChanged"
                                      ToolTip="Filtrar opções e configurações..." />
+                            <TextBlock Grid.Column="1" Text="Filtrar" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}"
+                                       VerticalAlignment="Center" Margin="2,0,0,0" IsHitTestVisible="False">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Text, ElementName=SearchBox}" Value="">
+                                                <Setter Property="Visibility" Value="Visible" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
 
                             <Button x:Name="ClearSearchButton"
                                     Grid.Column="2"
@@ -2203,9 +2216,13 @@
                         </Grid>
                     </Border>
 
+                    <!-- Section label (small uppercase grey, like Maestri's sidebar) -->
+                    <TextBlock Grid.Row="1" Text="CONFIGURAÇÕES" FontSize="{StaticResource FontSizeCaption}" FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextMutedBrush}" Margin="8,0,0,8" />
+
                     <!-- CATEGORIES NAVIGATION LIST -->
                     <ListBox x:Name="SidebarList"
-                             Grid.Row="1"
+                             Grid.Row="2"
                              Background="Transparent"
                              BorderThickness="0"
                              ScrollViewer.HorizontalScrollBarVisibility="Disabled"
@@ -2219,13 +2236,12 @@
                         <ListBoxItem>
                             <Grid>
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="24" />
+                                    <ColumnDefinition Width="28" />
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
                                 <controls:Icon Kind="layout-grid" Size="16" Foreground="{DynamicResource AccentCyanBrush}" Grid.Column="0" VerticalAlignment="Center" />
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                    <TextBlock Text="Widgets da Barra (Dock)" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
-                                    <TextBlock Text="Slots &amp; Prévia na Barra" FontSize="9.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                    <TextBlock Text="Widgets da Barra (Dock)" FontSize="12.5" Foreground="{DynamicResource TextPrimaryBrush}" />
                                 </StackPanel>
                             </Grid>
                         </ListBoxItem>
@@ -2234,13 +2250,12 @@
                         <ListBoxItem>
                             <Grid>
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="24" />
+                                    <ColumnDefinition Width="28" />
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
                                 <controls:Icon Kind="monitor" Size="16" Foreground="{DynamicResource AccentGreenBrush}" Grid.Column="0" VerticalAlignment="Center" />
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                    <TextBlock Text="Widgets da Área de Trabalho" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
-                                    <TextBlock Text="Wallpaper, Grade &amp; Limites" FontSize="9.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                    <TextBlock Text="Widgets da Área de Trabalho" FontSize="12.5" Foreground="{DynamicResource TextPrimaryBrush}" />
                                 </StackPanel>
                             </Grid>
                         </ListBoxItem>
@@ -2249,13 +2264,12 @@
                         <ListBoxItem>
                             <Grid>
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="24" />
+                                    <ColumnDefinition Width="28" />
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
                                 <controls:Icon Kind="rocket" Size="16" Foreground="{DynamicResource AccentPurpleBrush}" Grid.Column="0" VerticalAlignment="Center" />
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                    <TextBlock Text="Apps &amp; Ordem da Dock" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
-                                    <TextBlock Text="Fila Unificada &amp; Fixados" FontSize="9.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                    <TextBlock Text="Apps &amp; Ordem da Dock" FontSize="12.5" Foreground="{DynamicResource TextPrimaryBrush}" />
                                 </StackPanel>
                             </Grid>
                         </ListBoxItem>
@@ -2264,13 +2278,12 @@
                         <ListBoxItem>
                             <Grid>
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="24" />
+                                    <ColumnDefinition Width="28" />
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
                                 <controls:Icon Kind="palette" Size="16" Foreground="{DynamicResource AccentAmberBrush}" Grid.Column="0" VerticalAlignment="Center" />
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                    <TextBlock Text="Temas &amp; Cores" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
-                                    <TextBlock Text="Estilos &amp; Cores de Destaque" FontSize="9.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                    <TextBlock Text="Temas &amp; Cores" FontSize="12.5" Foreground="{DynamicResource TextPrimaryBrush}" />
                                 </StackPanel>
                             </Grid>
                         </ListBoxItem>
@@ -2279,13 +2292,12 @@
                         <ListBoxItem>
                             <Grid>
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="24" />
+                                    <ColumnDefinition Width="28" />
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
                                 <controls:Icon Kind="settings" Size="16" Foreground="{DynamicResource AccentGreenBrush}" Grid.Column="0" VerticalAlignment="Center" />
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                    <TextBlock Text="Comportamento" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
-                                    <TextBlock Text="Posição &amp; Barra Nativa" FontSize="9.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                    <TextBlock Text="Comportamento" FontSize="12.5" Foreground="{DynamicResource TextPrimaryBrush}" />
                                 </StackPanel>
                             </Grid>
                         </ListBoxItem>
@@ -2294,13 +2306,12 @@
                         <ListBoxItem>
                             <Grid>
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="24" />
+                                    <ColumnDefinition Width="28" />
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
                                 <controls:Icon Kind="list" Size="16" Foreground="{DynamicResource TextSecondaryBrush}" Grid.Column="0" VerticalAlignment="Center" />
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                    <TextBlock Text="Ver Tudo" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
-                                    <TextBlock Text="Todas as Seções" FontSize="9.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                    <TextBlock Text="Ver Tudo" FontSize="12.5" Foreground="{DynamicResource TextPrimaryBrush}" />
                                 </StackPanel>
                             </Grid>
                         </ListBoxItem>
@@ -2308,12 +2319,11 @@
                     </ListBox>
 
                     <!-- SIDEBAR FOOTER STATUS -->
-                    <Border Grid.Row="2"
-                            Background="{DynamicResource PillBackgroundBrush}"
-                            BorderBrush="{DynamicResource BarBorderBrush}"
-                            BorderThickness="1"
-                            CornerRadius="8"
-                            Padding="10,8"
+                    <Border Grid.Row="3"
+                            Background="Transparent"
+                            BorderBrush="{DynamicResource StrokeBrush}"
+                            BorderThickness="0,1,0,0"
+                            Padding="8,10,8,0"
                             Margin="0,10,0,0">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <Border Width="8" Height="8" CornerRadius="4"
@@ -2321,7 +2331,7 @@
                                     Margin="0,0,8,0" VerticalAlignment="Center" />
                             <StackPanel VerticalAlignment="Center">
                                 <TextBlock Text="WinDock v6.0" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
-                                <TextBlock Text="Dark Glassmorphic Dock" FontSize="9" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <TextBlock Text="Dock &amp; widgets" FontSize="9" Foreground="{DynamicResource TextSecondaryBrush}" />
                             </StackPanel>
                         </StackPanel>
                     </Border>
@@ -2329,7 +2339,7 @@
             </Border>
 
             <!-- VERTICAL DIVIDER -->
-            <Border Grid.Column="1" Background="{DynamicResource WindowBorderBrush}" />
+            <Border Grid.Column="1" Background="{DynamicResource StrokeBrush}" />
 
             <!-- ================= RIGHT CONTENT AREA ================= -->
             <Grid Grid.Column="2" Margin="18,14,18,16">
@@ -2360,7 +2370,7 @@
                                         </StackPanel>
 
                                         <!-- VIEW MODE SWITCHER (GALERIA vs LISTA) -->
-                                        <Border Grid.Column="1" Background="{DynamicResource PillBackgroundBrush}" BorderBrush="{DynamicResource BarBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="2" Margin="0,0,10,0" VerticalAlignment="Center">
+                                        <Border Grid.Column="1" Background="{DynamicResource SurfaceRaisedBrush}" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1" CornerRadius="{StaticResource RadiusMd}" Padding="2" Margin="0,0,10,0" VerticalAlignment="Center">
                                             <StackPanel Orientation="Horizontal">
                                                 <!-- Galeria -->
                                                 <Button Command="{Binding SetDockWidgetsGalleryViewCommand}"
@@ -2371,7 +2381,7 @@
                                                             <Style.Triggers>
                                                                 <DataTrigger Binding="{Binding IsDockWidgetsGalleryView}" Value="True">
                                                                     <Setter Property="BorderBrush" Value="{DynamicResource AccentColorBrush}" />
-                                                                    <Setter Property="Background" Value="{DynamicResource PillActiveBrush}" />
+                                                                    <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
                                                                     <Setter Property="Foreground" Value="{DynamicResource AccentColorBrush}" />
                                                                     <Setter Property="FontWeight" Value="SemiBold" />
                                                                 </DataTrigger>
@@ -2393,7 +2403,7 @@
                                                             <Style.Triggers>
                                                                 <DataTrigger Binding="{Binding IsDockWidgetsListView}" Value="True">
                                                                     <Setter Property="BorderBrush" Value="{DynamicResource AccentColorBrush}" />
-                                                                    <Setter Property="Background" Value="{DynamicResource PillActiveBrush}" />
+                                                                    <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
                                                                     <Setter Property="Foreground" Value="{DynamicResource AccentColorBrush}" />
                                                                     <Setter Property="FontWeight" Value="SemiBold" />
                                                                 </DataTrigger>
@@ -2409,14 +2419,14 @@
                                         </Border>
 
                                         <!-- ACTIVE BADGE -->
-                                        <Border Grid.Column="2" Background="{DynamicResource SurfaceRaisedBrush}" BorderBrush="{DynamicResource BarBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="8,3" VerticalAlignment="Center">
+                                        <Border Grid.Column="2" Background="{DynamicResource SurfaceRaisedBrush}" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1" CornerRadius="{StaticResource RadiusLg}" Padding="8,3" VerticalAlignment="Center">
                                             <TextBlock Text="{Binding ActiveWidgetsCount, StringFormat='{}{0} Ativos'}" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource AccentCyanBrush}" />
                                         </Border>
                                     </Grid>
                                 </Border>
 
                                 <!-- APP CATEGORY FILTER PILLS (SPRINT 11-A.2: REAL CLIENT ICONS & VECTORS - NO EMOJIS) -->
-                                <Border Background="{DynamicResource WindowCardBrush}" BorderBrush="{DynamicResource WindowBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="6,5" Margin="0,0,0,10">
+                                <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1" CornerRadius="{StaticResource RadiusMd}" Padding="6,5" Margin="0,0,0,10">
                                     <WrapPanel Orientation="Horizontal">
                                         <!-- TODOS -->
                                         <Button Command="{Binding SetWidgetFilterCommand}" CommandParameter="Todos" Margin="0,0,5,0" Padding="9,4">
@@ -2425,7 +2435,7 @@
                                                     <Style.Triggers>
                                                         <DataTrigger Binding="{Binding IsFilterAll}" Value="True">
                                                             <Setter Property="BorderBrush" Value="{DynamicResource AccentColorBrush}" />
-                                                            <Setter Property="Background" Value="{DynamicResource PillActiveBrush}" />
+                                                            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
                                                             <Setter Property="Foreground" Value="{DynamicResource AccentColorBrush}" />
                                                             <Setter Property="FontWeight" Value="SemiBold" />
                                                         </DataTrigger>
@@ -2435,7 +2445,7 @@
                                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                                 <controls:Icon Kind="layout-grid" Size="13" Foreground="{DynamicResource AccentCyanBrush}" Margin="0,0,6,0" VerticalAlignment="Center" />
                                                 <TextBlock Text="Todos" FontSize="11" VerticalAlignment="Center" />
-                                                <Border Background="{DynamicResource StrokeBrush}" CornerRadius="8" Padding="5,1" Margin="6,0,0,0" VerticalAlignment="Center">
+                                                <Border Background="{DynamicResource StrokeBrush}" CornerRadius="{StaticResource RadiusMd}" Padding="5,1" Margin="6,0,0,0" VerticalAlignment="Center">
                                                     <TextBlock Text="{Binding TotalWidgetsCount}" FontSize="9" FontWeight="Bold" />
                                                 </Border>
                                             </StackPanel>
@@ -2448,7 +2458,7 @@
                                                     <Style.Triggers>
                                                         <DataTrigger Binding="{Binding IsFilterSteam}" Value="True">
                                                             <Setter Property="BorderBrush" Value="{DynamicResource AccentColorBrush}" />
-                                                            <Setter Property="Background" Value="{DynamicResource PillActiveBrush}" />
+                                                            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
                                                             <Setter Property="Foreground" Value="{DynamicResource AccentColorBrush}" />
                                                             <Setter Property="FontWeight" Value="SemiBold" />
                                                         </DataTrigger>
@@ -2463,7 +2473,7 @@
                                                     </Border.Background>
                                                 </Border>
                                                 <TextBlock Text="Steam" FontSize="11" VerticalAlignment="Center" />
-                                                <Border Background="{DynamicResource StrokeBrush}" CornerRadius="8" Padding="5,1" Margin="6,0,0,0" VerticalAlignment="Center">
+                                                <Border Background="{DynamicResource StrokeBrush}" CornerRadius="{StaticResource RadiusMd}" Padding="5,1" Margin="6,0,0,0" VerticalAlignment="Center">
                                                     <TextBlock Text="{Binding SteamWidgetsCount}" FontSize="9" FontWeight="Bold" />
                                                 </Border>
                                             </StackPanel>
@@ -2476,7 +2486,7 @@
                                                     <Style.Triggers>
                                                         <DataTrigger Binding="{Binding IsFilterDiscord}" Value="True">
                                                             <Setter Property="BorderBrush" Value="{DynamicResource AccentColorBrush}" />
-                                                            <Setter Property="Background" Value="{DynamicResource PillActiveBrush}" />
+                                                            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
                                                             <Setter Property="Foreground" Value="{DynamicResource AccentColorBrush}" />
                                                             <Setter Property="FontWeight" Value="SemiBold" />
                                                         </DataTrigger>
@@ -2516,7 +2526,7 @@
                                                     </Path>
                                                 </Grid>
                                                 <TextBlock Text="Discord" FontSize="11" VerticalAlignment="Center" />
-                                                <Border Background="{DynamicResource StrokeBrush}" CornerRadius="8" Padding="5,1" Margin="6,0,0,0" VerticalAlignment="Center">
+                                                <Border Background="{DynamicResource StrokeBrush}" CornerRadius="{StaticResource RadiusMd}" Padding="5,1" Margin="6,0,0,0" VerticalAlignment="Center">
                                                     <TextBlock Text="{Binding DiscordWidgetsCount}" FontSize="9" FontWeight="Bold" />
                                                 </Border>
                                             </StackPanel>
@@ -2529,7 +2539,7 @@
                                                     <Style.Triggers>
                                                         <DataTrigger Binding="{Binding IsFilterMedia}" Value="True">
                                                             <Setter Property="BorderBrush" Value="{DynamicResource AccentColorBrush}" />
-                                                            <Setter Property="Background" Value="{DynamicResource PillActiveBrush}" />
+                                                            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
                                                             <Setter Property="Foreground" Value="{DynamicResource AccentColorBrush}" />
                                                             <Setter Property="FontWeight" Value="SemiBold" />
                                                         </DataTrigger>
@@ -2540,7 +2550,7 @@
                                                 <Path Data="M10 15l5-3-5-3v6z M21.5 8c-.2-1-.9-1.8-1.9-2-1.7-.5-8.6-.5-8.6-.5s-6.9 0-8.6.5c-1 .2-1.7 1-1.9 2C0 9.7 0 12 0 12s0 2.3.5 4c.2 1 .9 1.8 1.9 2 1.7.5 8.6.5 8.6.5s6.9 0 8.6-.5c1-.2 1.7-1 1.9-2 .5-1.7.5-4 .5-4s0-2.3-.5-4z"
                                                       Width="13" Height="9" Stretch="Uniform" Fill="{DynamicResource AccentRedBrush}" Margin="0,0,6,0" VerticalAlignment="Center" />
                                                 <TextBlock Text="Mídia &amp; YouTube" FontSize="11" VerticalAlignment="Center" />
-                                                <Border Background="{DynamicResource StrokeBrush}" CornerRadius="8" Padding="5,1" Margin="6,0,0,0" VerticalAlignment="Center">
+                                                <Border Background="{DynamicResource StrokeBrush}" CornerRadius="{StaticResource RadiusMd}" Padding="5,1" Margin="6,0,0,0" VerticalAlignment="Center">
                                                     <TextBlock Text="{Binding MediaWidgetsCount}" FontSize="9" FontWeight="Bold" />
                                                 </Border>
                                             </StackPanel>
@@ -2553,7 +2563,7 @@
                                                     <Style.Triggers>
                                                         <DataTrigger Binding="{Binding IsFilterSystem}" Value="True">
                                                             <Setter Property="BorderBrush" Value="{DynamicResource AccentColorBrush}" />
-                                                            <Setter Property="Background" Value="{DynamicResource PillActiveBrush}" />
+                                                            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
                                                             <Setter Property="Foreground" Value="{DynamicResource AccentColorBrush}" />
                                                             <Setter Property="FontWeight" Value="SemiBold" />
                                                         </DataTrigger>
@@ -2563,7 +2573,7 @@
                                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                                 <controls:Icon Kind="zap" Size="12" Foreground="{DynamicResource AccentCyanBrush}" Margin="0,0,6,0" VerticalAlignment="Center" />
                                                 <TextBlock Text="Sistema &amp; Hardware" FontSize="11" VerticalAlignment="Center" />
-                                                <Border Background="{DynamicResource StrokeBrush}" CornerRadius="8" Padding="5,1" Margin="6,0,0,0" VerticalAlignment="Center">
+                                                <Border Background="{DynamicResource StrokeBrush}" CornerRadius="{StaticResource RadiusMd}" Padding="5,1" Margin="6,0,0,0" VerticalAlignment="Center">
                                                     <TextBlock Text="{Binding SystemWidgetsCount}" FontSize="9" FontWeight="Bold" />
                                                 </Border>
                                             </StackPanel>
@@ -2664,7 +2674,7 @@
                                                 <TextBlock Text="Ajuste fino da largura dos painéis (mínimo de 320px até 600px)."
                                                            FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" />
                                             </StackPanel>
-                                            <Border Grid.Column="1" Background="{DynamicResource PillBackgroundBrush}" CornerRadius="6" Padding="8,3" VerticalAlignment="Center">
+                                            <Border Grid.Column="1" Background="{DynamicResource SurfaceRaisedBrush}" CornerRadius="6" Padding="8,3" VerticalAlignment="Center">
                                                 <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AccentCyanBrush}">
                                                     <Run Text="{Binding DesktopWidgetsWidthDip, StringFormat='{}{0:0}'}" />
                                                     <Run Text=" px" />
@@ -2700,7 +2710,7 @@
                                             <TextBlock Text="Selecione e ative os painéis flutuantes exibidos sobre o papel de parede. Arraste-os livremente com o Modo de Grade ativo."
                                                        FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,2,0,0" />
                                         </StackPanel>
-                                        <Border Grid.Column="1" Background="{DynamicResource SurfaceRaisedBrush}" BorderBrush="{DynamicResource BarBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="8,3" VerticalAlignment="Center">
+                                        <Border Grid.Column="1" Background="{DynamicResource SurfaceRaisedBrush}" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1" CornerRadius="{StaticResource RadiusLg}" Padding="8,3" VerticalAlignment="Center">
                                             <TextBlock Text="{Binding DesktopActiveWidgetsCount, StringFormat='{}{0} / 7 Ativos'}" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentCyanBrush}" />
                                         </Border>
                                     </Grid>
@@ -2708,10 +2718,10 @@
 
                                 <UniformGrid Columns="2">
                                     <!-- 1. TELEMETRIA DE HARDWARE -->
-                                    <Border Background="{DynamicResource PillBackgroundBrush}"
-                                            BorderBrush="{DynamicResource BarBorderBrush}"
+                                    <Border Background="{DynamicResource SurfaceRaisedBrush}"
+                                            BorderBrush="{DynamicResource StrokeBrush}"
                                             BorderThickness="1"
-                                            CornerRadius="9"
+                                            CornerRadius="{StaticResource RadiusLg}"
                                             Padding="11,9"
                                             Margin="4">
                                         <Grid>
@@ -2742,7 +2752,7 @@
                                             </Grid>
 
                                             <!-- Miniature Stage (Concentric Rings + Stats) -->
-                                            <Border Grid.Row="1" Background="{DynamicResource SurfaceSunkenBrush}" BorderBrush="{DynamicResource BarBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="8,6" Margin="0,8,0,0" Height="88">
+                                            <Border Grid.Row="1" Background="{DynamicResource SurfaceSunkenBrush}" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1" CornerRadius="{StaticResource RadiusMd}" Padding="8,6" Margin="0,8,0,0" Height="88">
                                                 <Grid VerticalAlignment="Center">
                                                     <Grid.ColumnDefinitions>
                                                         <ColumnDefinition Width="Auto" />
@@ -2841,10 +2851,10 @@
                                     </Border>
 
                                     <!-- 2. MÍDIA & YOUTUBE HUB -->
-                                    <Border Background="{DynamicResource PillBackgroundBrush}"
-                                            BorderBrush="{DynamicResource BarBorderBrush}"
+                                    <Border Background="{DynamicResource SurfaceRaisedBrush}"
+                                            BorderBrush="{DynamicResource StrokeBrush}"
                                             BorderThickness="1"
-                                            CornerRadius="9"
+                                            CornerRadius="{StaticResource RadiusLg}"
                                             Padding="11,9"
                                             Margin="4">
                                         <Grid>
@@ -2875,7 +2885,7 @@
                                             </Grid>
 
                                             <!-- Miniature Stage -->
-                                            <Border Grid.Row="1" Background="{DynamicResource SurfaceSunkenBrush}" BorderBrush="{DynamicResource BarBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="8,6" Margin="0,8,0,0" Height="88">
+                                            <Border Grid.Row="1" Background="{DynamicResource SurfaceSunkenBrush}" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1" CornerRadius="{StaticResource RadiusMd}" Padding="8,6" Margin="0,8,0,0" Height="88">
                                                 <Grid VerticalAlignment="Center">
                                                     <Grid.RowDefinitions>
                                                         <RowDefinition Height="*" />
@@ -2923,10 +2933,10 @@
                                     </Border>
 
                                     <!-- 3. VITRINE STEAM -->
-                                    <Border Background="{DynamicResource PillBackgroundBrush}"
-                                            BorderBrush="{DynamicResource BarBorderBrush}"
+                                    <Border Background="{DynamicResource SurfaceRaisedBrush}"
+                                            BorderBrush="{DynamicResource StrokeBrush}"
                                             BorderThickness="1"
-                                            CornerRadius="9"
+                                            CornerRadius="{StaticResource RadiusLg}"
                                             Padding="11,9"
                                             Margin="4">
                                         <Grid>
@@ -2957,7 +2967,7 @@
                                             </Grid>
 
                                             <!-- Miniature Stage (2:3 Posters Strip) -->
-                                            <Border Grid.Row="1" Background="{DynamicResource SurfaceSunkenBrush}" BorderBrush="{DynamicResource BarBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="6,6" Margin="0,8,0,0" Height="88">
+                                            <Border Grid.Row="1" Background="{DynamicResource SurfaceSunkenBrush}" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1" CornerRadius="{StaticResource RadiusMd}" Padding="6,6" Margin="0,8,0,0" Height="88">
                                                 <Grid VerticalAlignment="Center">
                                                     <Grid.RowDefinitions>
                                                         <RowDefinition Height="Auto" />
@@ -3003,10 +3013,10 @@
                                     </Border>
 
                                     <!-- 4. DISCORD HUB -->
-                                    <Border Background="{DynamicResource PillBackgroundBrush}"
-                                            BorderBrush="{DynamicResource BarBorderBrush}"
+                                    <Border Background="{DynamicResource SurfaceRaisedBrush}"
+                                            BorderBrush="{DynamicResource StrokeBrush}"
                                             BorderThickness="1"
-                                            CornerRadius="9"
+                                            CornerRadius="{StaticResource RadiusLg}"
                                             Padding="11,9"
                                             Margin="4">
                                         <Grid>
@@ -3037,7 +3047,7 @@
                                             </Grid>
 
                                             <!-- Miniature Stage -->
-                                            <Border Grid.Row="1" Background="{DynamicResource SurfaceSunkenBrush}" BorderBrush="{DynamicResource BarBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="8,6" Margin="0,8,0,0" Height="88">
+                                            <Border Grid.Row="1" Background="{DynamicResource SurfaceSunkenBrush}" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1" CornerRadius="{StaticResource RadiusMd}" Padding="8,6" Margin="0,8,0,0" Height="88">
                                                 <Grid VerticalAlignment="Center">
                                                     <Grid.RowDefinitions>
                                                         <RowDefinition Height="*" />
@@ -3085,10 +3095,10 @@
                                     </Border>
 
                                     <!-- 5. RESUMO DE IA LOCAL -->
-                                    <Border Background="{DynamicResource PillBackgroundBrush}"
-                                            BorderBrush="{DynamicResource BarBorderBrush}"
+                                    <Border Background="{DynamicResource SurfaceRaisedBrush}"
+                                            BorderBrush="{DynamicResource StrokeBrush}"
                                             BorderThickness="1"
-                                            CornerRadius="9"
+                                            CornerRadius="{StaticResource RadiusLg}"
                                             Padding="11,9"
                                             Margin="4">
                                         <Grid>
@@ -3119,7 +3129,7 @@
                                             </Grid>
 
                                             <!-- Miniature Stage -->
-                                            <Border Grid.Row="1" Background="{DynamicResource SurfaceSunkenBrush}" BorderBrush="{DynamicResource BarBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="8,6" Margin="0,8,0,0" Height="88">
+                                            <Border Grid.Row="1" Background="{DynamicResource SurfaceSunkenBrush}" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1" CornerRadius="{StaticResource RadiusMd}" Padding="8,6" Margin="0,8,0,0" Height="88">
                                                 <Grid VerticalAlignment="Center">
                                                     <Grid.RowDefinitions>
                                                         <RowDefinition Height="Auto" />
@@ -3155,10 +3165,10 @@
                                     </Border>
 
                                     <!-- 6. CALENDÁRIO EM FOLHINHA -->
-                                    <Border Background="{DynamicResource PillBackgroundBrush}"
-                                            BorderBrush="{DynamicResource BarBorderBrush}"
+                                    <Border Background="{DynamicResource SurfaceRaisedBrush}"
+                                            BorderBrush="{DynamicResource StrokeBrush}"
                                             BorderThickness="1"
-                                            CornerRadius="9"
+                                            CornerRadius="{StaticResource RadiusLg}"
                                             Padding="11,9"
                                             Margin="4">
                                         <Grid>
@@ -3189,7 +3199,7 @@
                                             </Grid>
 
                                             <!-- Miniature Stage -->
-                                            <Border Grid.Row="1" Background="{DynamicResource SurfaceSunkenBrush}" BorderBrush="{DynamicResource BarBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="8,6" Margin="0,8,0,0" Height="88">
+                                            <Border Grid.Row="1" Background="{DynamicResource SurfaceSunkenBrush}" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1" CornerRadius="{StaticResource RadiusMd}" Padding="8,6" Margin="0,8,0,0" Height="88">
                                                 <Grid VerticalAlignment="Center">
                                                     <Grid.ColumnDefinitions>
                                                         <ColumnDefinition Width="Auto" />
@@ -3197,7 +3207,7 @@
                                                     </Grid.ColumnDefinitions>
 
                                                     <!-- Tear-Off Sheet Miniature -->
-                                                    <Border Grid.Column="0" Width="46" Height="58" CornerRadius="6" Background="{DynamicResource PillBackgroundBrush}" BorderBrush="{DynamicResource BarBorderBrush}" BorderThickness="1" ClipToBounds="True" Margin="0,0,10,0">
+                                                    <Border Grid.Column="0" Width="46" Height="58" CornerRadius="6" Background="{DynamicResource SurfaceRaisedBrush}" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1" ClipToBounds="True" Margin="0,0,10,0">
                                                         <Grid>
                                                             <Grid.RowDefinitions>
                                                                 <RowDefinition Height="16" />
@@ -3208,7 +3218,7 @@
                                                                 <TextBlock Text="{Binding CalendarDayOfWeekShort}" FontSize="8" FontWeight="Bold" Foreground="{DynamicResource TextOnAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                                             </Border>
                                                             <!-- White Body with Big Day -->
-                                                            <Border Grid.Row="1" Background="{DynamicResource PillBackgroundBrush}">
+                                                            <Border Grid.Row="1" Background="{DynamicResource SurfaceRaisedBrush}">
                                                                 <TextBlock Text="{Binding CalendarDayNumber}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-2,0,0" />
                                                             </Border>
                                                         </Grid>
@@ -3228,10 +3238,10 @@
                                     </Border>
 
                                     <!-- 7. CLIMA & TEMPERATURA -->
-                                    <Border Background="{DynamicResource PillBackgroundBrush}"
-                                            BorderBrush="{DynamicResource BarBorderBrush}"
+                                    <Border Background="{DynamicResource SurfaceRaisedBrush}"
+                                            BorderBrush="{DynamicResource StrokeBrush}"
                                             BorderThickness="1"
-                                            CornerRadius="9"
+                                            CornerRadius="{StaticResource RadiusLg}"
                                             Padding="11,9"
                                             Margin="4">
                                         <Grid>
@@ -3262,7 +3272,7 @@
                                             </Grid>
 
                                             <!-- Miniature Stage -->
-                                            <Border Grid.Row="1" Background="{DynamicResource SurfaceSunkenBrush}" BorderBrush="{DynamicResource BarBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="8,6" Margin="0,8,0,0" Height="88">
+                                            <Border Grid.Row="1" Background="{DynamicResource SurfaceSunkenBrush}" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1" CornerRadius="{StaticResource RadiusMd}" Padding="8,6" Margin="0,8,0,0" Height="88">
                                                 <Grid VerticalAlignment="Center">
                                                     <Grid.ColumnDefinitions>
                                                         <ColumnDefinition Width="Auto" />
@@ -3270,7 +3280,7 @@
                                                     </Grid.ColumnDefinitions>
 
                                                     <!-- Large Weather Glyph -->
-                                                    <Border Grid.Column="0" Width="44" Height="44" CornerRadius="8" Background="{DynamicResource SurfaceBrush}" Margin="0,0,10,0" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                    <Border Grid.Column="0" Width="44" Height="44" CornerRadius="{StaticResource RadiusMd}" Background="{DynamicResource SurfaceBrush}" Margin="0,0,10,0" HorizontalAlignment="Center" VerticalAlignment="Center">
                                                         <controls:Icon Kind="{Binding WeatherIconKind}" Size="29" Foreground="{DynamicResource AccentCyanBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                                     </Border>
 
@@ -3286,10 +3296,10 @@
                                     </Border>
 
                                     <!-- CARD 8: POMODORO & FOCO -->
-                                    <Border Background="{DynamicResource PillBackgroundBrush}"
-                                            BorderBrush="{DynamicResource BarBorderBrush}"
+                                    <Border Background="{DynamicResource SurfaceRaisedBrush}"
+                                            BorderBrush="{DynamicResource StrokeBrush}"
                                             BorderThickness="1"
-                                            CornerRadius="9"
+                                            CornerRadius="{StaticResource RadiusLg}"
                                             Padding="11,9"
                                             Margin="4">
                                         <Grid>
@@ -3319,7 +3329,7 @@
                                             </Grid>
 
                                             <!-- Miniature Stage -->
-                                            <Border Grid.Row="1" Background="{DynamicResource SurfaceSunkenBrush}" BorderBrush="{DynamicResource BarBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="8,6" Margin="0,8,0,0" Height="88">
+                                            <Border Grid.Row="1" Background="{DynamicResource SurfaceSunkenBrush}" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1" CornerRadius="{StaticResource RadiusMd}" Padding="8,6" Margin="0,8,0,0" Height="88">
                                                 <Grid VerticalAlignment="Center">
                                                     <Grid.ColumnDefinitions>
                                                         <ColumnDefinition Width="Auto" />
@@ -3382,10 +3392,10 @@
                                         <ItemsControl ItemsSource="{Binding OpenAppsForPinning}">
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate>
-                                                    <Border Background="{DynamicResource PillBackgroundBrush}"
-                                                            BorderBrush="{DynamicResource BarBorderBrush}"
+                                                    <Border Background="{DynamicResource SurfaceRaisedBrush}"
+                                                            BorderBrush="{DynamicResource StrokeBrush}"
                                                             BorderThickness="1"
-                                                            CornerRadius="8"
+                                                            CornerRadius="{StaticResource RadiusMd}"
                                                             Padding="10,6"
                                                             Margin="0,0,0,6">
                                                         <Grid>
@@ -3412,7 +3422,7 @@
                                                                         <Style.Triggers>
                                                                             <DataTrigger Binding="{Binding IsPinned}" Value="True">
                                                                                 <Setter Property="BorderBrush" Value="{DynamicResource AccentColorBrush}" />
-                                                                                <Setter Property="Background" Value="{DynamicResource PillActiveBrush}" />
+                                                                                <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
                                                                                 <Setter Property="Foreground" Value="{DynamicResource AccentColorBrush}" />
                                                                             </DataTrigger>
                                                                         </Style.Triggers>
@@ -3437,10 +3447,10 @@
                                         <ItemsControl ItemsSource="{Binding PinnedShortcuts}">
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate>
-                                                    <Border Background="{DynamicResource PillBackgroundBrush}"
-                                                            BorderBrush="{DynamicResource BarBorderBrush}"
+                                                    <Border Background="{DynamicResource SurfaceRaisedBrush}"
+                                                            BorderBrush="{DynamicResource StrokeBrush}"
                                                             BorderThickness="1"
-                                                            CornerRadius="8"
+                                                            CornerRadius="{StaticResource RadiusMd}"
                                                             Padding="10,6"
                                                             Margin="0,0,0,6">
                                                         <Grid>
@@ -3507,9 +3517,9 @@
                                                      Margin="0,0,8,0"
                                                      Padding="6,4"
                                                      FontSize="11"
-                                                     Background="{DynamicResource PillBackgroundBrush}"
+                                                     Background="{DynamicResource SurfaceRaisedBrush}"
                                                      Foreground="{DynamicResource TextPrimaryBrush}"
-                                                     BorderBrush="{DynamicResource BarBorderBrush}"
+                                                     BorderBrush="{DynamicResource StrokeBrush}"
                                                      ToolTip="Nome do Atalho (ex: Chrome, VS Code)" />
 
                                             <TextBox x:Name="ShortcutPathTextBox"
@@ -3517,9 +3527,9 @@
                                                      Margin="0,0,8,0"
                                                      Padding="6,4"
                                                      FontSize="11"
-                                                     Background="{DynamicResource PillBackgroundBrush}"
+                                                     Background="{DynamicResource SurfaceRaisedBrush}"
                                                      Foreground="{DynamicResource TextPrimaryBrush}"
-                                                     BorderBrush="{DynamicResource BarBorderBrush}"
+                                                     BorderBrush="{DynamicResource StrokeBrush}"
                                                      ToolTip="Caminho do arquivo ou executável" />
 
                                             <Button Grid.Column="2"
@@ -3554,10 +3564,10 @@
                                         <TextBlock Text="Personalize a concha estrutural da WinDock e o acabamento visual da barra."
                                                    FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,10" />
 
-                                        <Border Background="{DynamicResource PillBackgroundBrush}"
-                                                BorderBrush="{DynamicResource BarBorderBrush}"
+                                        <Border Background="{DynamicResource SurfaceRaisedBrush}"
+                                                BorderBrush="{DynamicResource StrokeBrush}"
                                                 BorderThickness="1"
-                                                CornerRadius="8"
+                                                CornerRadius="{StaticResource RadiusMd}"
                                                 Padding="12,10">
                                             <Grid>
                                                 <Grid.ColumnDefinitions>
@@ -3594,10 +3604,10 @@
                                         <ItemsControl ItemsSource="{Binding AvailableThemes}">
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate>
-                                                    <Border Background="{DynamicResource PillBackgroundBrush}"
-                                                            BorderBrush="{DynamicResource BarBorderBrush}"
+                                                    <Border Background="{DynamicResource SurfaceRaisedBrush}"
+                                                            BorderBrush="{DynamicResource StrokeBrush}"
                                                             BorderThickness="1"
-                                                            CornerRadius="8"
+                                                            CornerRadius="{StaticResource RadiusMd}"
                                                             Padding="12,10"
                                                             Margin="0,0,0,8">
                                                         <Grid>
@@ -3665,7 +3675,7 @@
                                                             Command="{Binding DataContext.ApplyAccentCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                                             CommandParameter="{Binding}">
                                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                            <Border Width="14" Height="14" CornerRadius="7" Background="{Binding Brush}" Margin="0,0,6,0" />
+                                                            <Border Width="14" Height="14" CornerRadius="{StaticResource RadiusMd}" Background="{Binding Brush}" Margin="0,0,6,0" />
                                                             <TextBlock Text="{Binding Name}" FontSize="11" Foreground="{DynamicResource TextPrimaryBrush}" />
                                                         </StackPanel>
                                                     </Button>
@@ -3911,7 +3921,7 @@
                                                     TickFrequency="10" IsSnapToTickEnabled="True"
                                                     Margin="0,0,0,12" />
 
-                                            <Border Height="1" Background="{DynamicResource BarBorderBrush}" Margin="0,0,0,10" />
+                                            <Border Height="1" Background="{DynamicResource StrokeBrush}" Margin="0,0,0,10" />
 
                                             <Grid Margin="0,0,0,8">
                                                 <Grid.ColumnDefinitions>
@@ -4016,10 +4026,10 @@
                                             <ItemsControl ItemsSource="{Binding OpenAppsForPinning}">
                                                 <ItemsControl.ItemTemplate>
                                                     <DataTemplate>
-                                                        <Border Background="{DynamicResource PillBackgroundBrush}"
-                                                                BorderBrush="{DynamicResource BarBorderBrush}"
+                                                        <Border Background="{DynamicResource SurfaceRaisedBrush}"
+                                                                BorderBrush="{DynamicResource StrokeBrush}"
                                                                 BorderThickness="1"
-                                                                CornerRadius="8"
+                                                                CornerRadius="{StaticResource RadiusMd}"
                                                                 Padding="10,6"
                                                                 Margin="0,0,0,6">
                                                             <Grid>
@@ -4057,10 +4067,10 @@
                                             <TextBlock Text="Personalização visual da Dock, estilo da barra e temas." FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,10" />
 
                                             <!-- Toggle: Modo Barra Transparente -->
-                                            <Border Background="{DynamicResource PillBackgroundBrush}"
-                                                    BorderBrush="{DynamicResource BarBorderBrush}"
+                                            <Border Background="{DynamicResource SurfaceRaisedBrush}"
+                                                    BorderBrush="{DynamicResource StrokeBrush}"
                                                     BorderThickness="1"
-                                                    CornerRadius="8"
+                                                    CornerRadius="{StaticResource RadiusMd}"
                                                     Padding="12,10"
                                                     Margin="0,0,0,12">
                                                 <Grid>
@@ -4092,10 +4102,10 @@
                                             <ItemsControl ItemsSource="{Binding AvailableThemes}" Margin="0,0,0,12">
                                                 <ItemsControl.ItemTemplate>
                                                     <DataTemplate>
-                                                        <Border Background="{DynamicResource PillBackgroundBrush}"
-                                                                BorderBrush="{DynamicResource BarBorderBrush}"
+                                                        <Border Background="{DynamicResource SurfaceRaisedBrush}"
+                                                                BorderBrush="{DynamicResource StrokeBrush}"
                                                                 BorderThickness="1"
-                                                                CornerRadius="8"
+                                                                CornerRadius="{StaticResource RadiusMd}"
                                                                 Padding="10,8"
                                                                 Margin="0,0,0,6">
                                                             <Grid>
@@ -4158,7 +4168,7 @@
                                                                 Command="{Binding DataContext.ApplyAccentCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                                                 CommandParameter="{Binding}">
                                                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                                <Border Width="14" Height="14" CornerRadius="7" Background="{Binding Brush}" Margin="0,0,6,0" />
+                                                                <Border Width="14" Height="14" CornerRadius="{StaticResource RadiusMd}" Background="{Binding Brush}" Margin="0,0,6,0" />
                                                                 <TextBlock Text="{Binding Name}" FontSize="11" Foreground="{DynamicResource TextPrimaryBrush}" />
                                                             </StackPanel>
                                                         </Button>
@@ -4191,10 +4201,10 @@
                                             </Grid>
 
                                             <!-- Tamanho da Barra & Escala dos Ícones -->
-                                            <Border Background="{DynamicResource PillBackgroundBrush}"
-                                                    BorderBrush="{DynamicResource BarBorderBrush}"
+                                            <Border Background="{DynamicResource SurfaceRaisedBrush}"
+                                                    BorderBrush="{DynamicResource StrokeBrush}"
                                                     BorderThickness="1"
-                                                    CornerRadius="8"
+                                                    CornerRadius="{StaticResource RadiusMd}"
                                                     Padding="12,10"
                                                     Margin="0,4,0,8">
                                                 <StackPanel>
