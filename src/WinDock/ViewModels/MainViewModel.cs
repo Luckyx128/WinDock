@@ -741,6 +741,32 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     public event EventHandler? DesktopDeactivated;
     private bool _wasDesktopForeground;
     private string? _lastLaunchedPath;
+    private IntPtr _lastExternalForeground;
+    private IntPtr _foregroundHook;
+    private Win32Interop.WinEventDelegate? _foregroundHookProc;
+
+    private void OnForegroundChanged(IntPtr hook, uint eventType, IntPtr hwnd, int idObject, int idChild, uint thread, uint time)
+    {
+        if (hwnd != IntPtr.Zero && idObject == 0)
+        {
+            _lastExternalForeground = hwnd;
+        }
+    }
+
+    /// <summary>
+    /// The app window that was in front when the dock was clicked: the real foreground window, unless it is
+    /// WinDock itself (the click activated the dock), in which case the last foreground window of another app.
+    /// </summary>
+    private IntPtr GetForegroundAppWindow()
+    {
+        IntPtr fg = Win32Interop.GetForegroundWindow();
+        if (fg != IntPtr.Zero)
+        {
+            Win32Interop.GetWindowThreadProcessId(fg, out uint pid);
+            if (pid != (uint)Environment.ProcessId) return fg;
+        }
+        return _lastExternalForeground;
+    }
     private long _lastLaunchTicks;
     public event Action? OpenCustomizationRequested;
 
@@ -1152,6 +1178,15 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         };
         _fastTimer.Tick += (_, _) => RefreshFastState();
         _fastTimer.Start();
+
+        // Clicking the dock activates the dock itself, so GetForegroundWindow() at click time is always WinDock.
+        // Track the last foreground window of OTHER processes to know which app was in front before the click.
+        _lastExternalForeground = Win32Interop.GetForegroundWindow();
+        _foregroundHookProc = OnForegroundChanged;
+        _foregroundHook = Win32Interop.SetWinEventHook(
+            Win32Interop.EVENT_SYSTEM_FOREGROUND, Win32Interop.EVENT_SYSTEM_FOREGROUND,
+            IntPtr.Zero, _foregroundHookProc, 0, 0,
+            Win32Interop.WINEVENT_OUTOFCONTEXT | Win32Interop.WINEVENT_SKIPOWNPROCESS);
 
         _telemetryTimer = new DispatcherTimer(DispatcherPriority.Background)
         {
@@ -4176,7 +4211,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             }
             _lastClickTicks = now;
 
-            IntPtr fg = Win32Interop.GetForegroundWindow();
+            IntPtr fg = GetForegroundAppWindow();
             int focusedIdx = -1;
             for (int i = 0; i < item.OpenWindows.Count; i++)
             {
@@ -4217,7 +4252,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             _lastClickedHwnd = item.WindowHandle;
             _lastClickTicks = now;
 
-            IntPtr fg = Win32Interop.GetForegroundWindow();
+            IntPtr fg = GetForegroundAppWindow();
             if (fg == item.WindowHandle && !Win32Interop.IsIconic(item.WindowHandle))
             {
                 SafeInvoke(() => _windowTrackerService.MinimizeWindow(item.WindowHandle));
@@ -5018,6 +5053,12 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
 
     public void Dispose()
     {
+        if (_foregroundHook != IntPtr.Zero)
+        {
+            Win32Interop.UnhookWinEvent(_foregroundHook);
+            _foregroundHook = IntPtr.Zero;
+        }
+
         if (_isDisposed)
         {
             return;
