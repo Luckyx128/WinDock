@@ -76,11 +76,11 @@ public sealed class DockWidgetItem : IDockOrderableItem, INotifyPropertyChanged
 
     public required string Id { get; init; }
     public required string Title { get; init; }
-    public required string IconGlyph { get; init; }
+    public required string IconKind { get; init; }
     public required string Description { get; init; }
 
     public string AppGroup { get; init; } = "Geral";
-    public string AppIconGlyph { get; init; } = "\uEA86";
+    public string AppIconKind { get; init; } = "puzzle";
     public string AppGroupDescription { get; init; } = string.Empty;
     public int AppGroupOrder { get; init; } = 99;
 
@@ -181,7 +181,7 @@ public sealed class PinnedShortcutItem : INotifyPropertyChanged
     public required string Name { get; init; }
     public required string TargetPath { get; init; }
     public string Arguments { get; init; } = string.Empty;
-    public string IconGlyph { get; init; } = "\uE71B";
+    public string IconKind { get; init; } = "app-window";
     public ImageSource? CustomIcon { get; set; }
 
     public bool IsPinned
@@ -1459,10 +1459,10 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         {
             Id = "steam-jump-in",
             Title = "Steam: Continuar Jogando",
-            IconGlyph = "\uE768",
+            IconKind = "play",
             Description = "1-clique para continuar o último jogo com banner e ícone oficial",
             AppGroup = "Steam",
-            AppIconGlyph = "\uE7FC",
+            AppIconKind = "gamepad-2",
             AppGroupDescription = "Módulos integrados ao cliente oficial da Steam",
             AppGroupOrder = 1,
             IsVisible = false,
@@ -1473,10 +1473,10 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         {
             Id = "steam-recent",
             Title = "Steam: Jogos Recentes",
-            IconGlyph = "\uE7FC",
+            IconKind = "gamepad-2",
             Description = "Estante dos 1, 2 ou 3 últimos jogos com ícones originais",
             AppGroup = "Steam",
-            AppIconGlyph = "\uE7FC",
+            AppIconKind = "gamepad-2",
             AppGroupDescription = "Módulos integrados ao cliente oficial da Steam",
             AppGroupOrder = 1,
             IsVisible = false,
@@ -1487,10 +1487,10 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         {
             Id = "steam-downloads",
             Title = "Steam: Downloads & Updates",
-            IconGlyph = "\uE896",
+            IconKind = "download",
             Description = "Progresso de download/atualização com barra e porcentagem",
             AppGroup = "Steam",
-            AppIconGlyph = "\uE7FC",
+            AppIconKind = "gamepad-2",
             AppGroupDescription = "Módulos integrados ao cliente oficial da Steam",
             AppGroupOrder = 1,
             IsVisible = false,
@@ -1501,10 +1501,10 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         {
             Id = "steam-now-playing",
             Title = "Steam: Sessão & Perfil",
-            IconGlyph = "\uE77B",
+            IconKind = "user",
             Description = "Nome de perfil, avatar/ícone Steam e jogo em execução",
             AppGroup = "Steam",
-            AppIconGlyph = "\uE7FC",
+            AppIconKind = "gamepad-2",
             AppGroupDescription = "Módulos integrados ao cliente oficial da Steam",
             AppGroupOrder = 1,
             IsVisible = false,
@@ -1515,10 +1515,10 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         {
             Id = "steam-hub",
             Title = "Steam: Atalhos Rápidos",
-            IconGlyph = "\uE71B",
+            IconKind = "app-window",
             Description = "Acesso rápido com ícone oficial (Biblioteca, Amigos, Prints)",
             AppGroup = "Steam",
-            AppIconGlyph = "\uE7FC",
+            AppIconKind = "gamepad-2",
             AppGroupDescription = "Módulos integrados ao cliente oficial da Steam",
             AppGroupOrder = 1,
             IsVisible = false,
@@ -1529,10 +1529,10 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         {
             Id = "steam-storage",
             Title = "Steam: Espaço da Biblioteca",
-            IconGlyph = "\uEDA2",
+            IconKind = "hard-drive",
             Description = "Espaço ocupado no SSD e destaque do maior jogo instalado",
             AppGroup = "Steam",
-            AppIconGlyph = "\uE7FC",
+            AppIconKind = "gamepad-2",
             AppGroupDescription = "Módulos integrados ao cliente oficial da Steam",
             AppGroupOrder = 1,
             IsVisible = false,
@@ -1544,10 +1544,10 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         {
             Id = "discord",
             Title = "Discord: Sessão & Status",
-            IconGlyph = "\uE8BD",
+            IconKind = "message-square",
             Description = "Status da sessão, presença rica e atalho de ativação",
             AppGroup = "Discord",
-            AppIconGlyph = "\uE8BD",
+            AppIconKind = "message-square",
             AppGroupDescription = "Integração completa com chamadas de voz e atividade",
             AppGroupOrder = 2,
             IsVisible = false,
@@ -1558,10 +1558,10 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         {
             Id = "discord-voice",
             Title = "Discord: Chamada de Voz",
-            IconGlyph = "\uE7F6",
+            IconKind = "headphones",
             Description = "Detecção de chamada de voz ativa com cronômetro em tempo real",
             AppGroup = "Discord",
-            AppIconGlyph = "\uE8BD",
+            AppIconKind = "message-square",
             AppGroupDescription = "Integração completa com chamadas de voz e atividade",
             AppGroupOrder = 2,
             IsVisible = false,
@@ -1572,10 +1572,10 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         {
             Id = "discord-controls",
             Title = "Discord: Controles de Voz",
-            IconGlyph = "\uE720",
+            IconKind = "mic",
             Description = "Controles rápidos para mutar microfone e ensurdecer áudio",
             AppGroup = "Discord",
-            AppIconGlyph = "\uE8BD",
+            AppIconKind = "message-square",
             AppGroupDescription = "Integração completa com chamadas de voz e atividade",
             AppGroupOrder = 2,
             IsVisible = false,
@@ -1586,10 +1586,10 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         {
             Id = "discord-mentions",
             Title = "Discord: Menções & Não Lidas",
-            IconGlyph = "\uE7E7",
+            IconKind = "at-sign",
             Description = "Contador de menções pendentes com badge numérico",
             AppGroup = "Discord",
-            AppIconGlyph = "\uE8BD",
+            AppIconKind = "message-square",
             AppGroupDescription = "Integração completa com chamadas de voz e atividade",
             AppGroupOrder = 2,
             IsVisible = false,
@@ -1600,10 +1600,10 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         {
             Id = "discord-channel",
             Title = "Discord: Canal & Servidor",
-            IconGlyph = "\uE8EC",
+            IconKind = "hash",
             Description = "Canal e servidor em foco com pílula de iniciais",
             AppGroup = "Discord",
-            AppIconGlyph = "\uE8BD",
+            AppIconKind = "message-square",
             AppGroupDescription = "Integração completa com chamadas de voz e atividade",
             AppGroupOrder = 2,
             IsVisible = false,
@@ -1614,10 +1614,10 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         {
             Id = "discord-hub",
             Title = "Discord: Atalhos Rápidos",
-            IconGlyph = "\uE945",
+            IconKind = "zap",
             Description = "Acesso rápido com links diretos para DMs, Amigos e Ajustes de Voz",
             AppGroup = "Discord",
-            AppIconGlyph = "\uE8BD",
+            AppIconKind = "message-square",
             AppGroupDescription = "Integração completa com chamadas de voz e atividade",
             AppGroupOrder = 2,
             IsVisible = false,
@@ -1629,10 +1629,10 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         {
             Id = "media",
             Title = "Mídia & YouTube",
-            IconGlyph = "\uE768",
+            IconKind = "play",
             Description = "Player com reprodução ativa, YouTube e controles de faixa",
             AppGroup = "Mídia & YouTube",
-            AppIconGlyph = "\uE8D6",
+            AppIconKind = "eighth-notes",
             AppGroupDescription = "Controle multimídia do Windows e reprodução ativa",
             AppGroupOrder = 3,
             IsVisible = false,
@@ -1644,10 +1644,10 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         {
             Id = "hardware",
             Title = "Monitor de Hardware",
-            IconGlyph = "\uE950",
+            IconKind = "cpu",
             Description = "Gauges de CPU, GPU e memória RAM em tempo real",
             AppGroup = "Sistema & Hardware",
-            AppIconGlyph = "\uE950",
+            AppIconKind = "cpu",
             AppGroupDescription = "Sensores de CPU/RAM/GPU, contador de IA e relógio",
             AppGroupOrder = 4,
             IsVisible = false,
@@ -1658,10 +1658,10 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         {
             Id = "ai",
             Title = "Resumo IA",
-            IconGlyph = "\uE946",
+            IconKind = "sparkles",
             Description = "Contador de requisições de IA e modelos ativos",
             AppGroup = "Sistema & Hardware",
-            AppIconGlyph = "\uE950",
+            AppIconKind = "cpu",
             AppGroupDescription = "Sensores de CPU/RAM/GPU, contador de IA e relógio",
             AppGroupOrder = 4,
             IsVisible = false,
@@ -1672,10 +1672,10 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         {
             Id = "clock",
             Title = "Relógio & Calendário",
-            IconGlyph = "\uE823",
+            IconKind = "clock",
             Description = "Horário preciso, data e dia da semana",
             AppGroup = "Sistema & Hardware",
-            AppIconGlyph = "\uE950",
+            AppIconKind = "cpu",
             AppGroupDescription = "Sensores de CPU/RAM/GPU, contador de IA, relógio, calendário e clima",
             AppGroupOrder = 4,
             IsVisible = false,
@@ -1686,10 +1686,10 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         {
             Id = "calendar",
             Title = "Calendário",
-            IconGlyph = "\uE787",
+            IconKind = "calendar",
             Description = "Folhinha com dia da semana, número do mês e data completa",
             AppGroup = "Sistema & Hardware",
-            AppIconGlyph = "\uE950",
+            AppIconKind = "cpu",
             AppGroupDescription = "Sensores de CPU/RAM/GPU, contador de IA, relógio, calendário e clima",
             AppGroupOrder = 4,
             IsVisible = true,
@@ -1700,10 +1700,10 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         {
             Id = "weather",
             Title = "Clima & Temperatura",
-            IconGlyph = "\uE706",
+            IconKind = "sun",
             Description = "Temperatura atual, condição climática e cidade em tempo real",
             AppGroup = "Sistema & Hardware",
-            AppIconGlyph = "\uE950",
+            AppIconKind = "cpu",
             AppGroupDescription = "Sensores de CPU/RAM/GPU, contador de IA, relógio, calendário e clima",
             AppGroupOrder = 4,
             IsVisible = true,
@@ -1714,10 +1714,10 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         {
             Id = "pomodoro",
             Title = "Pomodoro & Foco",
-            IconGlyph = "\uE823",
+            IconKind = "clock",
             Description = "Temporizador de foco e pausas produtivas com progresso circular",
             AppGroup = "Produtividade",
-            AppIconGlyph = "\uE823",
+            AppIconKind = "clock",
             AppGroupDescription = "Temporizadores de foco, sessões e pausas de produtividade",
             AppGroupOrder = 5,
             IsVisible = true,
@@ -3156,13 +3156,13 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             if (_weatherStatus.TemperatureC != value.TemperatureC ||
                 _weatherStatus.ConditionText != value.ConditionText ||
                 _weatherStatus.CityName != value.CityName ||
-                _weatherStatus.WeatherIconGlyph != value.WeatherIconGlyph)
+                _weatherStatus.WeatherIconKind != value.WeatherIconKind)
             {
                 _weatherStatus = value;
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(WeatherTemperatureText));
                 OnPropertyChanged(nameof(WeatherConditionText));
-                OnPropertyChanged(nameof(WeatherIconGlyph));
+                OnPropertyChanged(nameof(WeatherIconKind));
                 OnPropertyChanged(nameof(WeatherCityText));
                 OnPropertyChanged(nameof(WeatherStatusTooltip));
             }
@@ -3171,7 +3171,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
 
     public string WeatherTemperatureText => $"{Math.Round(_weatherStatus.TemperatureC)}°C";
     public string WeatherConditionText => _weatherStatus.ConditionText;
-    public string WeatherIconGlyph => _weatherStatus.WeatherIconGlyph;
+    public string WeatherIconKind => _weatherStatus.WeatherIconKind;
     public string WeatherCityText => _weatherStatus.CityName;
     public string WeatherStatusTooltip => $"{_weatherStatus.CityName}: {_weatherStatus.ConditionText}, {WeatherTemperatureText}";
 
@@ -3193,7 +3193,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             OnPropertyChanged(nameof(PomodoroIsBreak));
             OnPropertyChanged(nameof(PomodoroModeLabel));
             OnPropertyChanged(nameof(PomodoroCompletedSessions));
-            OnPropertyChanged(nameof(PomodoroGlyphIcon));
+            OnPropertyChanged(nameof(PomodoroIconKind));
             OnPropertyChanged(nameof(PomodoroPlayPauseGlyph));
             OnPropertyChanged(nameof(PomodoroPlayPauseActionText));
             OnPropertyChanged(nameof(PomodoroAccentColorHex));
@@ -3209,8 +3209,8 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     public bool PomodoroIsBreak => _pomodoroStatus.IsBreak;
     public string PomodoroModeLabel => _pomodoroStatus.ModeLabel;
     public int PomodoroCompletedSessions => _pomodoroStatus.CompletedSessions;
-    public string PomodoroGlyphIcon => _pomodoroStatus.GlyphIcon;
-    public string PomodoroPlayPauseGlyph => PomodoroIsRunning ? "\uE769" : "\uE768";
+    public string PomodoroIconKind => _pomodoroStatus.IconKind;
+    public string PomodoroPlayPauseGlyph => PomodoroIsRunning ? "pause" : "play";
     public string PomodoroPlayPauseActionText => PomodoroIsRunning ? "Pausar" : "Iniciar";
     public string PomodoroAccentColorHex => PomodoroIsBreak ? "#10B981" : "#FF6B4A";
     public string PomodoroBadgeBgHex => PomodoroIsBreak ? "#2A10B981" : "#2AFF6B4A";
@@ -4497,7 +4497,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         }
     }
 
-    public void AddShortcut(string name, string targetPath, string arguments = "", string glyph = "\uE71B")
+    public void AddShortcut(string name, string targetPath, string arguments = "", string glyph = "app-window")
     {
         if (string.IsNullOrWhiteSpace(targetPath)) return;
 

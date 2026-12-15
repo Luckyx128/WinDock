@@ -68,6 +68,15 @@
             </Style.Triggers>
         </Style>
 
+        <!-- Same silhouette for tray/bar icons (Lucide controls:Icon) in transparent mode. -->
+        <Style x:Key="SilhouetteIconStyle" TargetType="controls:Icon">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding DataContext.IsBarTransparent, RelativeSource={RelativeSource AncestorType=Window}}" Value="True">
+                    <Setter Property="Effect" Value="{StaticResource TextSilhouetteEffect}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
         <!-- Modern Dark Glassmorphic ContextMenu Style -->
         <Style x:Key="DarkContextMenuStyle" TargetType="ContextMenu">
             <Setter Property="Background" Value="{DynamicResource WindowCardBrush}" />
@@ -673,7 +682,7 @@
                                   Command="{Binding LaunchNewInstanceCommand}"
                                   Style="{StaticResource DarkMenuItemStyle}">
                             <MenuItem.Icon>
-                                <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="&#xE710;" FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <controls:Icon Kind="plus" Size="12" Foreground="{DynamicResource TextSecondaryBrush}" />
                             </MenuItem.Icon>
                         </MenuItem>
 
@@ -683,7 +692,7 @@
                                   Visibility="{Binding HasMultipleWindows, Converter={StaticResource BoolToVis}}"
                                   Style="{StaticResource DarkMenuItemStyle}">
                             <MenuItem.Icon>
-                                <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="&#xE711;" FontSize="10" Foreground="{DynamicResource AccentRedBrush}" />
+                                <controls:Icon Kind="x" Size="12" Foreground="{DynamicResource AccentRedBrush}" />
                             </MenuItem.Icon>
                         </MenuItem>
 
@@ -692,7 +701,7 @@
                                   Visibility="{Binding HasMultipleWindows, Converter={StaticResource BoolToVis}}"
                                   Style="{StaticResource DarkMenuItemStyle}">
                             <MenuItem.Icon>
-                                <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="&#xE921;" FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <controls:Icon Kind="minimize-2" Size="12" Foreground="{DynamicResource TextSecondaryBrush}" />
                             </MenuItem.Icon>
                         </MenuItem>
 
@@ -702,7 +711,7 @@
                                   Visibility="{Binding HasSingleWindow, Converter={StaticResource BoolToVis}}"
                                   Style="{StaticResource DarkMenuItemStyle}">
                             <MenuItem.Icon>
-                                <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="&#xE711;" FontSize="10" Foreground="{DynamicResource AccentRedBrush}" />
+                                <controls:Icon Kind="x" Size="12" Foreground="{DynamicResource AccentRedBrush}" />
                             </MenuItem.Icon>
                         </MenuItem>
 
@@ -713,7 +722,7 @@
                                   Command="{Binding TogglePinCommand}"
                                   Style="{StaticResource DarkMenuItemStyle}">
                             <MenuItem.Icon>
-                                <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="&#xE718;" FontSize="11" Foreground="{DynamicResource AccentColorBrush}" />
+                                <controls:Icon Kind="pin" Size="13" Foreground="{DynamicResource AccentColorBrush}" />
                             </MenuItem.Icon>
                         </MenuItem>
 
@@ -724,7 +733,7 @@
                                   Command="{Binding MoveLeftCommand}"
                                   Style="{StaticResource DarkMenuItemStyle}">
                             <MenuItem.Icon>
-                                <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="&#xE76B;" FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <controls:Icon Kind="chevron-left" Size="12" Foreground="{DynamicResource TextSecondaryBrush}" />
                             </MenuItem.Icon>
                         </MenuItem>
 
@@ -732,7 +741,7 @@
                                   Command="{Binding MoveRightCommand}"
                                   Style="{StaticResource DarkMenuItemStyle}">
                             <MenuItem.Icon>
-                                <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="&#xE76C;" FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <controls:Icon Kind="chevron-right" Size="12" Foreground="{DynamicResource TextSecondaryBrush}" />
                             </MenuItem.Icon>
                         </MenuItem>
 
@@ -741,7 +750,7 @@
                         <!-- Tamanho da Dock -->
                         <MenuItem Header="Tamanho da Dock" Style="{StaticResource DarkMenuItemStyle}">
                             <MenuItem.Icon>
-                                <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="&#xE7B7;" FontSize="11" Foreground="{DynamicResource AccentColorBrush}" />
+                                <controls:Icon Kind="scaling" Size="13" Foreground="{DynamicResource AccentColorBrush}" />
                             </MenuItem.Icon>
                             <MenuItem Header="Compacto (38px)" Command="{Binding DataContext.SetBarHeightCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="38" Style="{StaticResource DarkMenuItemStyle}" />
                             <MenuItem Header="Padrão (48px)" Command="{Binding DataContext.SetBarHeightCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="48" Style="{StaticResource DarkMenuItemStyle}" />
@@ -754,7 +763,7 @@
                                   Command="{Binding DataContext.OpenCustomizationCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                   Style="{StaticResource DarkMenuItemStyle}">
                             <MenuItem.Icon>
-                                <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="&#xE713;" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <controls:Icon Kind="settings" Size="13" Foreground="{DynamicResource TextSecondaryBrush}" />
                             </MenuItem.Icon>
                         </MenuItem>
 
@@ -763,7 +772,7 @@
                                   Command="{Binding DataContext.ToggleNativeTaskbarCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                   Style="{StaticResource DarkMenuItemStyle}">
                             <MenuItem.Icon>
-                                <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="&#xE737;" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <controls:Icon Kind="panel-bottom" Size="13" Foreground="{DynamicResource TextSecondaryBrush}" />
                             </MenuItem.Icon>
                         </MenuItem>
 
@@ -775,7 +784,7 @@
                                   Style="{StaticResource DarkMenuItemStyle}"
                                   Foreground="{DynamicResource AccentRedBrush}">
                             <MenuItem.Icon>
-                                <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="&#xE711;" FontSize="10" Foreground="{DynamicResource AccentRedBrush}" />
+                                <controls:Icon Kind="x" Size="12" Foreground="{DynamicResource AccentRedBrush}" />
                             </MenuItem.Icon>
                         </MenuItem>
                     </ContextMenu>
@@ -796,12 +805,7 @@
                                 </Style.Triggers>
                             </Style>
                         </Border.Style>
-                        <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}"
-                                   Text="&#xE71D;"
-                                   FontSize="11"
-                                   Foreground="{DynamicResource TextSecondaryBrush}"
-                                   HorizontalAlignment="Center"
-                                   VerticalAlignment="Center" />
+                        <controls:Icon Kind="app-window" Size="13" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
 
                     <Image Source="{Binding Icon}"
@@ -853,14 +857,14 @@
                                   Command="{Binding MoveLeftCommand}"
                                   Style="{StaticResource DarkMenuItemStyle}">
                             <MenuItem.Icon>
-                                <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="&#xE76B;" FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <controls:Icon Kind="chevron-left" Size="12" Foreground="{DynamicResource TextSecondaryBrush}" />
                             </MenuItem.Icon>
                         </MenuItem>
                         <MenuItem Header="Mover para a Direita"
                                   Command="{Binding MoveRightCommand}"
                                   Style="{StaticResource DarkMenuItemStyle}">
                             <MenuItem.Icon>
-                                <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="&#xE76C;" FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <controls:Icon Kind="chevron-right" Size="12" Foreground="{DynamicResource TextSecondaryBrush}" />
                             </MenuItem.Icon>
                         </MenuItem>
                         <Separator Background="{DynamicResource BarBorderBrush}" Margin="2,3" />
@@ -868,7 +872,7 @@
                                   Command="{Binding DataContext.OpenCustomizationCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                   Style="{StaticResource DarkMenuItemStyle}">
                             <MenuItem.Icon>
-                                <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="&#xE713;" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <controls:Icon Kind="settings" Size="13" Foreground="{DynamicResource TextSecondaryBrush}" />
                             </MenuItem.Icon>
                         </MenuItem>
                     </ContextMenu>
@@ -1132,23 +1136,19 @@
                                         <Border Width="16" Height="16" CornerRadius="8"
                                                 Background="#99080C14" BorderBrush="#33FFFFFF" BorderThickness="0.6"
                                                 HorizontalAlignment="Center" VerticalAlignment="Center">
-                                            <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}"
-                                                       FontSize="8"
-                                                       Foreground="#FFFFFF"
-                                                       HorizontalAlignment="Center" VerticalAlignment="Center"
-                                                       Margin="1,0,0,0">
-                                                <TextBlock.Style>
-                                                    <Style TargetType="TextBlock">
-                                                        <Setter Property="Text" Value="&#xE768;" />
+                                            <controls:Icon Size="10" Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="1,0,0,0">
+                                                <controls:Icon.Style>
+                                                    <Style TargetType="controls:Icon">
+                                                        <Setter Property="Kind" Value="play" />
                                                         <Style.Triggers>
                                                             <DataTrigger Binding="{Binding DataContext.IsMediaPlaying, RelativeSource={RelativeSource AncestorType=Window}}" Value="True">
-                                                                <Setter Property="Text" Value="&#xE769;" />
+                                                                <Setter Property="Kind" Value="pause" />
                                                                 <Setter Property="Margin" Value="0" />
                                                             </DataTrigger>
                                                         </Style.Triggers>
                                                     </Style>
-                                                </TextBlock.Style>
-                                            </TextBlock>
+                                                </controls:Icon.Style>
+                                            </controls:Icon>
                                         </Border>
                                     </Grid>
                                 </Border>
@@ -1188,9 +1188,7 @@
                                     <Grid>
                                         <Image Source="{Binding DataContext.MediaThumbnail, RelativeSource={RelativeSource AncestorType=Window}}"
                                                Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality" />
-                                        <Path Data="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"
-                                              Stretch="Uniform" Width="8" Height="8" Fill="#80FFFFFF"
-                                              HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        <controls:Icon Kind="eighth-notes" Size="9" Foreground="#80FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                     </Grid>
                                 </Border>
 
@@ -1266,23 +1264,20 @@
                                             </Style.Triggers>
                                         </Style>
                                     </Button.Style>
-                                    <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}"
-                                               FontSize="10"
-                                               Foreground="{DynamicResource TextPrimaryBrush}"
-                                               HorizontalAlignment="Center" VerticalAlignment="Center">
-                                        <TextBlock.Style>
-                                            <Style TargetType="TextBlock">
-                                                <Setter Property="Text" Value="&#xE768;" />
+                                    <controls:Icon Size="12" Foreground="{DynamicResource TextPrimaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <controls:Icon.Style>
+                                            <Style TargetType="controls:Icon">
+                                                <Setter Property="Kind" Value="play" />
                                                 <Setter Property="Margin" Value="1,0,0,0" />
                                                 <Style.Triggers>
                                                     <DataTrigger Binding="{Binding DataContext.IsMediaPlaying, RelativeSource={RelativeSource AncestorType=Window}}" Value="True">
-                                                        <Setter Property="Text" Value="&#xE769;" />
+                                                        <Setter Property="Kind" Value="pause" />
                                                         <Setter Property="Margin" Value="0" />
                                                     </DataTrigger>
                                                 </Style.Triggers>
                                             </Style>
-                                        </TextBlock.Style>
-                                    </TextBlock>
+                                        </controls:Icon.Style>
+                                    </controls:Icon>
                                 </Button>
                             </Border>
                         </Grid>
@@ -1320,9 +1315,7 @@
                                     <Grid>
                                         <Image Source="{Binding DataContext.MediaThumbnail, RelativeSource={RelativeSource AncestorType=Window}}"
                                                Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality" />
-                                        <Path Data="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"
-                                              Stretch="Uniform" Width="10" Height="10" Fill="#80FFFFFF"
-                                              HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        <controls:Icon Kind="eighth-notes" Size="12" Foreground="#80FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                     </Grid>
                                 </Border>
 
@@ -1390,11 +1383,7 @@
                                             Width="17" Height="22"
                                             Command="{Binding DataContext.PreviousTrackCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                             ToolTip="Faixa Anterior">
-                                        <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}"
-                                                   Text="&#xE892;"
-                                                   FontSize="9.5"
-                                                   Foreground="{DynamicResource TextSecondaryBrush}"
-                                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        <controls:Icon Kind="skip-back" Size="11" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                     </Button>
                                     <!-- Play/Pause -->
                                     <Button Width="22" Height="22" Margin="1.5,0"
@@ -1409,34 +1398,27 @@
                                                 </Style.Triggers>
                                             </Style>
                                         </Button.Style>
-                                        <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}"
-                                                   FontSize="10.5"
-                                                   Foreground="{DynamicResource TextPrimaryBrush}"
-                                                   HorizontalAlignment="Center" VerticalAlignment="Center">
-                                            <TextBlock.Style>
-                                                <Style TargetType="TextBlock">
-                                                    <Setter Property="Text" Value="&#xE768;" />
+                                        <controls:Icon Size="13" Foreground="{DynamicResource TextPrimaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                            <controls:Icon.Style>
+                                                <Style TargetType="controls:Icon">
+                                                    <Setter Property="Kind" Value="play" />
                                                     <Setter Property="Margin" Value="1,0,0,0" />
                                                     <Style.Triggers>
                                                         <DataTrigger Binding="{Binding DataContext.IsMediaPlaying, RelativeSource={RelativeSource AncestorType=Window}}" Value="True">
-                                                            <Setter Property="Text" Value="&#xE769;" />
+                                                            <Setter Property="Kind" Value="pause" />
                                                             <Setter Property="Margin" Value="0" />
                                                         </DataTrigger>
                                                     </Style.Triggers>
                                                 </Style>
-                                            </TextBlock.Style>
-                                        </TextBlock>
+                                            </controls:Icon.Style>
+                                        </controls:Icon>
                                     </Button>
                                     <!-- Próximo -->
                                     <Button Style="{StaticResource MiniActionButtonStyle}"
                                             Width="17" Height="22"
                                             Command="{Binding DataContext.NextTrackCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                             ToolTip="Próxima Faixa">
-                                        <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}"
-                                                   Text="&#xE893;"
-                                                   FontSize="9.5"
-                                                   Foreground="{DynamicResource TextSecondaryBrush}"
-                                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        <controls:Icon Kind="skip-forward" Size="11" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                     </Button>
                                 </StackPanel>
                             </Border>
@@ -1462,7 +1444,7 @@
                                     </Border>
                                     <Border Width="10" Height="10" CornerRadius="5" Background="#DD101826"
                                             HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-1,-1">
-                                        <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="&#xE768;" FontSize="6" Foreground="{DynamicResource AccentCyanBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        <controls:Icon Kind="play" Size="7" Foreground="{DynamicResource AccentCyanBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                     </Border>
                                 </Grid>
                             </Button>
@@ -1845,7 +1827,7 @@
                                         Command="{Binding DataContext.OpenSteamFriendsCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                         ToolTip="Amigos Steam"
                                         Width="37" Height="34">
-                                    <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="&#xE779;" FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    <controls:Icon Kind="users" Size="16" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                 </Button>
                             </StackPanel>
                         </Grid>
@@ -1867,13 +1849,13 @@
                                         Command="{Binding DataContext.OpenSteamFriendsCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                         ToolTip="Amigos Steam"
                                         Width="38" Height="34" Margin="0,0,2,0">
-                                    <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="&#xE779;" FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    <controls:Icon Kind="users" Size="16" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                 </Button>
                                 <Button Style="{StaticResource MiniActionButtonStyle}"
                                         Command="{Binding DataContext.OpenSteamScreenshotsCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                         ToolTip="Capturas de Tela"
                                         Width="38" Height="34">
-                                    <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="&#xE722;" FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    <controls:Icon Kind="camera" Size="16" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                 </Button>
                             </StackPanel>
                         </Grid>
@@ -2065,7 +2047,7 @@
                                     ToolTip="{Binding DataContext.DiscordVoiceStatusText, RelativeSource={RelativeSource AncestorType=Window}}"
                                     Width="36" Height="34">
                                 <Grid Width="26" Height="26">
-                                    <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="&#xE7F6;" FontSize="14" Foreground="#2ECC71" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    <controls:Icon Kind="headphones" Size="17" Foreground="#2ECC71" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                     <Ellipse Width="5" Height="5" Fill="#2ECC71" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,1,1" />
                                 </Grid>
                             </Button>
@@ -2082,7 +2064,7 @@
                                         <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Grid.Column="0" FontFamily="{DynamicResource SegoeFluentIcons}" Text="&#xE7F6;" FontSize="13" Foreground="#2ECC71" Margin="0,0,5,0" VerticalAlignment="Center" />
+                                    <controls:Icon Kind="headphones" Size="16" Grid.Column="0" Foreground="#2ECC71" Margin="0,0,5,0" VerticalAlignment="Center" />
                                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                         <TextBlock Text="EM CALL" FontSize="7" FontWeight="Bold" Foreground="#2ECC71" />
                                         <TextBlock Text="{Binding DataContext.DiscordVoiceDurationText, RelativeSource={RelativeSource AncestorType=Window}}"
@@ -2103,7 +2085,7 @@
                                         ToolTip="{Binding DataContext.DiscordVoiceStatusText, RelativeSource={RelativeSource AncestorType=Window}}"
                                         Padding="4,2" HorizontalContentAlignment="Left">
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                        <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="&#xE7F6;" FontSize="13" Foreground="#2ECC71" Margin="0,0,5,0" VerticalAlignment="Center" />
+                                        <controls:Icon Kind="headphones" Size="16" Foreground="#2ECC71" Margin="0,0,5,0" VerticalAlignment="Center" />
                                         <StackPanel VerticalAlignment="Center">
                                             <TextBlock Text="CHAMADA" FontSize="7" FontWeight="Bold" Foreground="#2ECC71" />
                                             <TextBlock Text="{Binding DataContext.DiscordVoiceStatusText, RelativeSource={RelativeSource AncestorType=Window}}"
@@ -2116,7 +2098,7 @@
                                         Command="{Binding DataContext.DisconnectDiscordVoiceCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                         ToolTip="Desconectar da chamada de voz"
                                         Width="26" Height="26" Margin="3,0,0,0">
-                                    <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="&#xE778;" FontSize="12" Foreground="#ED4245" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    <controls:Icon Kind="phone-off" Size="14" Foreground="#ED4245" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                 </Button>
                             </Grid>
                         </Grid>
@@ -2130,20 +2112,20 @@
                                     Command="{Binding DataContext.ToggleDiscordMuteCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                     ToolTip="{Binding DataContext.DiscordMuteTooltip, RelativeSource={RelativeSource AncestorType=Window}}"
                                     Width="36" Height="34">
-                                <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                    <TextBlock.Style>
-                                        <Style TargetType="TextBlock">
-                                            <Setter Property="Text" Value="&#xE720;" />
+                                <controls:Icon Size="16" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <controls:Icon.Style>
+                                        <Style TargetType="controls:Icon">
+                                            <Setter Property="Kind" Value="mic" />
                                             <Setter Property="Foreground" Value="{DynamicResource AccentCyanBrush}" />
                                             <Style.Triggers>
                                                 <DataTrigger Binding="{Binding DataContext.IsDiscordMuted, RelativeSource={RelativeSource AncestorType=Window}}" Value="True">
-                                                    <Setter Property="Text" Value="&#xF781;" />
+                                                    <Setter Property="Kind" Value="mic-off" />
                                                     <Setter Property="Foreground" Value="#ED4245" />
                                                 </DataTrigger>
                                             </Style.Triggers>
                                         </Style>
-                                    </TextBlock.Style>
-                                </TextBlock>
+                                    </controls:Icon.Style>
+                                </controls:Icon>
                             </Button>
                         </Grid>
                         <!-- 1x2: Side by Side Mute & Deafen Buttons (82px) -->
@@ -2153,29 +2135,29 @@
                                         Command="{Binding DataContext.ToggleDiscordMuteCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                         ToolTip="{Binding DataContext.DiscordMuteTooltip, RelativeSource={RelativeSource AncestorType=Window}}"
                                         Width="36" Height="30" Margin="0,0,3,0">
-                                    <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                        <TextBlock.Style>
-                                            <Style TargetType="TextBlock">
-                                                <Setter Property="Text" Value="&#xE720;" />
+                                    <controls:Icon Size="14" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <controls:Icon.Style>
+                                            <Style TargetType="controls:Icon">
+                                                <Setter Property="Kind" Value="mic" />
                                                 <Setter Property="Foreground" Value="{DynamicResource AccentCyanBrush}" />
                                                 <Style.Triggers>
                                                     <DataTrigger Binding="{Binding DataContext.IsDiscordMuted, RelativeSource={RelativeSource AncestorType=Window}}" Value="True">
-                                                        <Setter Property="Text" Value="&#xF781;" />
+                                                        <Setter Property="Kind" Value="mic-off" />
                                                         <Setter Property="Foreground" Value="#ED4245" />
                                                     </DataTrigger>
                                                 </Style.Triggers>
                                             </Style>
-                                        </TextBlock.Style>
-                                    </TextBlock>
+                                        </controls:Icon.Style>
+                                    </controls:Icon>
                                 </Button>
                                 <Button Style="{StaticResource MiniActionButtonStyle}"
                                         Command="{Binding DataContext.ToggleDiscordDeafenCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                         ToolTip="{Binding DataContext.DiscordDeafenTooltip, RelativeSource={RelativeSource AncestorType=Window}}"
                                         Width="36" Height="30">
-                                    <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                        <TextBlock.Style>
-                                            <Style TargetType="TextBlock">
-                                                <Setter Property="Text" Value="&#xE7F6;" />
+                                    <controls:Icon Size="14" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <controls:Icon.Style>
+                                            <Style TargetType="controls:Icon">
+                                                <Setter Property="Kind" Value="headphones" />
                                                 <Setter Property="Foreground" Value="{DynamicResource AccentCyanBrush}" />
                                                 <Style.Triggers>
                                                     <DataTrigger Binding="{Binding DataContext.IsDiscordDeafened, RelativeSource={RelativeSource AncestorType=Window}}" Value="True">
@@ -2183,8 +2165,8 @@
                                                     </DataTrigger>
                                                 </Style.Triggers>
                                             </Style>
-                                        </TextBlock.Style>
-                                    </TextBlock>
+                                        </controls:Icon.Style>
+                                    </controls:Icon>
                                 </Button>
                             </StackPanel>
                         </Grid>
@@ -2195,29 +2177,29 @@
                                         Command="{Binding DataContext.ToggleDiscordMuteCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                         ToolTip="{Binding DataContext.DiscordMuteTooltip, RelativeSource={RelativeSource AncestorType=Window}}"
                                         Width="36" Height="30" Margin="0,0,3,0">
-                                    <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                        <TextBlock.Style>
-                                            <Style TargetType="TextBlock">
-                                                <Setter Property="Text" Value="&#xE720;" />
+                                    <controls:Icon Size="14" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <controls:Icon.Style>
+                                            <Style TargetType="controls:Icon">
+                                                <Setter Property="Kind" Value="mic" />
                                                 <Setter Property="Foreground" Value="{DynamicResource AccentCyanBrush}" />
                                                 <Style.Triggers>
                                                     <DataTrigger Binding="{Binding DataContext.IsDiscordMuted, RelativeSource={RelativeSource AncestorType=Window}}" Value="True">
-                                                        <Setter Property="Text" Value="&#xF781;" />
+                                                        <Setter Property="Kind" Value="mic-off" />
                                                         <Setter Property="Foreground" Value="#ED4245" />
                                                     </DataTrigger>
                                                 </Style.Triggers>
                                             </Style>
-                                        </TextBlock.Style>
-                                    </TextBlock>
+                                        </controls:Icon.Style>
+                                    </controls:Icon>
                                 </Button>
                                 <Button Style="{StaticResource MiniActionButtonStyle}"
                                         Command="{Binding DataContext.ToggleDiscordDeafenCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                         ToolTip="{Binding DataContext.DiscordDeafenTooltip, RelativeSource={RelativeSource AncestorType=Window}}"
                                         Width="36" Height="30" Margin="0,0,3,0">
-                                    <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                        <TextBlock.Style>
-                                            <Style TargetType="TextBlock">
-                                                <Setter Property="Text" Value="&#xE7F6;" />
+                                    <controls:Icon Size="14" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <controls:Icon.Style>
+                                            <Style TargetType="controls:Icon">
+                                                <Setter Property="Kind" Value="headphones" />
                                                 <Setter Property="Foreground" Value="{DynamicResource AccentCyanBrush}" />
                                                 <Style.Triggers>
                                                     <DataTrigger Binding="{Binding DataContext.IsDiscordDeafened, RelativeSource={RelativeSource AncestorType=Window}}" Value="True">
@@ -2225,14 +2207,14 @@
                                                     </DataTrigger>
                                                 </Style.Triggers>
                                             </Style>
-                                        </TextBlock.Style>
-                                    </TextBlock>
+                                        </controls:Icon.Style>
+                                    </controls:Icon>
                                 </Button>
                                 <Button Style="{StaticResource MiniActionButtonStyle}"
                                         Command="{Binding DataContext.DisconnectDiscordVoiceCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                         ToolTip="Desconectar voz"
                                         Width="36" Height="30">
-                                    <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="&#xE778;" FontSize="12" Foreground="#ED4245" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    <controls:Icon Kind="phone-off" Size="14" Foreground="#ED4245" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                 </Button>
                             </StackPanel>
                         </Grid>
@@ -2247,7 +2229,7 @@
                                     ToolTip="Abrir Mensagens Diretas &amp; Menções"
                                     Width="36" Height="34">
                                 <Grid Width="26" Height="26">
-                                    <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="&#xE8BD;" FontSize="13" Foreground="{DynamicResource AccentCyanBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    <controls:Icon Kind="message-square" Size="16" Foreground="{DynamicResource AccentCyanBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                     <!-- Red Mention Badge -->
                                     <Border Background="#ED4245" CornerRadius="5" Padding="2.5,0.5"
                                             HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,0,-2,-1">
@@ -2439,13 +2421,13 @@
                                         Command="{Binding DataContext.OpenDiscordDMsCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                         ToolTip="Abrir Mensagens Diretas (DMs)"
                                         Width="36" Height="30" Margin="0,0,3,0">
-                                    <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="&#xE8BD;" FontSize="13" Foreground="{DynamicResource AccentCyanBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    <controls:Icon Kind="message-square" Size="16" Foreground="{DynamicResource AccentCyanBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                 </Button>
                                 <Button Style="{StaticResource MiniActionButtonStyle}"
                                         Command="{Binding DataContext.OpenDiscordSettingsCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                         ToolTip="Configurações de Voz &amp; Discord"
                                         Width="36" Height="30">
-                                    <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="&#xE713;" FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    <controls:Icon Kind="settings" Size="16" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                 </Button>
                             </StackPanel>
                         </Grid>
@@ -2467,13 +2449,13 @@
                                         Command="{Binding DataContext.OpenDiscordDMsCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                         ToolTip="Mensagens Diretas (DMs)"
                                         Width="36" Height="30" Margin="0,0,3,0">
-                                    <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="&#xE8BD;" FontSize="13" Foreground="{DynamicResource AccentCyanBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    <controls:Icon Kind="message-square" Size="16" Foreground="{DynamicResource AccentCyanBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                 </Button>
                                 <Button Style="{StaticResource MiniActionButtonStyle}"
                                         Command="{Binding DataContext.OpenDiscordSettingsCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                         ToolTip="Ajustes de Voz"
                                         Width="36" Height="30">
-                                    <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="&#xE713;" FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    <controls:Icon Kind="settings" Size="16" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                 </Button>
                             </StackPanel>
                         </Grid>
@@ -2488,11 +2470,7 @@
                                     ToolTip="{Binding DataContext.AiBadgeText, RelativeSource={RelativeSource AncestorType=Window}}"
                                     Width="36" Height="34">
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                    <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}"
-                                               Text="&#xE946;"
-                                               FontSize="11"
-                                               Foreground="{DynamicResource AccentPurpleBrush}"
-                                               VerticalAlignment="Center" />
+                                    <controls:Icon Kind="sparkles" Size="13" Foreground="{DynamicResource AccentPurpleBrush}" VerticalAlignment="Center" />
                                     <TextBlock Text="{Binding DataContext.TotalAiInteractionsToday, RelativeSource={RelativeSource AncestorType=Window}}"
                                                FontSize="9.5" FontWeight="SemiBold"
                                                Margin="2.5,0,0,0"
@@ -2508,12 +2486,7 @@
                                     ToolTip="{Binding DataContext.AiBadgeText, RelativeSource={RelativeSource AncestorType=Window}}"
                                     Width="78" Height="34">
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                    <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}"
-                                               Text="&#xE946;"
-                                               FontSize="12"
-                                               Foreground="{DynamicResource AccentPurpleBrush}"
-                                               Margin="0,0,5,0"
-                                               VerticalAlignment="Center" />
+                                    <controls:Icon Kind="sparkles" Size="14" Foreground="{DynamicResource AccentPurpleBrush}" Margin="0,0,5,0" VerticalAlignment="Center" />
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                         <TextBlock Text="IA: " FontSize="9" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
                                         <TextBlock Text="{Binding DataContext.TotalAiInteractionsToday, RelativeSource={RelativeSource AncestorType=Window}}"
@@ -2530,12 +2503,7 @@
                                     ToolTip="{Binding DataContext.AiBadgeText, RelativeSource={RelativeSource AncestorType=Window}}"
                                     Width="120" Height="34">
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                    <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}"
-                                               Text="&#xE946;"
-                                               FontSize="13"
-                                               Foreground="{DynamicResource AccentPurpleBrush}"
-                                               Margin="0,0,6,0"
-                                               VerticalAlignment="Center" />
+                                    <controls:Icon Kind="sparkles" Size="16" Foreground="{DynamicResource AccentPurpleBrush}" Margin="0,0,6,0" VerticalAlignment="Center" />
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                         <TextBlock Text="IA Total: " FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
                                         <TextBlock Text="{Binding DataContext.TotalAiInteractionsToday, RelativeSource={RelativeSource AncestorType=Window}}"
@@ -2572,13 +2540,7 @@
                         <!-- 1x3: Clock icon + Time + Date -->
                         <Grid Visibility="{Binding IsSize1x3, Converter={StaticResource BoolToVis}}">
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}"
-                                           Text="&#xE823;"
-                                           FontSize="13"
-                                           Foreground="{DynamicResource AccentCyanBrush}"
-                                           Style="{StaticResource SilhouetteTextStyle}"
-                                           Margin="0,0,6,0"
-                                           VerticalAlignment="Center" />
+                                <controls:Icon Kind="clock" Size="16" Foreground="{DynamicResource AccentCyanBrush}" Style="{StaticResource SilhouetteIconStyle}" Margin="0,0,6,0" VerticalAlignment="Center" />
                                 <StackPanel VerticalAlignment="Center">
                                     <TextBlock Text="{Binding DataContext.CurrentTimeText, RelativeSource={RelativeSource AncestorType=Window}}"
                                                FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"
@@ -2744,12 +2706,7 @@
                                             <RotateTransform Angle="-90" />
                                         </Ellipse.RenderTransform>
                                     </Ellipse>
-                                    <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}"
-                                               Text="{Binding DataContext.PomodoroPlayPauseGlyph, RelativeSource={RelativeSource AncestorType=Window}}"
-                                               FontSize="9"
-                                               Foreground="{DynamicResource TextPrimaryBrush}"
-                                               HorizontalAlignment="Center"
-                                               VerticalAlignment="Center" />
+                                    <controls:Icon Kind="{Binding DataContext.PomodoroPlayPauseGlyph, RelativeSource={RelativeSource AncestorType=Window}}" Size="11" Foreground="{DynamicResource TextPrimaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                 </Grid>
                             </Button>
                         </Grid>
@@ -2776,12 +2733,7 @@
                                                 <RotateTransform Angle="-90" />
                                             </Ellipse.RenderTransform>
                                         </Ellipse>
-                                        <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}"
-                                                   Text="{Binding DataContext.PomodoroPlayPauseGlyph, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                   FontSize="8.5"
-                                                   Foreground="{DynamicResource TextPrimaryBrush}"
-                                                   HorizontalAlignment="Center"
-                                                   VerticalAlignment="Center" />
+                                        <controls:Icon Kind="{Binding DataContext.PomodoroPlayPauseGlyph, RelativeSource={RelativeSource AncestorType=Window}}" Size="10" Foreground="{DynamicResource TextPrimaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                     </Grid>
                                 </Button>
 
@@ -2827,12 +2779,7 @@
                                                 <RotateTransform Angle="-90" />
                                             </Ellipse.RenderTransform>
                                         </Ellipse>
-                                        <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}"
-                                                   Text="{Binding DataContext.PomodoroPlayPauseGlyph, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                   FontSize="9.5"
-                                                   Foreground="{DynamicResource TextPrimaryBrush}"
-                                                   HorizontalAlignment="Center"
-                                                   VerticalAlignment="Center" />
+                                        <controls:Icon Kind="{Binding DataContext.PomodoroPlayPauseGlyph, RelativeSource={RelativeSource AncestorType=Window}}" Size="11" Foreground="{DynamicResource TextPrimaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                     </Grid>
                                 </Button>
 
@@ -2852,20 +2799,14 @@
                                         ToolTip="Pular para a próxima etapa"
                                         Padding="3"
                                         Margin="0,0,2,0">
-                                    <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}"
-                                               Text="&#xE893;"
-                                               FontSize="10"
-                                               Foreground="{DynamicResource TextSecondaryBrush}" />
+                                    <controls:Icon Kind="skip-forward" Size="12" Foreground="{DynamicResource TextSecondaryBrush}" />
                                 </Button>
 
                                 <Button Style="{StaticResource MiniActionButtonStyle}"
                                         Command="{Binding DataContext.PomodoroResetCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                         ToolTip="Resetar temporizador"
                                         Padding="3">
-                                    <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}"
-                                               Text="&#xE72C;"
-                                               FontSize="10"
-                                               Foreground="{DynamicResource TextSecondaryBrush}" />
+                                    <controls:Icon Kind="rotate-cw" Size="12" Foreground="{DynamicResource TextSecondaryBrush}" />
                                 </Button>
                             </StackPanel>
                         </Grid>
@@ -2876,11 +2817,7 @@
                         <!-- 1x1: Ícone do clima + temperatura compacta -->
                         <Grid Visibility="{Binding IsSize1x1, Converter={StaticResource BoolToVis}}" HorizontalAlignment="Center" VerticalAlignment="Center">
                             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                                <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}"
-                                           Text="{Binding DataContext.WeatherIconGlyph, RelativeSource={RelativeSource AncestorType=Window}}"
-                                           FontSize="13"
-                                           Foreground="{DynamicResource AccentCyanBrush}"
-                                           HorizontalAlignment="Center" />
+                                <controls:Icon Kind="{Binding DataContext.WeatherIconKind, RelativeSource={RelativeSource AncestorType=Window}}" Size="16" Foreground="{DynamicResource AccentCyanBrush}" HorizontalAlignment="Center" />
                                 <TextBlock Text="{Binding DataContext.WeatherTemperatureText, RelativeSource={RelativeSource AncestorType=Window}}"
                                            FontSize="9"
                                            FontWeight="SemiBold"
@@ -2893,12 +2830,7 @@
                         <!-- 1x2: Ícone + temperatura + cidade/condição -->
                         <Grid Visibility="{Binding IsSize1x2, Converter={StaticResource BoolToVis}}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="4,0">
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}"
-                                           Text="{Binding DataContext.WeatherIconGlyph, RelativeSource={RelativeSource AncestorType=Window}}"
-                                           FontSize="15"
-                                           Foreground="{DynamicResource AccentCyanBrush}"
-                                           VerticalAlignment="Center"
-                                           Margin="0,0,6,0" />
+                                <controls:Icon Kind="{Binding DataContext.WeatherIconKind, RelativeSource={RelativeSource AncestorType=Window}}" Size="18" Foreground="{DynamicResource AccentCyanBrush}" VerticalAlignment="Center" Margin="0,0,6,0" />
                                 <StackPanel VerticalAlignment="Center">
                                     <TextBlock Text="{Binding DataContext.WeatherTemperatureText, RelativeSource={RelativeSource AncestorType=Window}}"
                                                FontSize="10.5"
@@ -2916,12 +2848,7 @@
                         <!-- 1x3: Ícone + temperatura + cidade e condição -->
                         <Grid Visibility="{Binding IsSize1x3, Converter={StaticResource BoolToVis}}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="6,0">
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}"
-                                           Text="{Binding DataContext.WeatherIconGlyph, RelativeSource={RelativeSource AncestorType=Window}}"
-                                           FontSize="18"
-                                           Foreground="{DynamicResource AccentCyanBrush}"
-                                           VerticalAlignment="Center"
-                                           Margin="0,0,8,0" />
+                                <controls:Icon Kind="{Binding DataContext.WeatherIconKind, RelativeSource={RelativeSource AncestorType=Window}}" Size="22" Foreground="{DynamicResource AccentCyanBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
                                 <StackPanel VerticalAlignment="Center">
                                     <StackPanel Orientation="Horizontal">
                                         <TextBlock Text="{Binding DataContext.WeatherTemperatureText, RelativeSource={RelativeSource AncestorType=Window}}"
@@ -3028,28 +2955,28 @@
                           Style="{StaticResource DarkMenuItemStyle}"
                           FontWeight="SemiBold">
                     <MenuItem.Icon>
-                        <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="&#xE713;" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <controls:Icon Kind="settings" Size="13" Foreground="{DynamicResource TextSecondaryBrush}" />
                     </MenuItem.Icon>
                 </MenuItem>
                 <MenuItem Header="Alternar Widgets no Desktop"
                           Command="{Binding ToggleWidgetsCommand}"
                           Style="{StaticResource DarkMenuItemStyle}">
                     <MenuItem.Icon>
-                        <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="&#xE7F4;" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <controls:Icon Kind="layout-grid" Size="13" Foreground="{DynamicResource TextSecondaryBrush}" />
                     </MenuItem.Icon>
                 </MenuItem>
                 <MenuItem Header="{Binding NativeTaskbarStatusText, FallbackValue='Ocultar/Exibir Barra do Windows'}"
                           Command="{Binding ToggleNativeTaskbarCommand}"
                           Style="{StaticResource DarkMenuItemStyle}">
                     <MenuItem.Icon>
-                        <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="&#xE737;" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <controls:Icon Kind="panel-bottom" Size="13" Foreground="{DynamicResource TextSecondaryBrush}" />
                     </MenuItem.Icon>
                 </MenuItem>
                 <MenuItem Header="Sincronizar / Atualizar"
                           Command="{Binding RefreshAllCommand}"
                           Style="{StaticResource DarkMenuItemStyle}">
                     <MenuItem.Icon>
-                        <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="&#xE72C;" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <controls:Icon Kind="rotate-cw" Size="13" Foreground="{DynamicResource TextSecondaryBrush}" />
                     </MenuItem.Icon>
                 </MenuItem>
                 <Separator Background="{DynamicResource BarBorderBrush}" Margin="2,3" />
@@ -3058,7 +2985,7 @@
                           Style="{StaticResource DarkMenuItemStyle}"
                           Foreground="{DynamicResource AccentRedBrush}">
                     <MenuItem.Icon>
-                        <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="&#xE711;" FontSize="10" Foreground="{DynamicResource AccentRedBrush}" />
+                        <controls:Icon Kind="x" Size="12" Foreground="{DynamicResource AccentRedBrush}" />
                     </MenuItem.Icon>
                 </MenuItem>
             </ContextMenu>
@@ -3101,7 +3028,7 @@
                                       Command="{Binding OpenWinXMenuCommand}"
                                       Style="{StaticResource DarkMenuItemStyle}">
                                 <MenuItem.Icon>
-                                    <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="&#xE713;" FontSize="11" Foreground="{DynamicResource AccentCyanBrush}" />
+                                    <controls:Icon Kind="settings" Size="13" Foreground="{DynamicResource AccentCyanBrush}" />
                                 </MenuItem.Icon>
                             </MenuItem>
                         </ContextMenu>
@@ -3157,12 +3084,7 @@
                         ToolTip="Downloads"
                         Visibility="{Binding ShowDownloads, Converter={StaticResource BoolToVis}}"
                         ClipToBounds="False">
-                    <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}"
-                               Text="&#xE896;"
-                               FontSize="16"
-                               Foreground="{DynamicResource TextSecondaryBrush}"
-                               Style="{StaticResource SilhouetteTextStyle}"
-                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    <controls:Icon Kind="download" Size="19" Foreground="{DynamicResource TextSecondaryBrush}" Style="{StaticResource SilhouetteIconStyle}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Button>
 
                 <!-- Botão Lixeira Interativa (Recycle Bin) -->
@@ -3178,7 +3100,7 @@
                                       Command="{Binding OpenRecycleBinCommand}"
                                       Style="{StaticResource DarkMenuItemStyle}">
                                 <MenuItem.Icon>
-                                    <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="&#xE74C;" FontSize="12" Foreground="{DynamicResource AccentCyanBrush}" />
+                                    <controls:Icon Kind="trash" Size="14" Foreground="{DynamicResource AccentCyanBrush}" />
                                 </MenuItem.Icon>
                             </MenuItem>
                             <Separator Background="{DynamicResource BarBorderBrush}" Margin="2,3" />
@@ -3187,28 +3109,26 @@
                                       IsEnabled="{Binding IsRecycleBinEmpty, Converter={StaticResource InverseBoolConverter}}"
                                       Style="{StaticResource DarkMenuItemStyle}">
                                 <MenuItem.Icon>
-                                    <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="&#xE74D;" FontSize="12" Foreground="{DynamicResource AccentRedBrush}" />
+                                    <controls:Icon Kind="trash" Size="14" Foreground="{DynamicResource AccentRedBrush}" />
                                 </MenuItem.Icon>
                             </MenuItem>
                         </ContextMenu>
                     </Button.ContextMenu>
 
-                    <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}"
-                               FontSize="16"
-                               HorizontalAlignment="Center" VerticalAlignment="Center">
-                        <TextBlock.Style>
-                            <Style TargetType="TextBlock" BasedOn="{StaticResource SilhouetteTextStyle}">
-                                <Setter Property="Text" Value="&#xE74D;" />
+                    <controls:Icon Size="19" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <controls:Icon.Style>
+                            <Style TargetType="controls:Icon" BasedOn="{StaticResource SilhouetteIconStyle}">
+                                <Setter Property="Kind" Value="trash" />
                                 <Setter Property="Foreground" Value="{DynamicResource AccentCyanBrush}" />
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding IsRecycleBinEmpty}" Value="True">
-                                        <Setter Property="Text" Value="&#xE74C;" />
+                                        <Setter Property="Kind" Value="trash" />
                                         <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
                                     </DataTrigger>
                                 </Style.Triggers>
                             </Style>
-                        </TextBlock.Style>
-                    </TextBlock>
+                        </controls:Icon.Style>
+                    </controls:Icon>
                 </Button>
 
                 <!-- Separador sutil antes da bandeja e Quick Settings -->
@@ -3220,12 +3140,7 @@
                         Command="{Binding OpenTrayOverflowCommand}"
                         ToolTip="Mostrar ícones ocultos (Bandeja do Sistema)"
                         Visibility="{Binding ShowSystemTrayCluster, Converter={StaticResource BoolToVis}}">
-                    <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}"
-                               Text="&#xE70E;"
-                               FontSize="9"
-                               Foreground="{DynamicResource TextSecondaryBrush}"
-                               Style="{StaticResource SilhouetteTextStyle}"
-                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    <controls:Icon Kind="chevron-up" Size="11" Foreground="{DynamicResource TextSecondaryBrush}" Style="{StaticResource SilhouetteIconStyle}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Button>
 
                 <!-- Quick Settings Cluster unificado na extrema direita da barra (Bateria, Rede, Som) -->
@@ -3282,52 +3197,23 @@
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center" IsHitTestVisible="False">
                         <!-- 1. Bateria (Status de Carga / AC) - Oculto em computadores desktop sem bateria -->
                         <Grid Margin="3,0" Visibility="{Binding HasBattery, Converter={StaticResource BoolToVis}}">
-                            <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}"
-                                       Text="&#xE83F;"
-                                       FontSize="12"
-                                       Foreground="{DynamicResource TextSecondaryBrush}"
-                                       Style="{StaticResource SilhouetteTextStyle}"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            <controls:Icon Kind="battery-medium" Size="14" Foreground="{DynamicResource TextSecondaryBrush}" Style="{StaticResource SilhouetteIconStyle}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Grid>
 
                         <!-- 2. Rede (Alterna dinamicamente entre Ethernet e Wi-Fi) -->
                         <Grid Width="16" Height="14" Margin="3,0" HorizontalAlignment="Center" VerticalAlignment="Center">
                             <!-- Ícone Ethernet -->
-                            <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}"
-                                       Text="&#xE839;"
-                                       FontSize="13"
-                                       Foreground="{DynamicResource AccentCyanBrush}"
-                                       Style="{StaticResource SilhouetteTextStyle}"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center"
-                                       Visibility="{Binding ShowEthernetIcon, Converter={StaticResource BoolToVis}}" />
+                            <controls:Icon Kind="ethernet-port" Size="16" Foreground="{DynamicResource AccentCyanBrush}" Style="{StaticResource SilhouetteIconStyle}" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{Binding ShowEthernetIcon, Converter={StaticResource BoolToVis}}" />
                             <!-- Ícone Wi-Fi -->
-                            <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}"
-                                       Text="&#xE701;"
-                                       FontSize="12"
-                                       Foreground="{DynamicResource AccentCyanBrush}"
-                                       Style="{StaticResource SilhouetteTextStyle}"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center"
-                                       Visibility="{Binding ShowWifiIcon, Converter={StaticResource BoolToVis}}" />
+                            <controls:Icon Kind="wifi" Size="14" Foreground="{DynamicResource AccentCyanBrush}" Style="{StaticResource SilhouetteIconStyle}" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{Binding ShowWifiIcon, Converter={StaticResource BoolToVis}}" />
                         </Grid>
 
                         <!-- 3. Som (Alto-falante nativo do Windows 11 com ondas sonoras nítidas sem corte) -->
                         <Grid Width="16" Height="14" Margin="3,0" HorizontalAlignment="Center" VerticalAlignment="Center">
                             <!-- Alto-falante Normal com Ondas Nítidas -->
-                            <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}"
-                                       Text="&#xE767;"
-                                       FontSize="13"
-                                       Foreground="{DynamicResource TextSecondaryBrush}"
-                                       Style="{StaticResource SilhouetteTextStyle}"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center"
-                                       Visibility="{Binding IsNotMasterMuted, Converter={StaticResource BoolToVis}}" />
+                            <controls:Icon Kind="volume-2" Size="16" Foreground="{DynamicResource TextSecondaryBrush}" Style="{StaticResource SilhouetteIconStyle}" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{Binding IsNotMasterMuted, Converter={StaticResource BoolToVis}}" />
                             <!-- Alto-falante Mutado -->
-                            <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}"
-                                       Text="&#xE74F;"
-                                       FontSize="13"
-                                       Foreground="{DynamicResource AccentRedBrush}"
-                                       Style="{StaticResource SilhouetteTextStyle}"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center"
-                                       Visibility="{Binding IsMasterMuted, Converter={StaticResource BoolToVis}}" />
+                            <controls:Icon Kind="volume-x" Size="16" Foreground="{DynamicResource AccentRedBrush}" Style="{StaticResource SilhouetteIconStyle}" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{Binding IsMasterMuted, Converter={StaticResource BoolToVis}}" />
                         </Grid>
                     </StackPanel>
                 </Button>

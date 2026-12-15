@@ -261,7 +261,7 @@ public sealed class WeatherStatus
     public double TemperatureC { get; init; } = 24.0;
     public string ConditionText { get; init; } = "Ensolarado";
     public string CityName { get; init; } = "São Paulo";
-    public string WeatherIconGlyph { get; init; } = "\uE706";
+    public string WeatherIconKind { get; init; } = "sun";
     public DateTime LastUpdated { get; init; } = DateTime.Now;
     public bool IsSuccess { get; init; } = true;
     public string TemperatureFormatted => $"{Math.Round(TemperatureC)}°C";
@@ -303,6 +303,6 @@ public sealed class PomodoroStatus
         PomodoroMode.LongBreak => "Pausa Longa",
         _ => "Foco"
     };
-    public string GlyphIcon => Mode == PomodoroMode.Focus ? "\uE823" : "\uE7BE";
+    public string IconKind => Mode == PomodoroMode.Focus ? "timer" : "coffee";
 }
 

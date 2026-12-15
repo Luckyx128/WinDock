@@ -117,7 +117,7 @@ public sealed class WeatherService : IWeatherService, IDisposable
                         TemperatureC = tempC,
                         ConditionText = condition,
                         CityName = cityName,
-                        WeatherIconGlyph = icon,
+                        WeatherIconKind = icon,
                         LastUpdated = DateTime.Now,
                         IsSuccess = true
                     };
@@ -150,7 +150,7 @@ public sealed class WeatherService : IWeatherService, IDisposable
         }
     }
 
-    private static (string ConditionText, string WeatherIconGlyph) MapWeather(string? codeStr, string? desc)
+    private static (string ConditionText, string WeatherIconKind) MapWeather(string? codeStr, string? desc)
     {
         int code = 0;
         if (!string.IsNullOrEmpty(codeStr) && int.TryParse(codeStr, out int parsed))
@@ -163,17 +163,17 @@ public sealed class WeatherService : IWeatherService, IDisposable
         switch (code)
         {
             case 113:
-                return ("Ensolarado", "\uE706");
+                return ("Ensolarado", "sun");
             case 116:
-                return ("Parcialmente Nublado", "\uE707");
+                return ("Parcialmente Nublado", "cloud-sun");
             case 119:
-                return ("Nublado", "\uE708");
+                return ("Nublado", "cloud");
             case 122:
-                return ("Encoberto", "\uE708");
+                return ("Encoberto", "cloud");
             case 143:
             case 248:
             case 260:
-                return ("Nevoeiro", "\uE753");
+                return ("Nevoeiro", "cloud-fog");
             case 176:
             case 263:
             case 266:
@@ -181,7 +181,7 @@ public sealed class WeatherService : IWeatherService, IDisposable
             case 284:
             case 293:
             case 296:
-                return ("Chuva Fraca", "\uE774");
+                return ("Chuva Fraca", "cloud-rain");
             case 299:
             case 302:
             case 305:
@@ -191,13 +191,13 @@ public sealed class WeatherService : IWeatherService, IDisposable
             case 353:
             case 356:
             case 359:
-                return ("Chuva", "\uE774");
+                return ("Chuva", "cloud-rain");
             case 200:
             case 386:
             case 389:
             case 392:
             case 395:
-                return ("Tempestade", "\uE778");
+                return ("Tempestade", "phone-off");
             case 179:
             case 182:
             case 227:
@@ -217,25 +217,25 @@ public sealed class WeatherService : IWeatherService, IDisposable
             case 371:
             case 374:
             case 377:
-                return ("Neve", "\uE776");
+                return ("Neve", "cloud-snow");
         }
 
         if (rawDesc.Contains("thunder") || rawDesc.Contains("tempest"))
-            return ("Tempestade", "\uE778");
+            return ("Tempestade", "phone-off");
         if (rawDesc.Contains("drizzle") || rawDesc.Contains("light rain"))
-            return ("Chuva Fraca", "\uE774");
+            return ("Chuva Fraca", "cloud-rain");
         if (rawDesc.Contains("rain") || rawDesc.Contains("chuva") || rawDesc.Contains("shower"))
-            return ("Chuva", "\uE774");
+            return ("Chuva", "cloud-rain");
         if (rawDesc.Contains("snow") || rawDesc.Contains("neve") || rawDesc.Contains("ice") || rawDesc.Contains("blizzard"))
-            return ("Neve", "\uE776");
+            return ("Neve", "cloud-snow");
         if (rawDesc.Contains("fog") || rawDesc.Contains("mist") || rawDesc.Contains("nevoeiro") || rawDesc.Contains("neblina"))
-            return ("Nevoeiro", "\uE753");
+            return ("Nevoeiro", "cloud-fog");
         if (rawDesc.Contains("cloud") || rawDesc.Contains("nublado") || rawDesc.Contains("overcast"))
-            return ("Nublado", "\uE708");
+            return ("Nublado", "cloud");
         if (rawDesc.Contains("sun") || rawDesc.Contains("clear") || rawDesc.Contains("ensolarado") || rawDesc.Contains("limpo"))
-            return ("Ensolarado", "\uE706");
+            return ("Ensolarado", "sun");
 
-        return ("Ensolarado", "\uE706");
+        return ("Ensolarado", "sun");
     }
 
     public void Dispose()

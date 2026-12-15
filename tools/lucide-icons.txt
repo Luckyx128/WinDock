@@ -1,0 +1,13 @@
+wifi sun cloud-sun cloud cloud-moon cloud-fog cloud-rain cloud-drizzle cloud-snow cloud-lightning snowflake thermometer droplets wind umbrella moon moon-star sunrise sunset
+chevron-down chevron-up chevron-left chevron-right arrow-up-right arrow-right arrow-left arrow-up arrow-down
+plus x check minus settings settings-2 sliders-horizontal sliders-vertical pin pin-off app-window panel-bottom panel-left panel-right panel-top
+layout-template layout-grid layout-dashboard layout-list grid-3x3 rows-3 columns-3 layers move grip-vertical grip maximize-2 minimize-2 scaling
+mic mic-off headphones headset phone-off volume-x volume-1 volume-2 eighth-notes audio-lines disc-3 play pause skip-back skip-forward
+camera image video film tv monitor gamepad-2 trophy flame ghost bot brain-circuit sparkles wand-sparkles zap cpu gauge activity hard-drive server database
+users user at-sign hash message-square message-circle bell bell-off
+calendar calendar-days clock timer hourglass alarm-clock coffee
+rotate-cw rotate-ccw refresh-cw undo-2 download external-link link link-horizontal
+trash folder folder-open globe palette swatch-book star heart
+info circle-check circle-x circle-exclamation-point lock power log-out
+search eye eye-off list ellipsis ellipsis-vertical menu funnel type square-pen pencil copy clipboard
+rocket ethernet-port battery battery-medium battery-charging puzzle store package gift crown target compass map-pin house shield
