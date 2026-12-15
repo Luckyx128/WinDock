@@ -19,15 +19,13 @@ Ao desenvolver e manter os módulos de Shell, AppBar, Interface e Serviços do W
   - Sempre defina `ClipToBounds="False"` em botões e slots que utilizam animações de escala (`RenderTransform` com `ScaleTransform`).
   - Containers de layout pais (como `ScrollViewer` e `StackPanel` da Dock) devem ter `ClipToBounds="False"` e margens/paddings verticais suficientes (mínimo `Padding="4,0"` e `Margin="6,0"`).
   - Em estados de hover com bordas de destaque, use `BorderThickness="1.5"` ou superior para garantir renderização nítida e contínua sem quebras provocadas por subpixel antialiasing.
-- **Tipografia Vetorial e Escala Dinâmica (Todas as Janelas e Widgets)**:
-  - Em janelas com transparência (`AllowsTransparency="True"`, incluindo `TaskbarWindow`, `DesktopWidgetsWindow` e `CustomizationWindow`), NUNCA utilize `TextFormattingMode="Display"` ou `ClearType` forçado. O modo `Display` quantiza métricas para inteiros a 1.0x e estica as fontes como bitmap borrado/pixelado, e o `ClearType` sobre superfícies transparentes degrada o antialiasing e esmaga as métricas dos caracteres (gerando o efeito de letras coladas/encavaladas).
-  - Utilize SEMPRE:
-    - `TextOptions.TextFormattingMode="Ideal"`
-    - `TextOptions.TextRenderingMode="Auto"`
-    - `TextOptions.TextHintingMode="Fixed"`
-    - `RenderOptions.ClearTypeHint="Auto"`
-    - `UseLayoutRounding="True"` e `SnapsToDevicePixels="True"`
-  - Isso garante que o motor do WPF calcule as curvas vetoriais das fontes e dos glifos *Segoe Fluent Icons* na resolução exata da escala final, mantendo nitidez absoluta de 38px a 80px e espaçamento suave (subpixel kerning).
+- **Tipografia: o modo de texto depende de escala e transparência (Todas as Janelas e Widgets)**:
+  - **Texto sob escala fracionária** (a faixa da dock dentro da `TaskbarWindow`, escalada por `DockScale` via `LayoutTransform`, ex. 65/48 = 1.354): use `TextOptions.TextFormattingMode="Ideal"`. Em `Display`, as métricas são quantizadas a 1.0x e o texto é esticado como bitmap borrado (teste comparativo confirmou).
+  - **Janelas opacas sem escala** (`AllowsTransparency="False"`: `CustomizationWindow`, `WindowPreviewFlyout`): use `TextFormattingMode="Display"`, `TextRenderingMode="ClearType"` e `RenderOptions.ClearTypeHint="Enabled"`. Em 100% de escala, `Ideal` deixa textos de 7–12px e glifos *Segoe Fluent Icons* moles/borrados.
+  - **Janelas transparentes sem escala** (`DesktopWidgetsWindow` e as partes não escaladas da `TaskbarWindow`): use `TextFormattingMode="Display"` com `TextRenderingMode="Auto"` e `ClearTypeHint="Auto"`. Nunca force `ClearType` sobre superfície transparente (o Windows usa antialiasing em tons de cinza em janelas em camadas).
+  - Sempre `TextOptions.TextHintingMode="Fixed"`, `UseLayoutRounding="True"` e `SnapsToDevicePixels="True"`.
+  - **Nunca defina `FontFamily`, `TextOptions.*` ou `ClearTypeHint` nos estilos implícitos da `Application` (`App.xaml`)**: TextBlocks dentro de templates ignoram os estilos implícitos da janela e usam os da Application, sobrescrevendo a fonte e o modo de texto que cada janela define por herança.
+  - Não aplique `Effect` (ex. `DropShadowEffect`) em elementos que contêm texto: o efeito rasteriza o conteúdo. Coloque a sombra numa camada separada atrás do conteúdo.
 
 ## 3. Inicialização e Execução na Área de Trabalho Interativa
 - **Ambiente de Sandbox e Job Objects**:

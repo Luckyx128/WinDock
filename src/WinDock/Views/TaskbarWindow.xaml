@@ -13,7 +13,7 @@
         ResizeMode="NoResize"
         UseLayoutRounding="True"
         SnapsToDevicePixels="True"
-        TextOptions.TextFormattingMode="Ideal"
+        TextOptions.TextFormattingMode="Display"
         TextOptions.TextRenderingMode="Auto"
         TextOptions.TextHintingMode="Fixed"
         RenderOptions.ClearTypeHint="Auto"
@@ -38,9 +38,6 @@
 
         <Style TargetType="TextBlock">
             <Setter Property="FontFamily" Value="{DynamicResource MainAppFont}" />
-            <Setter Property="TextOptions.TextFormattingMode" Value="Ideal" />
-            <Setter Property="TextOptions.TextRenderingMode" Value="Auto" />
-            <Setter Property="TextOptions.TextHintingMode" Value="Fixed" />
             <Setter Property="SnapsToDevicePixels" Value="True" />
             <Setter Property="UseLayoutRounding" Value="True" />
         </Style>
@@ -3055,6 +3052,9 @@
         
         <Grid ClipToBounds="False">
             <!-- Center-Aligned Scrollable Unified Dock Strip -->
+            <!-- Exceção: a faixa da dock é escalada por DockScale (LayoutTransform fracionário, ex. 65/48 = 1.354).
+                 Texto em modo Display sob escala fracionária vira bitmap esticado, então esta faixa mantém Ideal.
+                 O resto da janela (relógio/bandeja fora da faixa) usa Display, herdado da janela. -->
             <ScrollViewer x:Name="DockScrollViewer"
                       HorizontalScrollBarVisibility="Hidden"
                       VerticalScrollBarVisibility="Disabled"

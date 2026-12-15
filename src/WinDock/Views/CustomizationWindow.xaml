@@ -14,10 +14,10 @@
         ResizeMode="CanResize"
         UseLayoutRounding="True"
         SnapsToDevicePixels="True"
-        TextOptions.TextFormattingMode="Ideal"
-        TextOptions.TextRenderingMode="Auto"
+        TextOptions.TextFormattingMode="Display"
+        TextOptions.TextRenderingMode="ClearType"
         TextOptions.TextHintingMode="Fixed"
-        RenderOptions.ClearTypeHint="Auto"
+        RenderOptions.ClearTypeHint="Enabled"
         FontFamily="{DynamicResource ConfigAppFont}"
         FontWeight="Normal">
 

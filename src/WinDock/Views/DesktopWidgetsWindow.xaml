@@ -17,7 +17,7 @@
         ResizeMode="NoResize"
         UseLayoutRounding="True"
         SnapsToDevicePixels="True"
-        TextOptions.TextFormattingMode="Ideal"
+        TextOptions.TextFormattingMode="Display"
         TextOptions.TextRenderingMode="Auto"
         TextOptions.TextHintingMode="Fixed"
         RenderOptions.ClearTypeHint="Auto"

@@ -42,24 +42,17 @@
         <FontFamily x:Key="MainAppFont">JetBrains Mono, JetBrainsMonoNL NFP, JetBrainsMono Nerd Font, JetBrainsMono NF, Segoe UI Variable Text, Segoe UI, sans-serif</FontFamily>
         <FontFamily x:Key="CompactFontFamily">JetBrains Mono, JetBrainsMonoNL NFP, JetBrainsMono Nerd Font, JetBrainsMono NF, Segoe UI Variable Small, Segoe UI, sans-serif</FontFamily>
 
-        <!-- Crisp Font & Rendering Defaults -->
+        <!-- Crisp Font & Rendering Defaults.
+             NÃO definir FontFamily nem TextOptions/ClearTypeHint aqui: TextBlocks dentro de templates ignoram os estilos
+             implícitos da janela e usam este estilo da Application. Qualquer valor aqui sobrescreveria a fonte e o modo de
+             texto que cada janela define (herança), por exemplo Segoe UI Variable + Display/ClearType na CustomizationWindow. -->
         <Style TargetType="TextBlock">
-            <Setter Property="FontFamily" Value="{DynamicResource MainAppFont}" />
-            <Setter Property="TextOptions.TextFormattingMode" Value="Ideal" />
-            <Setter Property="TextOptions.TextRenderingMode" Value="Auto" />
-            <Setter Property="TextOptions.TextHintingMode" Value="Fixed" />
-            <Setter Property="RenderOptions.ClearTypeHint" Value="Auto" />
             <Setter Property="UseLayoutRounding" Value="True" />
             <Setter Property="SnapsToDevicePixels" Value="True" />
             <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
         </Style>
 
         <Style TargetType="Control">
-            <Setter Property="FontFamily" Value="{DynamicResource MainAppFont}" />
-            <Setter Property="TextOptions.TextFormattingMode" Value="Ideal" />
-            <Setter Property="TextOptions.TextRenderingMode" Value="Auto" />
-            <Setter Property="TextOptions.TextHintingMode" Value="Fixed" />
-            <Setter Property="RenderOptions.ClearTypeHint" Value="Auto" />
             <Setter Property="UseLayoutRounding" Value="True" />
             <Setter Property="SnapsToDevicePixels" Value="True" />
         </Style>

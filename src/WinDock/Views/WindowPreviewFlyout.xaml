@@ -12,10 +12,11 @@
         Height="190"
         UseLayoutRounding="True"
         SnapsToDevicePixels="True"
-        TextOptions.TextFormattingMode="Ideal"
-        TextOptions.TextRenderingMode="Auto"
+        TextOptions.TextFormattingMode="Display"
+        TextOptions.TextRenderingMode="ClearType"
         TextOptions.TextHintingMode="Fixed"
-        RenderOptions.ClearTypeHint="Auto">
+        RenderOptions.ClearTypeHint="Enabled"
+        FontFamily="{DynamicResource MainAppFont}">
 
     <Grid Background="#1E1E1E">
         <Grid.RowDefinitions>
