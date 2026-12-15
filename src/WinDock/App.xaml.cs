@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using WinDock.Models;
@@ -191,6 +192,11 @@ public partial class App : System.Windows.Application
         }
 
         _taskbarWindow = new TaskbarWindow(_mainViewModel, _appBarService, _widgetsWindow);
+        // A normal close (taskkill without /F, Alt+F4, Windows closing the app) only sends WM_CLOSE to the windows.
+        // With ShutdownMode=OnExplicitShutdown that left the process alive with the native taskbar hidden:
+        // closing the dock now ends the app, which runs OnExit (restores the native taskbar).
+        _taskbarWindow.Closed += (_, _) => { if (!_exitStarted) Shutdown(); };
+        CreateCloseListener();
         LogDiagnostic("[OnStartup] TaskbarWindow created.");
         _taskbarWindow.Show();
         LogDiagnostic("[OnStartup] TaskbarWindow.Show() called.");
@@ -231,6 +237,52 @@ public partial class App : System.Windows.Application
         }
     }
 
+    private bool _exitStarted;
+    private System.Windows.Interop.HwndSource? _closeListener;
+
+    /// <summary>
+    /// The dock and widget windows use ShowInTaskbar=False, so WPF parents them to hidden owner windows; a normal
+    /// close (taskkill without /F, installers, Restart Manager) posts WM_CLOSE only to unowned top-level windows,
+    /// i.e. to visible unowned top-level windows, and WinDock had none. This 0x0 off-screen unowned window receives that
+    /// WM_CLOSE (and the session-end messages) and runs the normal exit path, which restores the native taskbar.
+    /// </summary>
+    private void CreateCloseListener()
+    {
+        // "Visible" but 0x0 and off-screen: a normal close (taskkill without /F) only targets visible windows.
+        const int WS_POPUP = unchecked((int)0x80000000), WS_VISIBLE = 0x10000000;
+        const int WS_EX_TOOLWINDOW = 0x00000080, WS_EX_NOACTIVATE = 0x08000000;
+        var parameters = new System.Windows.Interop.HwndSourceParameters("WinDockCloseListener")
+        {
+            WindowStyle = WS_POPUP | WS_VISIBLE,
+            ExtendedWindowStyle = WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE,
+            PositionX = -32000,
+            PositionY = -32000,
+            Width = 0,
+            Height = 0,
+        };
+        _closeListener = new System.Windows.Interop.HwndSource(parameters);
+        _closeListener.AddHook((IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled) =>
+        {
+            const int WM_CLOSE = 0x0010, WM_ENDSESSION = 0x0016;
+            if (msg == WM_CLOSE || (msg == WM_ENDSESSION && wParam != IntPtr.Zero))
+            {
+                LogDiagnostic(msg == WM_CLOSE ? "[CloseListener] WM_CLOSE: exiting." : "[CloseListener] WM_ENDSESSION: exiting.");
+                handled = true;
+                if (!_exitStarted)
+                {
+                    if (msg == WM_ENDSESSION)
+                    {
+                        // The session ends right after this returns: restore synchronously.
+                        try { _mainViewModel?.SaveAllCustomizationsToDisk(); } catch { }
+                        SafeRestoreTaskbar();
+                    }
+                    Dispatcher.BeginInvoke(new Action(Shutdown));
+                }
+            }
+            return IntPtr.Zero;
+        });
+    }
+
     protected override void OnExit(ExitEventArgs e)
     {
         if (_isSecondaryInstance)
@@ -239,6 +291,7 @@ public partial class App : System.Windows.Application
             return;
         }
 
+        _exitStarted = true;
         LogDiagnostic("[OnExit] ExitCode: " + e.ApplicationExitCode);
         try
         {
@@ -246,7 +299,18 @@ public partial class App : System.Windows.Application
         }
         catch { }
         SafeRestoreTaskbar();
-        _mainViewModel?.Dispose();
+
+        // Safety net: the taskbar is restored; if a foreground thread, hook or timer still holds the process,
+        // end it after 3s instead of leaving a zombie WinDock behind.
+        int exitCode = e.ApplicationExitCode;
+        new Thread(() =>
+        {
+            Thread.Sleep(3000);
+            LogDiagnostic("[OnExit] Process still alive 3s after exit; forcing.");
+            Environment.Exit(exitCode);
+        }) { IsBackground = true, Name = "ExitWatchdog" }.Start();
+
+        try { _mainViewModel?.Dispose(); } catch { }
         base.OnExit(e);
     }
 
