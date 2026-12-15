@@ -80,7 +80,7 @@
                                     Grid.Column="0"
                                     Width="32"
                                     Height="18"
-                                    CornerRadius="{StaticResource RadiusPill}"
+                                    CornerRadius="{StaticResource RadiusPillSm}"
                                     Background="{DynamicResource SurfaceRaisedBrush}"
                                     BorderBrush="{DynamicResource StrokeStrongBrush}"
                                     BorderThickness="{StaticResource StrokeThickness}">

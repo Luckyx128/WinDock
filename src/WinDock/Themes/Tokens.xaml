@@ -103,7 +103,11 @@
     <CornerRadius x:Key="RadiusMd">8</CornerRadius>
     <CornerRadius x:Key="RadiusLg">12</CornerRadius>
     <CornerRadius x:Key="RadiusXl">16</CornerRadius>
-    <CornerRadius x:Key="RadiusPill">999</CornerRadius>
+    <!-- Pills: WPF scales radii that exceed half the side into an ellipse, so a pill radius must be exactly half
+         the element height. Toggle (18px) → PillSm, buttons/chips (28px) → Pill, floating toolbars (40px) → Toolbar. -->
+    <CornerRadius x:Key="RadiusPillSm">9</CornerRadius>
+    <CornerRadius x:Key="RadiusPill">14</CornerRadius>
+    <CornerRadius x:Key="RadiusToolbar">20</CornerRadius>
 
     <!-- ===================== Spacing (4px grid) ===================== -->
     <sys:Double x:Key="Space1">4</sys:Double>

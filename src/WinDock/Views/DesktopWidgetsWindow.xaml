@@ -53,7 +53,7 @@
             <Setter Property="Margin" Value="0" />
             <Style.Triggers>
                 <DataTrigger Binding="{Binding IsDesktopWidgetEditMode}" Value="True">
-                    <Setter Property="BorderBrush" Value="{DynamicResource AccentCyanBrush}" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource StrokeStrongBrush}" />
                     <Setter Property="BorderThickness" Value="1.5" />
                     <Setter Property="Cursor" Value="SizeAll" />
                 </DataTrigger>
@@ -87,6 +87,33 @@
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter TargetName="BtnBorder" Property="Opacity" Value="0.8" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Primary (accent) action: pill with accent fill; hover only dims slightly. -->
+        <Style x:Key="WidgetAccentButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource AccentColorBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextOnAccentBrush}" />
+            <Setter Property="Padding" Value="12,5" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="BtnBorder" Background="{TemplateBinding Background}"
+                                CornerRadius="{StaticResource RadiusPill}" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="BtnBorder" Property="Opacity" Value="0.88" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="BtnBorder" Property="Opacity" Value="0.75" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -292,47 +319,23 @@
     </Window.Resources>
 
     <Grid>
-        <!-- Blueprint Grid Mesh for Edit Mode (Visible only during Edit Mode) -->
+        <!-- Dot grid for edit mode (Maestri canvas): one dot every 20px = the snap interval. Not hit-testable. -->
         <Rectangle Visibility="{Binding IsDesktopWidgetEditMode, Converter={StaticResource BoolToVis}}"
                    IsHitTestVisible="False"
                    HorizontalAlignment="Stretch"
                    VerticalAlignment="Stretch">
             <Rectangle.Fill>
-                <DrawingBrush Viewport="0,0,100,100" ViewportUnits="Absolute" TileMode="Tile">
+                <DrawingBrush Viewport="0,0,20,20" ViewportUnits="Absolute" Viewbox="0,0,20,20" ViewboxUnits="Absolute" TileMode="Tile">
                     <DrawingBrush.Drawing>
                         <DrawingGroup>
-                            <!-- Minor 20px grid lines (Snap-to-Grid interval) -->
-                            <GeometryDrawing>
-                                <GeometryDrawing.Pen>
-                                    <Pen Brush="{DynamicResource AccentSoftBrush}" Thickness="0.6">
-                                        <Pen.DashStyle>
-                                            <DashStyle Dashes="2 2" />
-                                        </Pen.DashStyle>
-                                    </Pen>
-                                </GeometryDrawing.Pen>
+                            <GeometryDrawing Brush="Transparent">
                                 <GeometryDrawing.Geometry>
-                                    <GeometryGroup>
-                                        <LineGeometry StartPoint="0,20" EndPoint="100,20" />
-                                        <LineGeometry StartPoint="0,40" EndPoint="100,40" />
-                                        <LineGeometry StartPoint="0,60" EndPoint="100,60" />
-                                        <LineGeometry StartPoint="0,80" EndPoint="100,80" />
-                                        <LineGeometry StartPoint="20,0" EndPoint="20,100" />
-                                        <LineGeometry StartPoint="40,0" EndPoint="40,100" />
-                                        <LineGeometry StartPoint="60,0" EndPoint="60,100" />
-                                        <LineGeometry StartPoint="80,0" EndPoint="80,100" />
-                                    </GeometryGroup>
+                                    <RectangleGeometry Rect="0,0,20,20" />
                                 </GeometryDrawing.Geometry>
                             </GeometryDrawing>
-                            <!-- Major 100px grid lines -->
-                            <GeometryDrawing>
-                                <GeometryDrawing.Pen>
-                                    <Pen Brush="{DynamicResource AccentSoftBrush}" Thickness="1" />
-                                </GeometryDrawing.Pen>
+                            <GeometryDrawing Brush="{DynamicResource CanvasDotBrush}">
                                 <GeometryDrawing.Geometry>
-                                    <GeometryGroup>
-                                        <LineGeometry StartPoint="0,100" EndPoint="100,100" />
-                                        <LineGeometry StartPoint="100,0" EndPoint="100,100" />
-                                    </GeometryGroup>
+                                    <EllipseGeometry Center="1,1" RadiusX="1" RadiusY="1" />
                                 </GeometryDrawing.Geometry>
                             </GeometryDrawing>
                         </DrawingGroup>
@@ -1442,64 +1445,61 @@
 
         </Canvas>
 
-        <!-- Floating Edit Mode Control Toolbar -->
+        <!-- Floating edit-mode toolbar: a pill like Maestri's canvas toolbars. -->
         <Grid HorizontalAlignment="Center"
               VerticalAlignment="Top"
               Margin="0,24,0,0"
               Visibility="{Binding IsDesktopWidgetEditMode, Converter={StaticResource BoolToVis}}">
             <!-- Sombra em camada separada (Effect no Border da barra borrava os textos dela) -->
-            <Border Background="{DynamicResource SurfaceOverlayBrush}" CornerRadius="14" IsHitTestVisible="False">
+            <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="{StaticResource RadiusToolbar}" IsHitTestVisible="False">
                 <Border.Effect>
-                    <DropShadowEffect BlurRadius="20" ShadowDepth="4" Direction="270" Color="{DynamicResource ShadowColor}" Opacity="0.65" />
+                    <DropShadowEffect BlurRadius="20" ShadowDepth="4" Direction="270" Color="{DynamicResource ShadowColor}" Opacity="0.55" />
                 </Border.Effect>
             </Border>
             <Border Background="{DynamicResource SurfaceOverlayBrush}"
-                    BorderBrush="{DynamicResource AccentCyanBrush}"
-                    BorderThickness="1.5"
-                    CornerRadius="14"
-                    Padding="16,8">
+                    BorderBrush="{DynamicResource StrokeBrush}"
+                    BorderThickness="{StaticResource StrokeThickness}"
+                    CornerRadius="{StaticResource RadiusToolbar}"
+                    Height="40" Padding="14,0,6,0">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <controls:Icon Kind="scaling" Size="17" Foreground="{DynamicResource AccentCyanBrush}" Margin="0,0,8,0" VerticalAlignment="Center" />
-                    <StackPanel VerticalAlignment="Center" Margin="0,0,18,0">
-                        <TextBlock Text="ORGANIZAÇÃO LIVRE DOS WIDGETS"
-                                   FontFamily="{DynamicResource UiFont}"
-                                   FontSize="10"
-                                   FontWeight="Bold"
-                                   Foreground="{DynamicResource AccentCyanBrush}" />
-                        <TextBlock Text="Arraste qualquer card para posicionar livremente • Alinhamento Snap-to-Grid (20px)"
-                                   FontFamily="{DynamicResource UiFont}"
-                                   FontSize="8.5"
-                                   Foreground="{DynamicResource TextSecondaryBrush}" />
-                    </StackPanel>
+                    <controls:Icon Kind="move" Size="15" Foreground="{DynamicResource AccentColorBrush}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                    <TextBlock Text="Arraste os widgets para organizar"
+                               FontSize="{StaticResource FontSizeBody}"
+                               Foreground="{DynamicResource TextPrimaryBrush}"
+                               VerticalAlignment="Center" />
+                    <TextBlock Text="encaixe a cada 20px"
+                               FontSize="{StaticResource FontSizeSmall}"
+                               Foreground="{DynamicResource TextMutedBrush}"
+                               VerticalAlignment="Center" Margin="8,0,12,0" />
+
+                    <Border Width="1" Height="18" Background="{DynamicResource StrokeBrush}" Margin="0,0,6,0" VerticalAlignment="Center" />
 
                     <!-- Reset Layout Button -->
                     <Button Style="{StaticResource WidgetPillButtonStyle}"
+                            Background="Transparent" BorderBrush="Transparent"
                             Command="{Binding ResetDesktopWidgetsLayoutCommand}"
-                            Padding="12,5" Margin="0,0,8,0"
+                            Height="28" Padding="10,0" Margin="0,0,4,0"
                             ToolTip="Restaurar layout e posições padrão dos widgets">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <controls:Icon Kind="rotate-cw" Size="13" Margin="0,0,6,0" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
-                            <TextBlock Text="Restaurar Padrão"
-                                       FontFamily="{DynamicResource UiFont}"
-                                       FontSize="9.5"
-                                       FontWeight="SemiBold"
+                            <TextBlock Text="Restaurar padrão"
+                                       FontSize="{StaticResource FontSizeSmall}"
                                        Foreground="{DynamicResource TextSecondaryBrush}"
                                        VerticalAlignment="Center" />
                         </StackPanel>
                     </Button>
 
-                    <!-- Concluir Button -->
-                    <Button Style="{StaticResource WidgetPillButtonStyle}"
+                    <!-- Concluir Button (the one accent action) -->
+                    <Button Style="{StaticResource WidgetAccentButtonStyle}"
                             Command="{Binding ToggleDesktopWidgetEditModeCommand}"
-                            Padding="14,5"
+                            Height="28" Padding="12,0"
                             ToolTip="Concluir e fechar modo de edição">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <controls:Icon Kind="check" Size="13" Margin="0,0,6,0" Foreground="{DynamicResource AccentCyanBrush}" VerticalAlignment="Center" />
-                            <TextBlock Text="Concluir Edição"
-                                       FontFamily="{DynamicResource UiFont}"
-                                       FontSize="10"
-                                       FontWeight="Bold"
-                                       Foreground="{DynamicResource AccentCyanBrush}"
+                            <controls:Icon Kind="check" Size="13" Margin="0,0,6,0" Foreground="{DynamicResource TextOnAccentBrush}" VerticalAlignment="Center" />
+                            <TextBlock Text="Concluir"
+                                       FontSize="{StaticResource FontSizeSmall}"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextOnAccentBrush}"
                                        VerticalAlignment="Center" />
                         </StackPanel>
                     </Button>
