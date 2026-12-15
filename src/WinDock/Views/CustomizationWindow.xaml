@@ -1756,7 +1756,7 @@
                         <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="{Binding IconGlyph}" FontSize="13" Foreground="{DynamicResource AccentCyanBrush}" Margin="0,0,8,0" VerticalAlignment="Center" />
                         <StackPanel VerticalAlignment="Center">
                             <TextBlock Text="{Binding Title}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
-                            <TextBlock Text="{Binding Description}" FontSize="9.5" Foreground="{DynamicResource TextSecondaryBrush}" MaxWidth="240" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{Binding Description}" FontSize="9.5" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" />
                         </StackPanel>
                     </StackPanel>
 
@@ -1831,15 +1831,14 @@
             </Border>
         </DataTemplate>
 
-        <!-- ================= GALLERY DIRECT DOCK WIDGET CARD TEMPLATE (SPRINT 31) ================= -->
+        <!-- ================= GALLERY DIRECT DOCK WIDGET CARD TEMPLATE (MINIMALIST RESPONSIVE SPRINT 32) ================= -->
         <DataTemplate x:Key="GalleryDockWidgetCardTemplate">
-            <Border Background="{DynamicResource WindowCardBrush}"
-                    BorderBrush="{DynamicResource WindowBorderBrush}"
+            <Border Background="{DynamicResource PillBackgroundBrush}"
+                    BorderBrush="{DynamicResource BarBorderBrush}"
                     BorderThickness="1"
-                    CornerRadius="10"
-                    Padding="12,10"
-                    Width="274"
-                    Margin="0,0,10,12">
+                    CornerRadius="9"
+                    Padding="11,9"
+                    Margin="4">
                 <Grid>
                     <Grid.RowDefinitions>
                         <!-- 0: Header with Icon, Title, and Toggle Switch -->
@@ -1859,14 +1858,14 @@
                         </Grid.ColumnDefinitions>
 
                         <!-- Icon Badge -->
-                        <Border Grid.Column="0" Width="28" Height="28" CornerRadius="6" Background="#141C2B" BorderBrush="{DynamicResource BarBorderBrush}" BorderThickness="1" Margin="0,0,8,0" VerticalAlignment="Center">
-                            <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="{Binding IconGlyph}" FontSize="12.5" Foreground="{DynamicResource AccentCyanBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <Border Grid.Column="0" Width="26" Height="26" CornerRadius="6" Background="#141C2B" BorderBrush="{DynamicResource BarBorderBrush}" BorderThickness="1" Margin="0,0,8,0" VerticalAlignment="Center">
+                            <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}" Text="{Binding IconGlyph}" FontSize="12" Foreground="{DynamicResource AccentCyanBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
 
                         <!-- Title & Description -->
                         <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,6,0">
                             <TextBlock Text="{Binding Title}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
-                            <TextBlock Text="{Binding Description}" FontSize="9" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" MaxWidth="160" />
+                            <TextBlock Text="{Binding Description}" FontSize="9" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" />
                         </StackPanel>
 
                         <!-- Toggle Switch -->
@@ -1877,21 +1876,13 @@
                                   ToolTip="Ativar / Desativar este widget na Dock" />
                     </Grid>
 
-                    <!-- 1. LIVE PREVIEW STAGE (MINI DOCK SLOT) -->
-                    <Border Grid.Row="1"
-                            Background="#080C14"
-                            BorderBrush="{DynamicResource WindowBorderBrush}"
-                            BorderThickness="1"
-                            CornerRadius="8"
-                            Padding="6,8"
-                            Margin="0,4,0,8"
-                            Height="52"
-                            HorizontalAlignment="Stretch">
+                    <!-- 1. LIVE PREVIEW (DIRECT MINI DOCK SLOT - NO BULKY OUTER BOX) -->
+                    <Grid Grid.Row="1" Margin="0,4,0,8" Height="40" HorizontalAlignment="Stretch">
                         <ContentControl Content="{Binding}"
                                         ContentTemplate="{StaticResource DockWidgetLiveStageTemplate}"
                                         HorizontalAlignment="Center"
                                         VerticalAlignment="Center" />
-                    </Border>
+                    </Grid>
 
                     <!-- 2. FOOTER: Size Selector (1x1, 1x2, 1x3) & Reorder (◄ / ►) -->
                     <Grid Grid.Row="2">
@@ -2669,7 +2660,7 @@
                                         <GroupStyle HeaderTemplate="{StaticResource DockWidgetGroupHeaderTemplate}">
                                             <GroupStyle.Panel>
                                                 <ItemsPanelTemplate>
-                                                    <WrapPanel Orientation="Horizontal" />
+                                                    <UniformGrid Columns="2" />
                                                 </ItemsPanelTemplate>
                                             </GroupStyle.Panel>
                                         </GroupStyle>
@@ -2797,15 +2788,14 @@
                                     </Grid>
                                 </Border>
 
-                                <WrapPanel Orientation="Horizontal">
+                                <UniformGrid Columns="2">
                                     <!-- 1. TELEMETRIA DE HARDWARE -->
-                                    <Border Background="{DynamicResource WindowCardBrush}"
-                                            BorderBrush="{DynamicResource WindowBorderBrush}"
+                                    <Border Background="{DynamicResource PillBackgroundBrush}"
+                                            BorderBrush="{DynamicResource BarBorderBrush}"
                                             BorderThickness="1"
-                                            CornerRadius="10"
-                                            Padding="12,10"
-                                            Width="274"
-                                            Margin="0,0,10,12">
+                                            CornerRadius="9"
+                                            Padding="11,9"
+                                            Margin="4">
                                         <Grid>
                                             <Grid.RowDefinitions>
                                                 <RowDefinition Height="Auto" />
@@ -2934,13 +2924,12 @@
                                     </Border>
 
                                     <!-- 2. MÍDIA & YOUTUBE HUB -->
-                                    <Border Background="{DynamicResource WindowCardBrush}"
-                                            BorderBrush="{DynamicResource WindowBorderBrush}"
+                                    <Border Background="{DynamicResource PillBackgroundBrush}"
+                                            BorderBrush="{DynamicResource BarBorderBrush}"
                                             BorderThickness="1"
-                                            CornerRadius="10"
-                                            Padding="12,10"
-                                            Width="274"
-                                            Margin="0,0,10,12">
+                                            CornerRadius="9"
+                                            Padding="11,9"
+                                            Margin="4">
                                         <Grid>
                                             <Grid.RowDefinitions>
                                                 <RowDefinition Height="Auto" />
@@ -3018,13 +3007,12 @@
                                     </Border>
 
                                     <!-- 3. VITRINE STEAM -->
-                                    <Border Background="{DynamicResource WindowCardBrush}"
-                                            BorderBrush="{DynamicResource WindowBorderBrush}"
+                                    <Border Background="{DynamicResource PillBackgroundBrush}"
+                                            BorderBrush="{DynamicResource BarBorderBrush}"
                                             BorderThickness="1"
-                                            CornerRadius="10"
-                                            Padding="12,10"
-                                            Width="274"
-                                            Margin="0,0,10,12">
+                                            CornerRadius="9"
+                                            Padding="11,9"
+                                            Margin="4">
                                         <Grid>
                                             <Grid.RowDefinitions>
                                                 <RowDefinition Height="Auto" />
@@ -3100,13 +3088,12 @@
                                     </Border>
 
                                     <!-- 4. DISCORD HUB -->
-                                    <Border Background="{DynamicResource WindowCardBrush}"
-                                            BorderBrush="{DynamicResource WindowBorderBrush}"
+                                    <Border Background="{DynamicResource PillBackgroundBrush}"
+                                            BorderBrush="{DynamicResource BarBorderBrush}"
                                             BorderThickness="1"
-                                            CornerRadius="10"
-                                            Padding="12,10"
-                                            Width="274"
-                                            Margin="0,0,10,12">
+                                            CornerRadius="9"
+                                            Padding="11,9"
+                                            Margin="4">
                                         <Grid>
                                             <Grid.RowDefinitions>
                                                 <RowDefinition Height="Auto" />
@@ -3184,13 +3171,12 @@
                                     </Border>
 
                                     <!-- 5. RESUMO DE IA LOCAL -->
-                                    <Border Background="{DynamicResource WindowCardBrush}"
-                                            BorderBrush="{DynamicResource WindowBorderBrush}"
+                                    <Border Background="{DynamicResource PillBackgroundBrush}"
+                                            BorderBrush="{DynamicResource BarBorderBrush}"
                                             BorderThickness="1"
-                                            CornerRadius="10"
-                                            Padding="12,10"
-                                            Width="274"
-                                            Margin="0,0,10,12">
+                                            CornerRadius="9"
+                                            Padding="11,9"
+                                            Margin="4">
                                         <Grid>
                                             <Grid.RowDefinitions>
                                                 <RowDefinition Height="Auto" />
@@ -3256,13 +3242,12 @@
                                     </Border>
 
                                     <!-- 6. CALENDÁRIO EM FOLHINHA -->
-                                    <Border Background="{DynamicResource WindowCardBrush}"
-                                            BorderBrush="{DynamicResource WindowBorderBrush}"
+                                    <Border Background="{DynamicResource PillBackgroundBrush}"
+                                            BorderBrush="{DynamicResource BarBorderBrush}"
                                             BorderThickness="1"
-                                            CornerRadius="10"
-                                            Padding="12,10"
-                                            Width="274"
-                                            Margin="0,0,10,12">
+                                            CornerRadius="9"
+                                            Padding="11,9"
+                                            Margin="4">
                                         <Grid>
                                             <Grid.RowDefinitions>
                                                 <RowDefinition Height="Auto" />
@@ -3330,13 +3315,12 @@
                                     </Border>
 
                                     <!-- 7. CLIMA & TEMPERATURA -->
-                                    <Border Background="{DynamicResource WindowCardBrush}"
-                                            BorderBrush="{DynamicResource WindowBorderBrush}"
+                                    <Border Background="{DynamicResource PillBackgroundBrush}"
+                                            BorderBrush="{DynamicResource BarBorderBrush}"
                                             BorderThickness="1"
-                                            CornerRadius="10"
-                                            Padding="12,10"
-                                            Width="274"
-                                            Margin="0,0,10,12">
+                                            CornerRadius="9"
+                                            Padding="11,9"
+                                            Margin="4">
                                         <Grid>
                                             <Grid.RowDefinitions>
                                                 <RowDefinition Height="Auto" />
@@ -3393,7 +3377,12 @@
                                     </Border>
 
                                     <!-- CARD 8: POMODORO & FOCO -->
-                                    <Border Width="274" Background="{DynamicResource PillBackgroundBrush}" BorderBrush="{DynamicResource BarBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="12,10" Margin="0,0,12,12">
+                                    <Border Background="{DynamicResource PillBackgroundBrush}"
+                                            BorderBrush="{DynamicResource BarBorderBrush}"
+                                            BorderThickness="1"
+                                            CornerRadius="9"
+                                            Padding="11,9"
+                                            Margin="4">
                                         <Grid>
                                             <Grid.RowDefinitions>
                                                 <RowDefinition Height="Auto" />
@@ -3451,7 +3440,7 @@
                                             </Border>
                                         </Grid>
                                     </Border>
-                                </WrapPanel>
+                                </UniformGrid>
                             </StackPanel>
                         </ScrollViewer>
                     </TabItem>
