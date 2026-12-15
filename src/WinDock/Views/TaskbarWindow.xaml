@@ -25,13 +25,16 @@
         <converters:InverseBoolConverter x:Key="InverseBoolConverter" />
         <converters:PercentageToDashArrayConverter x:Key="PercentageToDashArrayConverter" />
 
-        <!-- Protective text silhouette drop shadow for transparent bar on white/light wallpapers -->
+        <!-- Protective text silhouette drop shadow for transparent bar on white/light wallpapers.
+             Um Effect rasteriza o TextBlock numa superficie intermediaria e o halo escuro "suja" glifos de 8-12px,
+             entao ele e aplicado SOMENTE no modo de barra transparente (via SilhouetteTextStyle), com raio curto. -->
         <DropShadowEffect x:Key="TextSilhouetteEffect"
-                          BlurRadius="3.5"
+                          BlurRadius="2"
                           ShadowDepth="1"
                           Direction="270"
                           Color="#000000"
-                          Opacity="0.85" />
+                          Opacity="0.7"
+                          RenderingBias="Quality" />
 
         <Style TargetType="TextBlock">
             <Setter Property="FontFamily" Value="{DynamicResource MainAppFont}" />
@@ -40,6 +43,15 @@
             <Setter Property="TextOptions.TextHintingMode" Value="Fixed" />
             <Setter Property="SnapsToDevicePixels" Value="True" />
             <Setter Property="UseLayoutRounding" Value="True" />
+        </Style>
+
+        <!-- Texto/ícone com silhueta: sem Effect na barra sólida (texto vetorial nítido), halo só na barra transparente -->
+        <Style x:Key="SilhouetteTextStyle" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding DataContext.IsBarTransparent, RelativeSource={RelativeSource AncestorType=Window}}" Value="True">
+                    <Setter Property="Effect" Value="{StaticResource TextSilhouetteEffect}" />
+                </DataTrigger>
+            </Style.Triggers>
         </Style>
 
         <!-- Modern Dark Glassmorphic ContextMenu Style -->
@@ -2446,7 +2458,7 @@
                         <Grid Visibility="{Binding IsSize1x1, Converter={StaticResource BoolToVis}}">
                             <TextBlock Text="{Binding DataContext.CurrentTimeText, RelativeSource={RelativeSource AncestorType=Window}}"
                                        FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"
-                                       Effect="{StaticResource TextSilhouetteEffect}"
+                                       Style="{StaticResource SilhouetteTextStyle}"
                                        HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Grid>
                         <!-- 1x2: Time + Date -->
@@ -2454,11 +2466,11 @@
                             <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
                                 <TextBlock Text="{Binding DataContext.CurrentTimeText, RelativeSource={RelativeSource AncestorType=Window}}"
                                            FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"
-                                           Effect="{StaticResource TextSilhouetteEffect}"
+                                           Style="{StaticResource SilhouetteTextStyle}"
                                            HorizontalAlignment="Center" />
                                 <TextBlock Text="{Binding DataContext.CurrentDateText, RelativeSource={RelativeSource AncestorType=Window}}"
                                            FontSize="8.5" Foreground="{DynamicResource TextSecondaryBrush}"
-                                           Effect="{StaticResource TextSilhouetteEffect}"
+                                           Style="{StaticResource SilhouetteTextStyle}"
                                            HorizontalAlignment="Center" Margin="0,-1,0,0" />
                             </StackPanel>
                         </Grid>
@@ -2469,16 +2481,16 @@
                                            Text="&#xE823;"
                                            FontSize="13"
                                            Foreground="{DynamicResource AccentCyanBrush}"
-                                           Effect="{StaticResource TextSilhouetteEffect}"
+                                           Style="{StaticResource SilhouetteTextStyle}"
                                            Margin="0,0,6,0"
                                            VerticalAlignment="Center" />
                                 <StackPanel VerticalAlignment="Center">
                                     <TextBlock Text="{Binding DataContext.CurrentTimeText, RelativeSource={RelativeSource AncestorType=Window}}"
                                                FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"
-                                               Effect="{StaticResource TextSilhouetteEffect}" />
+                                               Style="{StaticResource SilhouetteTextStyle}" />
                                     <TextBlock Text="{Binding DataContext.CurrentDateText, RelativeSource={RelativeSource AncestorType=Window}}"
                                                FontSize="8.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,-1,0,0"
-                                               Effect="{StaticResource TextSilhouetteEffect}" />
+                                               Style="{StaticResource SilhouetteTextStyle}" />
                                 </StackPanel>
                             </StackPanel>
                         </Grid>
@@ -3058,7 +3070,7 @@
                                Text="&#xE896;"
                                FontSize="16"
                                Foreground="{DynamicResource TextSecondaryBrush}"
-                               Effect="{StaticResource TextSilhouetteEffect}"
+                               Style="{StaticResource SilhouetteTextStyle}"
                                HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Button>
 
@@ -3092,10 +3104,9 @@
 
                     <TextBlock FontFamily="{DynamicResource SegoeFluentIcons}"
                                FontSize="16"
-                               Effect="{StaticResource TextSilhouetteEffect}"
                                HorizontalAlignment="Center" VerticalAlignment="Center">
                         <TextBlock.Style>
-                            <Style TargetType="TextBlock">
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource SilhouetteTextStyle}">
                                 <Setter Property="Text" Value="&#xE74D;" />
                                 <Setter Property="Foreground" Value="{DynamicResource AccentCyanBrush}" />
                                 <Style.Triggers>
@@ -3122,7 +3133,7 @@
                                Text="&#xE70E;"
                                FontSize="9"
                                Foreground="{DynamicResource TextSecondaryBrush}"
-                               Effect="{StaticResource TextSilhouetteEffect}"
+                               Style="{StaticResource SilhouetteTextStyle}"
                                HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Button>
 
@@ -3184,7 +3195,7 @@
                                        Text="&#xE83F;"
                                        FontSize="12"
                                        Foreground="{DynamicResource TextSecondaryBrush}"
-                                       Effect="{StaticResource TextSilhouetteEffect}"
+                                       Style="{StaticResource SilhouetteTextStyle}"
                                        HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Grid>
 
@@ -3195,7 +3206,7 @@
                                        Text="&#xE839;"
                                        FontSize="13"
                                        Foreground="{DynamicResource AccentCyanBrush}"
-                                       Effect="{StaticResource TextSilhouetteEffect}"
+                                       Style="{StaticResource SilhouetteTextStyle}"
                                        HorizontalAlignment="Center" VerticalAlignment="Center"
                                        Visibility="{Binding ShowEthernetIcon, Converter={StaticResource BoolToVis}}" />
                             <!-- Ícone Wi-Fi -->
@@ -3203,7 +3214,7 @@
                                        Text="&#xE701;"
                                        FontSize="12"
                                        Foreground="{DynamicResource AccentCyanBrush}"
-                                       Effect="{StaticResource TextSilhouetteEffect}"
+                                       Style="{StaticResource SilhouetteTextStyle}"
                                        HorizontalAlignment="Center" VerticalAlignment="Center"
                                        Visibility="{Binding ShowWifiIcon, Converter={StaticResource BoolToVis}}" />
                         </Grid>
@@ -3215,7 +3226,7 @@
                                        Text="&#xE767;"
                                        FontSize="13"
                                        Foreground="{DynamicResource TextSecondaryBrush}"
-                                       Effect="{StaticResource TextSilhouetteEffect}"
+                                       Style="{StaticResource SilhouetteTextStyle}"
                                        HorizontalAlignment="Center" VerticalAlignment="Center"
                                        Visibility="{Binding IsNotMasterMuted, Converter={StaticResource BoolToVis}}" />
                             <!-- Alto-falante Mutado -->
@@ -3223,7 +3234,7 @@
                                        Text="&#xE74F;"
                                        FontSize="13"
                                        Foreground="{DynamicResource AccentRedBrush}"
-                                       Effect="{StaticResource TextSilhouetteEffect}"
+                                       Style="{StaticResource SilhouetteTextStyle}"
                                        HorizontalAlignment="Center" VerticalAlignment="Center"
                                        Visibility="{Binding IsMasterMuted, Converter={StaticResource BoolToVis}}" />
                         </Grid>
