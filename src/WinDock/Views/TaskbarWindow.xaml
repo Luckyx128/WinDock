@@ -2694,7 +2694,7 @@
                                     Padding="2">
                                 <Grid Width="30" Height="30" HorizontalAlignment="Center" VerticalAlignment="Center">
                                     <Ellipse Width="26" Height="26"
-                                             Stroke="{DynamicResource PillBorderBrush}"
+                                             Stroke="{DynamicResource StrokeStrongBrush}"
                                              StrokeThickness="2.2" />
                                     <Ellipse Width="26" Height="26"
                                              Stroke="{Binding DataContext.PomodoroAccentColorHex, RelativeSource={RelativeSource AncestorType=Window}}"
@@ -2721,7 +2721,7 @@
                                         Margin="0,0,5,0">
                                     <Grid Width="26" Height="26">
                                         <Ellipse Width="24" Height="24"
-                                                 Stroke="{DynamicResource PillBorderBrush}"
+                                                 Stroke="{DynamicResource StrokeStrongBrush}"
                                                  StrokeThickness="2" />
                                         <Ellipse Width="24" Height="24"
                                                  Stroke="{Binding DataContext.PomodoroAccentColorHex, RelativeSource={RelativeSource AncestorType=Window}}"
@@ -2767,7 +2767,7 @@
                                         Margin="0,0,6,0">
                                     <Grid Width="28" Height="28">
                                         <Ellipse Width="26" Height="26"
-                                                 Stroke="{DynamicResource PillBorderBrush}"
+                                                 Stroke="{DynamicResource StrokeStrongBrush}"
                                                  StrokeThickness="2.2" />
                                         <Ellipse Width="26" Height="26"
                                                  Stroke="{Binding DataContext.PomodoroAccentColorHex, RelativeSource={RelativeSource AncestorType=Window}}"

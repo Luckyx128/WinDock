@@ -22,7 +22,7 @@
         TextOptions.TextRenderingMode="Auto"
         TextOptions.TextHintingMode="Fixed"
         RenderOptions.ClearTypeHint="Auto"
-        FontFamily="{DynamicResource MainAppFont}"
+        FontFamily="{DynamicResource UiFont}"
         FontWeight="Normal">
 
     <Window.Resources>
@@ -34,8 +34,8 @@
              tamanho, visibilidade e ZIndex do card via ElementName e não recebe cliques. -->
         <Style x:Key="WidgetCardShadowStyle" TargetType="Border">
             <Setter Property="IsHitTestVisible" Value="False" />
-            <Setter Property="Background" Value="{DynamicResource BarBackgroundBrush}" />
-            <Setter Property="CornerRadius" Value="14" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+            <Setter Property="CornerRadius" Value="{StaticResource RadiusXl}" />
             <Setter Property="Effect">
                 <Setter.Value>
                     <DropShadowEffect BlurRadius="18" ShadowDepth="4" Direction="270" Color="{DynamicResource ShadowColor}" Opacity="0.45" />
@@ -45,11 +45,11 @@
 
         <!-- Glassmorphic Widget Card Style -->
         <Style x:Key="WidgetCardStyle" TargetType="Border">
-            <Setter Property="Background" Value="{DynamicResource BarBackgroundBrush}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource BarBorderBrush}" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="14" />
-            <Setter Property="Padding" Value="14,12" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceOverlayBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource StrokeBrush}" />
+            <Setter Property="BorderThickness" Value="{StaticResource StrokeThickness}" />
+            <Setter Property="CornerRadius" Value="{StaticResource RadiusXl}" />
+            <Setter Property="Padding" Value="16,14" />
             <Setter Property="Margin" Value="0" />
             <Style.Triggers>
                 <DataTrigger Binding="{Binding IsDesktopWidgetEditMode}" Value="True">
@@ -62,9 +62,9 @@
 
         <!-- Widget Action Pill Button Style -->
         <Style x:Key="WidgetPillButtonStyle" TargetType="Button">
-            <Setter Property="Background" Value="{DynamicResource PillBackgroundBrush}" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
             <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource BarBorderBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource StrokeBrush}" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="Padding" Value="10,5" />
             <Setter Property="Cursor" Value="Hand" />
@@ -76,14 +76,14 @@
                                 Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="8"
+                                CornerRadius="{StaticResource RadiusMd}"
                                 Padding="{TemplateBinding Padding}">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="BtnBorder" Property="Background" Value="{DynamicResource PillHoverBrush}" />
-                                <Setter TargetName="BtnBorder" Property="BorderBrush" Value="{DynamicResource AccentColorBrush}" />
+                                <Setter TargetName="BtnBorder" Property="Background" Value="{DynamicResource StrokeBrush}" />
+                                <Setter TargetName="BtnBorder" Property="BorderBrush" Value="{DynamicResource StrokeStrongBrush}" />
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter TargetName="BtnBorder" Property="Opacity" Value="0.8" />
@@ -135,8 +135,8 @@
                                 Height="177"
                                 CornerRadius="8"
                                 BorderThickness="1"
-                                BorderBrush="{DynamicResource BarBorderBrush}"
-                                Background="{DynamicResource WindowCardBrush}"
+                                BorderBrush="{DynamicResource StrokeBrush}"
+                                Background="{DynamicResource SurfaceRaisedBrush}"
                                 ClipToBounds="False"
                                 RenderTransformOrigin="0.5,0.5">
                             <Border.RenderTransform>
@@ -387,11 +387,11 @@
                                 Padding="8,3"
                                 ToolTip="Atualizar métricas agora">
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <controls:Icon Kind="refresh-cw" Size="12" Foreground="{DynamicResource AccentColorBrush}" Margin="0,0,5,0" VerticalAlignment="Center" />
+                                <controls:Icon Kind="refresh-cw" Size="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,5,0" VerticalAlignment="Center" />
                                 <TextBlock Text="Sincronizar"
                                            FontSize="10"
                                            FontWeight="Medium"
-                                           Foreground="{DynamicResource AccentColorBrush}" />
+                                           Foreground="{DynamicResource TextSecondaryBrush}" />
                             </StackPanel>
                         </Button>
                     </Grid>
@@ -595,7 +595,7 @@
                         </Grid>
 
                         <TextBlock Text="{Binding MediaTitle}"
-                                   FontFamily="{DynamicResource CompactFontFamily}"
+                                   FontFamily="{DynamicResource UiFont}"
                                    FontSize="12"
                                    FontWeight="Normal"
                                    Foreground="{DynamicResource TextPrimaryBrush}"
@@ -603,7 +603,7 @@
                                    Margin="0,0,0,2" />
 
                         <TextBlock Text="{Binding MediaSubTitle}"
-                                   FontFamily="{DynamicResource CompactFontFamily}"
+                                   FontFamily="{DynamicResource UiFont}"
                                    FontSize="10"
                                    Foreground="{DynamicResource TextSecondaryBrush}"
                                    TextTrimming="CharacterEllipsis"
@@ -655,7 +655,7 @@
                                             </Style>
                                         </controls:Icon.Style>
                                     </controls:Icon>
-                                    <TextBlock FontFamily="{DynamicResource CompactFontFamily}"
+                                    <TextBlock FontFamily="{DynamicResource UiFont}"
                                                FontSize="10"
                                                FontWeight="SemiBold"
                                                Foreground="{DynamicResource TextPrimaryBrush}"
@@ -732,7 +732,7 @@
                             <TextBlock Text="Abrir Steam"
                                        FontSize="10.5"
                                        FontWeight="Medium"
-                                       Foreground="{DynamicResource AccentCyanBrush}" />
+                                       Foreground="{DynamicResource TextSecondaryBrush}" />
                         </Button>
                     </Grid>
 
@@ -756,13 +756,13 @@
                                             CommandParameter="{Binding}"
                                             Margin="0,0,10,0">
                                         <Button.ToolTip>
-                                            <ToolTip Background="{DynamicResource WindowCardBrush}"
-                                                     BorderBrush="{DynamicResource BarBorderBrush}"
+                                            <ToolTip Background="{DynamicResource SurfaceRaisedBrush}"
+                                                     BorderBrush="{DynamicResource StrokeBrush}"
                                                      BorderThickness="1"
                                                      Padding="8,6">
                                                 <StackPanel MaxWidth="200">
                                                     <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="11" Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap" />
-                                                    <Border Height="1" Background="{DynamicResource BarBorderBrush}" Margin="0,4,0,4" />
+                                                    <Border Height="1" Background="{DynamicResource StrokeBrush}" Margin="0,4,0,4" />
                                                     <Grid>
                                                         <Grid.ColumnDefinitions>
                                                             <ColumnDefinition Width="*" />
@@ -892,7 +892,7 @@
                     </Grid>
 
                     <!-- Total Interactions Counter -->
-                    <Border Background="{DynamicResource PillBackgroundBrush}"
+                    <Border Background="{DynamicResource SurfaceRaisedBrush}"
                             CornerRadius="8"
                             Padding="10,6"
                             Margin="0,0,0,8">
@@ -1016,11 +1016,11 @@
                                 Padding="8,3"
                                 ToolTip="Abrir calendário e notificações do Windows">
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <controls:Icon Kind="external-link" Size="12" Foreground="{DynamicResource AccentCyanBrush}" Margin="0,0,5,0" VerticalAlignment="Center" />
+                                <controls:Icon Kind="external-link" Size="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,5,0" VerticalAlignment="Center" />
                                 <TextBlock Text="Abrir Painel"
                                            FontSize="10"
                                            FontWeight="Medium"
-                                           Foreground="{DynamicResource AccentCyanBrush}" />
+                                           Foreground="{DynamicResource TextSecondaryBrush}" />
                             </StackPanel>
                         </Button>
                     </Grid>
@@ -1035,15 +1035,15 @@
                         <!-- Folhinha em destaque -->
                         <!-- Sombra em camada separada atrás da folhinha (Effect no próprio Border borrava o texto do mês/dia) -->
                         <Grid Grid.Column="0" Margin="0,0,16,0" VerticalAlignment="Center">
-                            <Border CornerRadius="10" Background="{DynamicResource PillBackgroundBrush}" IsHitTestVisible="False">
+                            <Border CornerRadius="10" Background="{DynamicResource SurfaceRaisedBrush}" IsHitTestVisible="False">
                                 <Border.Effect>
                                     <DropShadowEffect BlurRadius="8" ShadowDepth="2" Direction="270" Color="{DynamicResource ShadowColor}" Opacity="0.35" />
                                 </Border.Effect>
                             </Border>
                             <Border Width="84" Height="86"
                                     CornerRadius="10"
-                                    Background="{DynamicResource PillBackgroundBrush}"
-                                    BorderBrush="{DynamicResource BarBorderBrush}"
+                                    Background="{DynamicResource SurfaceRaisedBrush}"
+                                    BorderBrush="{DynamicResource StrokeBrush}"
                                     BorderThickness="1.2"
                                     ClipToBounds="True">
                                 <Grid>
@@ -1066,7 +1066,7 @@
                                         </Grid>
                                     </Border>
                                     <!-- Bloco central com número grande e dia da semana -->
-                                    <Border Grid.Row="1" Background="{DynamicResource PillBackgroundBrush}">
+                                    <Border Grid.Row="1" Background="{DynamicResource SurfaceRaisedBrush}">
                                         <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,-2,0,0">
                                             <TextBlock Text="{Binding CalendarDayNumber}"
                                                        FontSize="28"
@@ -1156,11 +1156,11 @@
                                 Padding="8,3"
                                 ToolTip="Atualizar previsão do tempo agora">
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <controls:Icon Kind="rotate-cw" Size="12" Foreground="{DynamicResource AccentCyanBrush}" Margin="0,0,5,0" VerticalAlignment="Center" />
+                                <controls:Icon Kind="rotate-cw" Size="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,5,0" VerticalAlignment="Center" />
                                 <TextBlock Text="Atualizar"
                                            FontSize="10"
                                            FontWeight="Medium"
-                                           Foreground="{DynamicResource AccentCyanBrush}" />
+                                           Foreground="{DynamicResource TextSecondaryBrush}" />
                             </StackPanel>
                         </Button>
                     </Grid>
@@ -1208,7 +1208,7 @@
                     </Grid>
 
                     <!-- Footer com Tooltip de Status -->
-                    <Border Background="{DynamicResource PillBackgroundBrush}"
+                    <Border Background="{DynamicResource SurfaceRaisedBrush}"
                             CornerRadius="6"
                             Padding="10,5"
                             Margin="0,10,0,0">
@@ -1252,7 +1252,7 @@
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <controls:Icon Kind="clock" Size="14" Foreground="{Binding PomodoroAccentColorHex}" Margin="0,0,6,0" VerticalAlignment="Center" />
                             <TextBlock Text="FOCO &amp; POMODORO"
-                                       FontFamily="{DynamicResource CompactFontFamily}"
+                                       FontFamily="{DynamicResource UiFont}"
                                        FontSize="10.5"
                                        FontWeight="Bold"
                                        Foreground="{DynamicResource TextSecondaryBrush}"
@@ -1275,7 +1275,7 @@
                     </Grid>
 
                     <!-- Seletor de Modo: Foco / Pausa Curta / Pausa Longa -->
-                    <Border Background="{DynamicResource PillBackgroundBrush}"
+                    <Border Background="{DynamicResource SurfaceRaisedBrush}"
                             CornerRadius="8"
                             Padding="3"
                             Margin="0,0,0,12">
@@ -1340,7 +1340,7 @@
                         <!-- Circular Gauge -->
                         <Grid Grid.Column="0" Width="64" Height="64" Margin="0,0,16,0" VerticalAlignment="Center">
                             <Ellipse Width="58" Height="58"
-                                     Stroke="{DynamicResource PillBorderBrush}"
+                                     Stroke="{DynamicResource StrokeStrongBrush}"
                                      StrokeThickness="4.5" />
                             <Ellipse Width="58" Height="58"
                                      Stroke="{Binding PomodoroAccentColorHex}"
@@ -1462,12 +1462,12 @@
                     <controls:Icon Kind="scaling" Size="17" Foreground="{DynamicResource AccentCyanBrush}" Margin="0,0,8,0" VerticalAlignment="Center" />
                     <StackPanel VerticalAlignment="Center" Margin="0,0,18,0">
                         <TextBlock Text="ORGANIZAÇÃO LIVRE DOS WIDGETS"
-                                   FontFamily="{DynamicResource CompactFontFamily}"
+                                   FontFamily="{DynamicResource UiFont}"
                                    FontSize="10"
                                    FontWeight="Bold"
                                    Foreground="{DynamicResource AccentCyanBrush}" />
                         <TextBlock Text="Arraste qualquer card para posicionar livremente • Alinhamento Snap-to-Grid (20px)"
-                                   FontFamily="{DynamicResource CompactFontFamily}"
+                                   FontFamily="{DynamicResource UiFont}"
                                    FontSize="8.5"
                                    Foreground="{DynamicResource TextSecondaryBrush}" />
                     </StackPanel>
@@ -1480,7 +1480,7 @@
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <controls:Icon Kind="rotate-cw" Size="13" Margin="0,0,6,0" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
                             <TextBlock Text="Restaurar Padrão"
-                                       FontFamily="{DynamicResource CompactFontFamily}"
+                                       FontFamily="{DynamicResource UiFont}"
                                        FontSize="9.5"
                                        FontWeight="SemiBold"
                                        Foreground="{DynamicResource TextSecondaryBrush}"
@@ -1496,7 +1496,7 @@
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <controls:Icon Kind="check" Size="13" Margin="0,0,6,0" Foreground="{DynamicResource AccentCyanBrush}" VerticalAlignment="Center" />
                             <TextBlock Text="Concluir Edição"
-                                       FontFamily="{DynamicResource CompactFontFamily}"
+                                       FontFamily="{DynamicResource UiFont}"
                                        FontSize="10"
                                        FontWeight="Bold"
                                        Foreground="{DynamicResource AccentCyanBrush}"
