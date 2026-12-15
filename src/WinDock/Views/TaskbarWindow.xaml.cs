@@ -68,12 +68,51 @@ public partial class TaskbarWindow : Window
         _viewModel.BarHeightChanged += OnBarHeightChanged;
         _viewModel.WidgetsVisibilityChanged += OnWidgetsVisibilityChanged;
         _viewModel.FullscreenStateChanged += OnFullscreenStateChanged;
+        _viewModel.PropertyChanged += OnViewModelPropertyChanged;
+        _viewModel.DesktopActivated += OnDesktopActivated;
+        _viewModel.DesktopDeactivated += OnDesktopDeactivated;
+    }
+
+    /// <summary>
+    /// After "show desktop" is undone, the widgets window (owned by the desktop) would stay above the restored apps;
+    /// push it back to the bottom of the z-order, just above the desktop.
+    /// </summary>
+    private void OnDesktopDeactivated(object? sender, EventArgs e)
+    {
+        if (!_widgetsWindow.IsLoaded) return;
+        IntPtr widgetsHwnd = new WindowInteropHelper(_widgetsWindow).Handle;
+        if (widgetsHwnd == IntPtr.Zero) return;
+
+        Win32Interop.SetWindowPos(
+            widgetsHwnd,
+            Win32Interop.HWND_BOTTOM,
+            0, 0, 0, 0,
+            Win32Interop.SWP_NOMOVE | Win32Interop.SWP_NOSIZE | Win32Interop.SWP_NOACTIVATE);
+    }
+
+    /// <summary>
+    /// "Show desktop" raises the desktop above normal windows on Windows 11; the widgets window survives because it is
+    /// owned by the desktop, the dock is re-placed at HWND_TOPMOST here (without activating it).
+    /// </summary>
+    private void OnDesktopActivated(object? sender, EventArgs e)
+    {
+        IntPtr hwnd = new WindowInteropHelper(this).Handle;
+        if (hwnd == IntPtr.Zero || _viewModel.IsFullscreenActive) return;
+
+        Topmost = true;
+        Win32Interop.SetWindowPos(
+            hwnd,
+            Win32Interop.HWND_TOPMOST,
+            0, 0, 0, 0,
+            Win32Interop.SWP_NOMOVE | Win32Interop.SWP_NOSIZE | Win32Interop.SWP_NOACTIVATE | Win32Interop.SWP_SHOWWINDOW);
     }
 
     private void OnSourceInitialized(object? sender, EventArgs e)
     {
         var handle = new WindowInteropHelper(this).Handle;
         _viewModel.ExcludeWindowHandle = handle;
+
+        ApplySurfaceMode();
 
         RegisterOrUpdateBar();
     }
@@ -119,6 +158,35 @@ public partial class TaskbarWindow : Window
                     Win32Interop.SWP_NOMOVE | Win32Interop.SWP_NOSIZE | Win32Interop.SWP_NOACTIVATE);
             }
             RegisterOrUpdateBar();
+        }
+    }
+
+    /// <summary>
+    /// The window is NOT layered (AllowsTransparency="False"), so its surface can switch at runtime:
+    /// - Solid bar: opaque compositor background, so WPF renders ClearType text (same as the settings window).
+    /// - Transparent bar: DWM per-pixel transparency (glass) so only icons/widgets float over the wallpaper; grayscale text.
+    /// </summary>
+    private void ApplySurfaceMode()
+    {
+        IntPtr handle = new WindowInteropHelper(this).Handle;
+        if (handle == IntPtr.Zero) return;
+
+        bool transparent = _viewModel.IsBarTransparent;
+        if (HwndSource.FromHwnd(handle) is HwndSource source && source.CompositionTarget != null)
+        {
+            System.Windows.Media.Color opaque = (TryFindResource("BarBackgroundBrush") as SolidColorBrush)?.Color ?? Colors.Black;
+            opaque.A = 255;
+            source.CompositionTarget.BackgroundColor = transparent ? Colors.Transparent : opaque;
+        }
+
+        Win32Interop.SetDwmPerPixelTransparency(handle, transparent);
+    }
+
+    private void OnViewModelPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(MainViewModel.IsBarTransparent))
+        {
+            ApplySurfaceMode();
         }
     }
 
@@ -585,6 +653,9 @@ public partial class TaskbarWindow : Window
         _viewModel.BarHeightChanged -= OnBarHeightChanged;
         _viewModel.WidgetsVisibilityChanged -= OnWidgetsVisibilityChanged;
         _viewModel.FullscreenStateChanged -= OnFullscreenStateChanged;
+        _viewModel.PropertyChanged -= OnViewModelPropertyChanged;
+        _viewModel.DesktopActivated -= OnDesktopActivated;
+        _viewModel.DesktopDeactivated -= OnDesktopDeactivated;
 
         if (_isBarRegistered)
         {

@@ -727,6 +727,19 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     public event EventHandler? EdgeChanged;
     public event EventHandler? WidgetsVisibilityChanged;
     public event EventHandler<bool>? FullscreenStateChanged;
+
+    /// <summary>
+    /// Raised when the desktop (Progman/WorkerW) becomes the foreground window: "show desktop" (dock button or Win+D)
+    /// or a click on the wallpaper. Windows 11 raises the desktop above normal windows, so the dock re-asserts topmost.
+    /// </summary>
+    public event EventHandler? DesktopActivated;
+
+    /// <summary>
+    /// Raised when the desktop stops being the foreground window (windows restored or another app activated):
+    /// the desktop widgets, raised together with the desktop, are sent back to the bottom layer.
+    /// </summary>
+    public event EventHandler? DesktopDeactivated;
+    private bool _wasDesktopForeground;
     public event Action? OpenCustomizationRequested;
 
     /// <summary>
@@ -847,6 +860,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     public ICommand OpenCustomizationCommand { get; }
     public ICommand OpenStartMenuCommand { get; }
     public ICommand OpenWinXMenuCommand { get; }
+    public ICommand ShowDesktopCommand { get; }
     public ICommand OpenQuickSettingsCommand { get; }
     public ICommand OpenNotificationsCommand { get; }
     public ICommand OpenVolumeMixerCommand { get; }
@@ -1038,6 +1052,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         OpenCustomizationCommand = new RelayCommand(() => OpenCustomizationRequested?.Invoke());
         OpenStartMenuCommand = new RelayCommand(ExecuteOpenStartMenu);
         OpenWinXMenuCommand = new RelayCommand(ExecuteOpenWinXMenu);
+        ShowDesktopCommand = new RelayCommand(ExecuteShowDesktop);
         OpenQuickSettingsCommand = new RelayCommand(ExecuteOpenQuickSettings);
         OpenNotificationsCommand = new RelayCommand(ExecuteOpenNotifications);
         OpenVolumeMixerCommand = new RelayCommand(ExecuteOpenVolumeMixer);
@@ -3376,6 +3391,59 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         }
 
         IsFullscreenActive = isFullscreen;
+
+        bool desktopForeground = IsDesktopForeground();
+        if (desktopForeground && !_wasDesktopForeground && !isFullscreen)
+        {
+            DesktopActivated?.Invoke(this, EventArgs.Empty);
+        }
+        else if (!desktopForeground && _wasDesktopForeground)
+        {
+            DesktopDeactivated?.Invoke(this, EventArgs.Empty);
+        }
+        _wasDesktopForeground = desktopForeground;
+    }
+
+    private static bool IsDesktopForeground()
+    {
+        try
+        {
+            IntPtr fg = Win32Interop.GetForegroundWindow();
+            if (fg == IntPtr.Zero) return false;
+            if (fg == Win32Interop.GetShellWindow()) return true;
+
+            var sb = new System.Text.StringBuilder(64);
+            Win32Interop.GetClassName(fg, sb, sb.Capacity);
+            string cls = sb.ToString();
+            return string.Equals(cls, "Progman", StringComparison.Ordinal) ||
+                   string.Equals(cls, "WorkerW", StringComparison.Ordinal);
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    private void ExecuteShowDesktop()
+    {
+        SafeInvoke(Win32Interop.ToggleShowDesktop);
+
+        // Re-assert the dock right after the shell finishes raising the desktop (the 500ms poll is a fallback).
+        var dispatcher = System.Windows.Application.Current?.Dispatcher;
+        if (dispatcher == null) return;
+        foreach (int delayMs in new[] { 150, 450 })
+        {
+            var timer = new System.Windows.Threading.DispatcherTimer(System.Windows.Threading.DispatcherPriority.Normal, dispatcher)
+            {
+                Interval = TimeSpan.FromMilliseconds(delayMs)
+            };
+            timer.Tick += (_, _) =>
+            {
+                timer.Stop();
+                if (!IsFullscreenActive) DesktopActivated?.Invoke(this, EventArgs.Empty);
+            };
+            timer.Start();
+        }
     }
 
     /// <summary>

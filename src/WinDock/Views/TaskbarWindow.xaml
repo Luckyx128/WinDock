@@ -3,10 +3,11 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="clr-namespace:WinDock.ViewModels"
         xmlns:converters="clr-namespace:WinDock.Converters"
+        xmlns:controls="clr-namespace:WinDock.Controls"
         Title="WinDock"
         Height="48"
         WindowStyle="None"
-        AllowsTransparency="True"
+        AllowsTransparency="False"
         Background="Transparent"
         Topmost="True"
         ShowInTaskbar="False"
@@ -14,11 +15,27 @@
         UseLayoutRounding="True"
         SnapsToDevicePixels="True"
         TextOptions.TextFormattingMode="Display"
-        TextOptions.TextRenderingMode="Auto"
         TextOptions.TextHintingMode="Fixed"
-        RenderOptions.ClearTypeHint="Auto"
         FontFamily="{DynamicResource MainAppFont}"
         FontWeight="Normal">
+
+    <!-- Janela NÃO em camadas (AllowsTransparency="False"): janelas em camadas forçam antialiasing em tons de cinza.
+         A transparência por pixel do modo de barra transparente vem do DWM (ApplySurfaceMode no code-behind, alternado em tempo real).
+         Barra sólida: ClearType, igual à janela de configurações. Barra transparente: tons de cinza, porque ClearType
+         sobre pixels transparentes gera franjas coloridas sobre o papel de parede. -->
+    <Window.Style>
+        <Style TargetType="Window">
+            <Setter Property="TextOptions.TextRenderingMode" Value="ClearType" />
+            <!-- Enabled: mantém ClearType também em camadas intermediárias (Opacity, animações) sobre a barra opaca -->
+            <Setter Property="RenderOptions.ClearTypeHint" Value="Enabled" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsBarTransparent}" Value="True">
+                    <Setter Property="TextOptions.TextRenderingMode" Value="Grayscale" />
+                    <Setter Property="RenderOptions.ClearTypeHint" Value="Auto" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Style>
 
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis" />
@@ -3052,9 +3069,10 @@
         
         <Grid ClipToBounds="False">
             <!-- Center-Aligned Scrollable Unified Dock Strip -->
-            <!-- Exceção: a faixa da dock é escalada por DockScale (LayoutTransform fracionário, ex. 65/48 = 1.354).
-                 Texto em modo Display sob escala fracionária vira bitmap esticado, então esta faixa mantém Ideal.
-                 O resto da janela (relógio/bandeja fora da faixa) usa Display, herdado da janela. -->
+            <!-- A faixa da dock é escalada por DockScale (LayoutTransform fracionário, ex. 65/48 = 1.354).
+                 Texto sob escala fracionária fica esticado (Display) ou mole e sem ClearType (Ideal). CrispTextScale anula a
+                 escala só no texto (FontSize × escala + transform inverso), então ele é desenhado no tamanho real em pixels,
+                 em modo Display. Ícones em bitmap e vetores continuam escalados normalmente. -->
             <ScrollViewer x:Name="DockScrollViewer"
                       HorizontalScrollBarVisibility="Hidden"
                       VerticalScrollBarVisibility="Disabled"
@@ -3062,16 +3080,11 @@
                       HorizontalAlignment="Center"
                       VerticalAlignment="Center"
                       ClipToBounds="False"
-                      Padding="4,0"
-                      TextOptions.TextFormattingMode="Ideal"
-                      TextOptions.TextRenderingMode="Auto"
-                      RenderOptions.ClearTypeHint="Auto">
+                      Padding="4,0">
             
             <!-- ONE CLEAN UNIFIED HORIZONTAL STRIP: Open Apps + Pinned Apps (1x1 items) + One subtle gear button at the end! -->
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="6,0" ClipToBounds="False"
-                        TextOptions.TextFormattingMode="Ideal"
-                        TextOptions.TextRenderingMode="Auto"
-                        RenderOptions.ClearTypeHint="Auto">
+                        controls:CrispTextScale.Scale="{Binding DockScale}">
                 <StackPanel.LayoutTransform>
                     <ScaleTransform ScaleX="{Binding DockScale}" ScaleY="{Binding DockScale}" />
                 </StackPanel.LayoutTransform>
@@ -3323,6 +3336,36 @@
                 </Button>
             </StackPanel>
         </ScrollViewer>
+
+        <!-- Mostrar área de trabalho: faixa fina no canto direito, como na barra do Windows.
+             Clique alterna entre minimizar tudo (widgets ficam visíveis) e restaurar as janelas (ToggleDesktop, mesmo comando do Win+D). -->
+        <Border x:Name="ShowDesktopStrip"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Stretch"
+                Width="9"
+                Cursor="Hand"
+                ToolTip="Mostrar área de trabalho">
+            <Border.InputBindings>
+                <MouseBinding Gesture="LeftClick" Command="{Binding ShowDesktopCommand}" />
+            </Border.InputBindings>
+            <Border.Style>
+                <Style TargetType="Border">
+                    <Setter Property="Background" Value="Transparent" />
+                    <Style.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter Property="Background" Value="{DynamicResource PillHoverBrush}" />
+                        </Trigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
+            <!-- Divisória discreta à esquerda da faixa -->
+            <Border Width="1"
+                    HorizontalAlignment="Left"
+                    Margin="0,12"
+                    Background="{DynamicResource BarBorderBrush}"
+                    Opacity="0.7"
+                    IsHitTestVisible="False" />
+        </Border>
 
         <!-- Edge Resize Grip (allows dragging border to scale dock height) -->
         <Border x:Name="DockResizeGrip"

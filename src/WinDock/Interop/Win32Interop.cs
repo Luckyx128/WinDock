@@ -119,6 +119,81 @@ public static class Win32Interop
     public const int DWMWA_USE_IMMERSIVE_DARK_MODE = 20;
     public const int DWMWA_WINDOW_CORNER_PREFERENCE = 33;
     public const int DWMWA_SYSTEMBACKDROP_TYPE = 38;
+    public const int DWMWA_BORDER_COLOR = 34;
+    public const int DWMWA_COLOR_NONE = unchecked((int)0xFFFFFFFE);
+    public const byte VK_D = 0x44;
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct MARGINS
+    {
+        public int cxLeftWidth;
+        public int cxRightWidth;
+        public int cyTopHeight;
+        public int cyBottomHeight;
+    }
+
+    [DllImport("dwmapi.dll")]
+    public static extern int DwmExtendFrameIntoClientArea(IntPtr hwnd, ref MARGINS pMarInset);
+
+    /// <summary>
+    /// Per-pixel transparency for a NON-layered window (enabled = true): DWM composes the whole client area as "glass",
+    /// so transparent WPF pixels show the desktop. Requires HwndSource.CompositionTarget.BackgroundColor = Transparent.
+    /// enabled = false restores a normal opaque surface (needed for ClearType: WPF only uses ClearType on an opaque target).
+    /// Also removes Windows 11 rounded corners and the DWM border.
+    /// </summary>
+    public static bool SetDwmPerPixelTransparency(IntPtr hwnd, bool enabled)
+    {
+        try
+        {
+            int m = enabled ? -1 : 0;
+            var margins = new MARGINS { cxLeftWidth = m, cxRightWidth = m, cyTopHeight = m, cyBottomHeight = m };
+            bool ok = DwmExtendFrameIntoClientArea(hwnd, ref margins) == 0;
+
+            int corner = DWMWCP_DONOTROUND;
+            DwmSetWindowAttribute(hwnd, DWMWA_WINDOW_CORNER_PREFERENCE, ref corner, sizeof(int));
+            int noBorder = DWMWA_COLOR_NONE;
+            DwmSetWindowAttribute(hwnd, DWMWA_BORDER_COLOR, ref noBorder, sizeof(int));
+            return ok;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Show desktop / restore windows: the same shell command used by Win+D and the Windows taskbar corner
+    /// (Shell.Application.ToggleDesktop). Falls back to simulating Win+D.
+    /// </summary>
+    public static void ToggleShowDesktop()
+    {
+        try
+        {
+            Type? shellType = Type.GetTypeFromProgID("Shell.Application");
+            if (shellType != null)
+            {
+                object? shell = Activator.CreateInstance(shellType);
+                if (shell != null)
+                {
+                    try
+                    {
+                        shellType.InvokeMember("ToggleDesktop", System.Reflection.BindingFlags.InvokeMethod, null, shell, null);
+                        return;
+                    }
+                    finally
+                    {
+                        Marshal.FinalReleaseComObject(shell);
+                    }
+                }
+            }
+        }
+        catch
+        {
+            // Fall back to the keyboard shortcut below
+        }
+
+        SimulateKeyCombination(VK_LWIN, VK_D);
+    }
 
     // DWM Window Corner Preferences
     public const int DWMWCP_DEFAULT = 0;
