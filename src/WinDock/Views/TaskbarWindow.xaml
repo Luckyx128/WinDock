@@ -655,8 +655,9 @@
 
         <!-- DataTemplate for 1x1 Dock App Items (Unified with DockStripItems) -->
         <DataTemplate DataType="{x:Type vm:DockAppItem}">
+            <!-- Sem Command="{Binding ClickCommand}": o clique é executado SOMENTE em DockItem_PreviewMouseLeftButtonUp
+                 (que ignora o fim de um arraste). Com os dois, cada clique rodava ClickCommand duas vezes e abria 2 janelas. -->
             <Button Style="{StaticResource UnifiedDockAppSlotStyle}"
-                    Command="{Binding ClickCommand}"
                     ToolTip="{Binding Title}"
                     PreviewMouseLeftButtonDown="DockItem_PreviewMouseLeftButtonDown"
                     PreviewMouseMove="DockItem_PreviewMouseMove"

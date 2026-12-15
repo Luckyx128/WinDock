@@ -740,6 +740,8 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     /// </summary>
     public event EventHandler? DesktopDeactivated;
     private bool _wasDesktopForeground;
+    private string? _lastLaunchedPath;
+    private long _lastLaunchTicks;
     public event Action? OpenCustomizationRequested;
 
     /// <summary>
@@ -4228,6 +4230,16 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         }
         else if (!string.IsNullOrWhiteSpace(item.ExecutablePath))
         {
+            // Guard: a single click must never launch the same app twice ("Nova janela" uses its own command).
+            long nowLaunch = Environment.TickCount64;
+            if (string.Equals(item.ExecutablePath, _lastLaunchedPath, StringComparison.OrdinalIgnoreCase) &&
+                (nowLaunch - _lastLaunchTicks) < 1000)
+            {
+                return;
+            }
+            _lastLaunchedPath = item.ExecutablePath;
+            _lastLaunchTicks = nowLaunch;
+
             try
             {
                 Process.Start(new ProcessStartInfo(item.ExecutablePath)
