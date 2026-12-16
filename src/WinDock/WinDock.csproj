@@ -15,4 +15,8 @@
     <NoWarn>$(NoWarn);WFO0003</NoWarn>
   </PropertyGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="WinDock.Tests" />
+  </ItemGroup>
+
 </Project>

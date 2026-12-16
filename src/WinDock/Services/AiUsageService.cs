@@ -32,6 +32,10 @@ public sealed class AiUsageService : IAiUsageService
     private readonly HashSet<string> _seen = new(StringComparer.Ordinal);
     private readonly List<ClaudeEntry> _claude = new();
     private bool _claudeSorted = true;
+    private readonly string? _homeOverride;
+
+    /// <param name="homeOverride">Folder used instead of the user profile (tests).</param>
+    public AiUsageService(string? homeOverride = null) => _homeOverride = homeOverride;
 
     private readonly struct ClaudeEntry
     {
@@ -45,7 +49,7 @@ public sealed class AiUsageService : IAiUsageService
     {
         lock (_gate)
         {
-            string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+            string home = _homeOverride ?? Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
             var providers = new List<AiProviderUsage>();
 
             string claudeRoot = Path.Combine(home, ".claude", "projects");
@@ -158,7 +162,7 @@ public sealed class AiUsageService : IAiUsageService
         };
     }
 
-    private static string PrettyModel(string id)
+    internal static string PrettyModel(string id)
     {
         if (string.IsNullOrEmpty(id)) return string.Empty;
         // claude-opus-5-5 -> Opus 5.5

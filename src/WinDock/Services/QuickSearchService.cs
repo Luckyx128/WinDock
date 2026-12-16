@@ -60,8 +60,9 @@ public sealed class QuickSearchResult
         }
     }
 
-    internal string Normalized { get; set; } = string.Empty;
-    internal string NormalizedKeywords { get; set; } = string.Empty;
+    private string? _normalized, _normalizedKeywords;
+    internal string Normalized => _normalized ??= QuickSearchService.Normalize(Title);
+    internal string NormalizedKeywords => _normalizedKeywords ??= QuickSearchService.Normalize(Keywords);
 }
 
 /// <summary>
@@ -265,10 +266,11 @@ public sealed class QuickSearchService
     private static string Initials(string t) =>
         new(t.Split(new[] { ' ', '-', '_', '.', '&' }, StringSplitOptions.RemoveEmptyEntries).Select(w => w[0]).ToArray());
 
+    /// <summary>Normalizes the text once up front, so the first search does not pay for it.</summary>
     private static QuickSearchResult Prepare(QuickSearchResult r)
     {
-        r.Normalized = Normalize(r.Title);
-        r.NormalizedKeywords = Normalize(r.Keywords);
+        _ = r.Normalized;
+        _ = r.NormalizedKeywords;
         return r;
     }
 

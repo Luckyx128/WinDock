@@ -171,6 +171,11 @@ public sealed class HalftoneView : FrameworkElement
 
     private bool IsStatic => _video == null && _gifFrames == null;
 
+    /// <summary>Sampled luminance per cell, 0 (dark) … 1 (light), row by row (tests).</summary>
+    internal float[] TargetGrid => _target;
+    internal int Columns => _cols;
+    internal int Rows => _rows;
+
     private void Reload()
     {
         if (!IsLoaded) return;

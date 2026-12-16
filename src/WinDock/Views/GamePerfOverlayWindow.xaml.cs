@@ -17,7 +17,7 @@ namespace WinDock.Views;
 public partial class GamePerfOverlayWindow : Window
 {
     private const int WS_EX_TOOLWINDOW = 0x00000080, WS_EX_NOACTIVATE = 0x08000000, WS_EX_LAYERED = 0x00080000;
-    private const int Margin = 14;
+    private const int EdgeMargin = 14;
 
     private readonly IHardwareMonitorService _hardware;
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(2) };
@@ -46,7 +46,7 @@ public partial class GamePerfOverlayWindow : Window
         if (!IsVisible) Show();
         UpdateLayout();
         Win32Interop.SetWindowPos(new WindowInteropHelper(this).Handle, Win32Interop.HWND_TOPMOST,
-            monitor.Left + Scale(Margin), monitor.Top + Scale(Margin), 0, 0, Win32Interop.SWP_NOSIZE | Win32Interop.SWP_NOACTIVATE);
+            monitor.Left + Scale(EdgeMargin), monitor.Top + Scale(EdgeMargin), 0, 0, Win32Interop.SWP_NOSIZE | Win32Interop.SWP_NOACTIVATE);
         _timer.Start();
         _ = SampleAsync();
     }
