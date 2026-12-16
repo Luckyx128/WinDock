@@ -18,7 +18,7 @@ namespace WinDock.Controls;
 /// <summary>
 /// Animated halftone: the source (image, animated GIF, short video, or a built-in gradient) is sampled into a small
 /// luminance grid and drawn as one dot per cell whose size follows the darkness. Values ease toward each new frame so
-/// the dots "breathe"; a static source can get a soft ripple. All dots go into one frozen StreamGeometry per frame.
+/// the dots "breathe"; a static source can get a soft ripple. Dots are rasterized into one WriteableBitmap per frame.
 /// The clock runs at most ~30 fps and only while the control is visible, not paused by the host (fullscreen app) and
 /// not covered by another window; a static source without ripple is drawn once and the clock stops.
 /// </summary>
@@ -351,14 +351,16 @@ public sealed class HalftoneView : FrameworkElement
         {
             if (IsVisible && PresentationSource.FromVisual(this) != null)
             {
-                IntPtr fg = GetForegroundWindow();
-                GetWindowThreadProcessId(fg, out uint pid);
-                if (fg != IntPtr.Zero && pid != (uint)Environment.ProcessId && !IsIconic(fg) && GetWindowRect(fg, out var r))
+                // Covered = another app's window is on top at the center and at two opposite corners.
+                int hits = 0;
+                foreach (var p in new[] { new Point(ActualWidth / 2, ActualHeight / 2), new Point(8, 8), new Point(ActualWidth - 8, ActualHeight - 8) })
                 {
-                    var tl = PointToScreen(new Point(0, 0));
-                    var br = PointToScreen(new Point(ActualWidth, ActualHeight));
-                    covered = r.Left <= tl.X && r.Top <= tl.Y && r.Right >= br.X && r.Bottom >= br.Y && !IsDesktop(fg);
+                    var sp = PointToScreen(p);
+                    IntPtr root = GetAncestor(WindowFromPoint(new POINT { X = (int)sp.X, Y = (int)sp.Y }), 2 /* GA_ROOT */);
+                    GetWindowThreadProcessId(root, out uint pid);
+                    if (root != IntPtr.Zero && pid != (uint)Environment.ProcessId && !IsDesktop(root)) hits++;
                 }
+                covered = hits == 3;
             }
         }
         catch { covered = false; }
@@ -378,62 +380,96 @@ public sealed class HalftoneView : FrameworkElement
         return c is "Progman" or "WorkerW" or "Shell_TrayWnd";
     }
 
+    private WriteableBitmap? _bitmap;
+    private int[]? _pixels;
+
+    /// <summary>
+    /// Rasterizes the dots straight into a WriteableBitmap (anti-aliased coverage per pixel). Far cheaper than letting
+    /// WPF tessellate ~1000 vector circles every frame: the compositor only uploads one small texture.
+    /// </summary>
     protected override void OnRender(DrawingContext dc)
     {
         var bounds = new Rect(0, 0, ActualWidth, ActualHeight);
-        dc.DrawRectangle(BackgroundBrush, null, bounds);
-        if (_cols == 0 || _shown.Length != _cols * _rows) return;
+        if (_cols == 0 || _shown.Length != _cols * _rows || ActualWidth < 1 || ActualHeight < 1)
+        {
+            dc.DrawRectangle(BackgroundBrush, null, bounds);
+            return;
+        }
 
-        double cell = Math.Max(4, CellSize);
-        double ox = (ActualWidth - _cols * cell) / 2, oy = (ActualHeight - _rows * cell) / 2;
+        var dpi = VisualTreeHelper.GetDpi(this);
+        int pw = Math.Max(1, (int)Math.Round(ActualWidth * dpi.DpiScaleX));
+        int ph = Math.Max(1, (int)Math.Round(ActualHeight * dpi.DpiScaleY));
+        if (_bitmap == null || _bitmap.PixelWidth != pw || _bitmap.PixelHeight != ph)
+        {
+            _bitmap = new WriteableBitmap(pw, ph, 96 * dpi.DpiScaleX, 96 * dpi.DpiScaleY, PixelFormats.Pbgra32, null);
+            _pixels = new int[pw * ph];
+        }
+
+        Color bg = (BackgroundBrush as SolidColorBrush)?.Color ?? Colors.Black;
+        Color fg = (DotBrush as SolidColorBrush)?.Color ?? Colors.White;
+        int bgPx = Pack(bg), fgA = fg.A;
+        Array.Fill(_pixels!, bgPx);
+
+        double scale = dpi.DpiScaleX;
+        double cell = Math.Max(4, CellSize) * scale;
+        double ox = (pw - _cols * cell) / 2, oy = (ph - _rows * cell) / 2;
         bool ripple = Ripple && IsStatic;
         double t = _clock.Elapsed.TotalSeconds * Math.Clamp(Speed, 0.25, 3);
         double cx = _cols / 2.0, cy = _rows / 2.0;
         bool round = RoundDots, invert = Invert;
 
-        var geometry = new StreamGeometry { FillRule = FillRule.Nonzero };
-        using (var ctx = geometry.Open())
+        for (int gy = 0; gy < _rows; gy++)
         {
-            for (int y = 0; y < _rows; y++)
+            for (int gx = 0; gx < _cols; gx++)
             {
-                for (int x = 0; x < _cols; x++)
+                double v = _shown[gy * _cols + gx];
+                double f = invert ? v : 1 - v;
+                if (ripple)
                 {
-                    double v = _shown[y * _cols + x];
-                    double f = invert ? v : 1 - v;
-                    if (ripple)
+                    double d = Math.Sqrt((gx - cx) * (gx - cx) + (gy - cy) * (gy - cy));
+                    f += 0.16 * Math.Sin(d * 0.55 - t * 2.4);
+                }
+                f = Math.Clamp(f, 0, 1);
+                double r = cell * 0.5 * Math.Sqrt(f) * 0.96;
+                if (r < 0.35) continue;
+                double px = ox + (gx + 0.5) * cell, py = oy + (gy + 0.5) * cell;
+                int x0 = Math.Max(0, (int)(px - r - 1)), x1 = Math.Min(pw - 1, (int)(px + r + 1));
+                int y0 = Math.Max(0, (int)(py - r - 1)), y1 = Math.Min(ph - 1, (int)(py + r + 1));
+                for (int y = y0; y <= y1; y++)
+                {
+                    double dy = y + 0.5 - py;
+                    int row = y * pw;
+                    for (int x = x0; x <= x1; x++)
                     {
-                        double d = Math.Sqrt((x - cx) * (x - cx) + (y - cy) * (y - cy));
-                        f += 0.16 * Math.Sin(d * 0.55 - t * 2.4);
-                    }
-                    f = Math.Clamp(f, 0, 1);
-                    double r = cell * 0.5 * Math.Sqrt(f) * 0.96;
-                    if (r < 0.35) continue;
-                    double px = ox + (x + 0.5) * cell, py = oy + (y + 0.5) * cell;
-                    if (round)
-                    {
-                        ctx.BeginFigure(new Point(px - r, py), true, true);
-                        ctx.ArcTo(new Point(px + r, py), new Size(r, r), 0, false, SweepDirection.Clockwise, false, false);
-                        ctx.ArcTo(new Point(px - r, py), new Size(r, r), 0, false, SweepDirection.Clockwise, false, false);
-                    }
-                    else
-                    {
-                        ctx.BeginFigure(new Point(px - r, py - r), true, true);
-                        ctx.LineTo(new Point(px + r, py - r), false, false);
-                        ctx.LineTo(new Point(px + r, py + r), false, false);
-                        ctx.LineTo(new Point(px - r, py + r), false, false);
+                        double dx = x + 0.5 - px;
+                        double cover = round
+                            ? r + 0.5 - Math.Sqrt(dx * dx + dy * dy)
+                            : Math.Min(r + 0.5 - Math.Abs(dx), r + 0.5 - Math.Abs(dy));
+                        if (cover <= 0) continue;
+                        double a = Math.Min(1, cover) * fgA / 255.0;
+                        _pixels![row + x] = Blend(bg, fg, a);
                     }
                 }
             }
         }
-        geometry.Freeze();
-        dc.DrawGeometry(DotBrush, null, geometry);
+
+        _bitmap.WritePixels(new Int32Rect(0, 0, pw, ph), _pixels, pw * 4, 0);
+        dc.DrawImage(_bitmap, bounds);
+    }
+
+    private static int Pack(Color c) => (c.A << 24) | (c.R * c.A / 255 << 16) | (c.G * c.A / 255 << 8) | (c.B * c.A / 255);
+
+    private static int Blend(Color bg, Color fg, double a)
+    {
+        byte A = (byte)(bg.A + (255 - bg.A) * a);
+        byte R = (byte)(bg.R + (fg.R - bg.R) * a), G = (byte)(bg.G + (fg.G - bg.G) * a), B = (byte)(bg.B + (fg.B - bg.B) * a);
+        return Pack(Color.FromArgb(A, R, G, B));
     }
 
     [StructLayout(LayoutKind.Sequential)]
-    private struct RECT { public int Left, Top, Right, Bottom; }
-    [DllImport("user32.dll")] private static extern IntPtr GetForegroundWindow();
+    private struct POINT { public int X, Y; }
+    [DllImport("user32.dll")] private static extern IntPtr WindowFromPoint(POINT p);
+    [DllImport("user32.dll")] private static extern IntPtr GetAncestor(IntPtr hWnd, uint flags);
     [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint pid);
-    [DllImport("user32.dll")] private static extern bool IsIconic(IntPtr hWnd);
-    [DllImport("user32.dll")] private static extern bool GetWindowRect(IntPtr hWnd, out RECT rect);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int GetClassName(IntPtr hWnd, System.Text.StringBuilder sb, int max);
 }
