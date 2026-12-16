@@ -88,7 +88,12 @@ Ao desenvolver e manter os módulos de Shell, AppBar, Interface e Serviços do W
   - Rode o snapshot depois de qualquer mudança de XAML: ele pega erros de XAML em tempo de execução que o compilador não vê. `icons.txt` lista ícones inválidos e precisa sair vazio.
 
 ## 8. Testes
-- **Nunca use o mouse ou o teclado reais sobre janelas do usuário.** Antes de qualquer teste com entrada real (SetCursorPos, mouse_event, SendInput), confira qual janela está no ponto (`WindowFromPoint` + `GetAncestor(GA_ROOT)` + processo dono) e só aja sobre a dock, as janelas da própria WinDock ou janelas de teste que você mesmo abriu. Nunca interaja com navegador, Steam, lojas, páginas de pagamento ou mensageiros, nem que seja para "só arrastar".
-- **Prefira testar por código**: chame a lógica diretamente (ex. `DockDropService.Execute`, `ShelfService.Add` com um `DataObject`) e confira o visual com `--render-snapshots`, que monta as telas fora da tela. O modo snapshot grava os resultados dos autotestes (ex. `drop-test.txt`) na pasta de saída.
+- **Testes reais são permitidos** (liberados pelo usuário): mouse e teclado reais, minimizar janelas, reiniciar a dock e testar com vídeo ou jogo em tela cheia.
+- **Limites que valem sempre**:
+  - Antes de cada clique ou arraste real, confira qual janela está sob o cursor (`WindowFromPoint` + `GetAncestor(GA_ROOT)` + processo dono).
+  - Nunca confirme compras, pagamentos, envio de mensagens ou exclusão de dados do usuário.
+  - Nunca digite nada em navegador, Steam ou mensageiros.
+  - Se aparecer uma página sensível (loja, pagamento, conta), desvie: use outra área da tela ou uma janela de teste sua.
+- **Prefira testar por código** quando bastar: chame a lógica diretamente (ex. `DockDropService.Execute`, `ShelfService.Add` com um `DataObject`) e confira o visual com `--render-snapshots`, que monta as telas fora da tela. O modo snapshot grava os resultados dos autotestes (ex. `drop-test.txt`) na pasta de saída.
 - Janelas de teste lançadas da sessão automatizada podem não aparecer na área de trabalho do usuário (Job Object, seção 3): use `Invoke-CimMethod Win32_Process Create` e confirme que a janela está sob o ponto antes de agir.
-- Feche tudo o que abrir para testar e não deixe itens de teste nas configurações ou na prateleira do usuário.
+- Feche tudo o que abrir para testar, restaure o que minimizou e não deixe itens de teste nas configurações ou na prateleira do usuário.
