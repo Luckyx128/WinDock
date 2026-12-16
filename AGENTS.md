@@ -86,3 +86,9 @@ Ao desenvolver e manter os módulos de Shell, AppBar, Interface e Serviços do W
 - **Conferência visual sem abrir janelas (modo snapshot)**:
   - `WinDock.exe --render-snapshots <pasta> [--theme <id>] [--accent #RRGGBB]` monta Configurações, widgets (normal e modo de edição), a dock e uma folha com todos os ícones fora da tela e salva PNGs, sem mutex, sem tocar na dock em execução e sem gravar configurações. Compile numa pasta separada (`dotnet build -o <pasta>`), porque o exe da pasta Debug fica travado pela dock aberta.
   - Rode o snapshot depois de qualquer mudança de XAML: ele pega erros de XAML em tempo de execução que o compilador não vê. `icons.txt` lista ícones inválidos e precisa sair vazio.
+
+## 8. Testes
+- **Nunca use o mouse ou o teclado reais sobre janelas do usuário.** Antes de qualquer teste com entrada real (SetCursorPos, mouse_event, SendInput), confira qual janela está no ponto (`WindowFromPoint` + `GetAncestor(GA_ROOT)` + processo dono) e só aja sobre a dock, as janelas da própria WinDock ou janelas de teste que você mesmo abriu. Nunca interaja com navegador, Steam, lojas, páginas de pagamento ou mensageiros, nem que seja para "só arrastar".
+- **Prefira testar por código**: chame a lógica diretamente (ex. `DockDropService.Execute`, `ShelfService.Add` com um `DataObject`) e confira o visual com `--render-snapshots`, que monta as telas fora da tela. O modo snapshot grava os resultados dos autotestes (ex. `drop-test.txt`) na pasta de saída.
+- Janelas de teste lançadas da sessão automatizada podem não aparecer na área de trabalho do usuário (Job Object, seção 3): use `Invoke-CimMethod Win32_Process Create` e confirme que a janela está sob o ponto antes de agir.
+- Feche tudo o que abrir para testar e não deixe itens de teste nas configurações ou na prateleira do usuário.

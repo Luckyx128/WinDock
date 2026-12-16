@@ -401,6 +401,12 @@
                                               VerticalAlignment="Center" />
                         </Border>
                         <ControlTemplate.Triggers>
+                            <!-- Arquivo arrastado sobre o botão (Downloads): mesmo destaque dos ícones de app. -->
+                            <Trigger Property="Tag" Value="drop">
+                                <Setter TargetName="ActionBorder" Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+                                <Setter TargetName="ActionBorder" Property="BorderBrush" Value="{DynamicResource AccentColorBrush}" />
+                                <Setter TargetName="ActionBorder" Property="BorderThickness" Value="1.5" />
+                            </Trigger>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Trigger.EnterActions>
                                     <BeginStoryboard>
@@ -551,6 +557,12 @@
                                 <Setter TargetName="CardBorder" Property="Background" Value="{DynamicResource PillActiveBrush}" />
                                 <Setter TargetName="CardBorder" Property="BorderBrush" Value="{DynamicResource AccentColorBrush}" />
                             </DataTrigger>
+                            <!-- Arquivo arrastado sobre um ícone que aceita (abrir com o app / mover para a pasta). -->
+                            <DataTrigger Binding="{Binding IsDropTarget}" Value="True">
+                                <Setter TargetName="CardBorder" Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+                                <Setter TargetName="CardBorder" Property="BorderBrush" Value="{DynamicResource AccentColorBrush}" />
+                                <Setter TargetName="CardBorder" Property="BorderThickness" Value="1.5" />
+                            </DataTrigger>
                             <!-- Smooth Hover Transition: 1.0 -> 1.06 with CubicEase in 120ms -->
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Trigger.EnterActions>
@@ -673,6 +685,9 @@
                     PreviewMouseLeftButtonDown="DockItem_PreviewMouseLeftButtonDown"
                     PreviewMouseMove="DockItem_PreviewMouseMove"
                     PreviewMouseLeftButtonUp="DockItem_PreviewMouseLeftButtonUp"
+                    DragOver="DockApp_DragOver"
+                    DragLeave="DockApp_DragLeave"
+                    Drop="DockApp_Drop"
                     MouseEnter="DockAppButton_MouseEnter"
                     MouseLeave="DockAppButton_MouseLeave">
                 
@@ -3055,6 +3070,9 @@
                 <!-- Botão Atalho de Downloads -->
                 <Button x:Name="DownloadsButton"
                         Style="{StaticResource ShellActionSlotStyle}"
+                        DragOver="DownloadsButton_DragOver"
+                        DragLeave="DownloadsButton_DragLeave"
+                        Drop="DownloadsButton_Drop"
                         Command="{Binding OpenDownloadsCommand}"
                         ToolTip="Downloads"
                         Visibility="{Binding ShowDownloads, Converter={StaticResource BoolToVis}}"

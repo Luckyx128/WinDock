@@ -426,6 +426,14 @@ public sealed class DockAppItem : IDockOrderableItem, INotifyPropertyChanged
 
     public bool HasIcon => Icon != null;
 
+    private bool _isDropTarget;
+    /// <summary>A file drag is over this icon and the icon can take it (highlight).</summary>
+    public bool IsDropTarget
+    {
+        get => _isDropTarget;
+        set { if (_isDropTarget != value) { _isDropTarget = value; OnPropertyChanged(); } }
+    }
+
     public bool IsDragging
     {
         get => _isDragging;

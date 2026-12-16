@@ -16,6 +16,8 @@ using MouseEventArgs = System.Windows.Input.MouseEventArgs;
 using DragEventArgs = System.Windows.DragEventArgs;
 using DragDropEffects = System.Windows.DragDropEffects;
 
+using DataFormats = System.Windows.DataFormats;
+using DragDropKeyStates = System.Windows.DragDropKeyStates;
 namespace WinDock.Views;
 
 public partial class TaskbarWindow : Window
@@ -633,6 +635,62 @@ public partial class TaskbarWindow : Window
     {
         _closePreviewTimer.Stop();
         _previewFlyout?.HidePreview();
+    }
+
+    // ---------- Files dropped on dock icons ----------
+
+    private static string[] DroppedFiles(DragEventArgs e) =>
+        e.Data.GetDataPresent(DataFormats.FileDrop) && e.Data.GetData(DataFormats.FileDrop) is string[] f ? f : Array.Empty<string>();
+
+    private static bool CtrlHeld(DragEventArgs e) => (e.KeyStates & DragDropKeyStates.ControlKey) != 0;
+
+    /// <summary>Copy for "open with" and for Ctrl; Move into a folder otherwise (what Explorer shows too).</summary>
+    private static DragDropEffects EffectFor(WinDock.Services.DockDropAction action, DragEventArgs e) => action switch
+    {
+        WinDock.Services.DockDropAction.OpenWith => DragDropEffects.Copy,
+        WinDock.Services.DockDropAction.IntoFolder => CtrlHeld(e) ? DragDropEffects.Copy : DragDropEffects.Move,
+        _ => DragDropEffects.None,
+    };
+
+    private void DockApp_DragOver(object sender, DragEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.DataContext is not DockAppItem item) return;
+        var action = DroppedFiles(e).Length > 0 ? WinDock.Services.DockDropService.Classify(item.ExecutablePath) : WinDock.Services.DockDropAction.None;
+        e.Effects = EffectFor(action, e);
+        item.IsDropTarget = action != WinDock.Services.DockDropAction.None;
+        e.Handled = true;
+    }
+
+    private void DockApp_DragLeave(object sender, DragEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.DataContext is DockAppItem item) item.IsDropTarget = false;
+    }
+
+    private void DockApp_Drop(object sender, DragEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.DataContext is not DockAppItem item) return;
+        item.IsDropTarget = false;
+        try { WinDock.Services.DockDropService.Execute(item.ExecutablePath, DroppedFiles(e), CtrlHeld(e)); }
+        catch (Exception ex) { System.Diagnostics.Debug.WriteLine("[DockDrop] " + ex.Message); }
+        e.Handled = true;
+    }
+
+    private void DownloadsButton_DragOver(object sender, DragEventArgs e)
+    {
+        bool ok = DroppedFiles(e).Length > 0 && WinDock.Services.DockDropService.DownloadsFolder != null;
+        e.Effects = ok ? (CtrlHeld(e) ? DragDropEffects.Copy : DragDropEffects.Move) : DragDropEffects.None;
+        DownloadsButton.Tag = ok ? "drop" : null; // ShellActionSlotStyle shows the hover pill for Tag="drop"
+        e.Handled = true;
+    }
+
+    private void DownloadsButton_DragLeave(object sender, DragEventArgs e) => DownloadsButton.Tag = null;
+
+    private void DownloadsButton_Drop(object sender, DragEventArgs e)
+    {
+        DownloadsButton.Tag = null;
+        try { WinDock.Services.DockDropService.Execute(WinDock.Services.DockDropService.DownloadsFolder, DroppedFiles(e), CtrlHeld(e)); }
+        catch (Exception ex) { System.Diagnostics.Debug.WriteLine("[DockDrop] " + ex.Message); }
+        e.Handled = true;
     }
 
     // ---------- Shelf ----------

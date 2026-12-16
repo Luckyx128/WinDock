@@ -112,6 +112,15 @@ public static class SnapshotRenderer
             var dockHost = HostOffscreen(dock, SystemParameters.PrimaryScreenWidth, vm.BarHeightDip);
             Pump(1200);
             Save((FrameworkElement)dockHost.Content, Path.Combine(outputDir, "dock.png"), null);
+
+            // Drop highlight: first app icon and Downloads as if a file were dragged over them.
+            var dropItem = vm.DockStripItems.OfType<DockAppItem>().FirstOrDefault();
+            if (dropItem != null) dropItem.IsDropTarget = true;
+            if (dock.FindName("DownloadsButton") is FrameworkElement downloads) downloads.Tag = "drop";
+            Pump(400);
+            Save((FrameworkElement)dockHost.Content, Path.Combine(outputDir, "dock-drop.png"), null);
+            if (dropItem != null) dropItem.IsDropTarget = false;
+            RunDropSelfTest(outputDir);
             dockHost.Close();
 
             vm.Dispose();
@@ -167,6 +176,38 @@ public static class SnapshotRenderer
     }
 
     /// <summary>Moves a window's content (with its resources and inherited text settings) into an off-screen host.</summary>
+    /// <summary>
+    /// Files dropped on dock icons, exercised by code (no real mouse): classification of app/folder targets and a
+    /// real move and Ctrl-copy into a temp folder. Results in drop-test.txt.
+    /// </summary>
+    private static void RunDropSelfTest(string outputDir)
+    {
+        var log = new System.Text.StringBuilder();
+        string root = Path.Combine(Path.GetTempPath(), "windock-drop-test-" + Guid.NewGuid().ToString("N")[..8]);
+        try
+        {
+            string src = Directory.CreateDirectory(Path.Combine(root, "src")).FullName;
+            string dst = Directory.CreateDirectory(Path.Combine(root, "dst")).FullName;
+            string a = Path.Combine(src, "a.txt"), b = Path.Combine(src, "b.txt");
+            File.WriteAllText(a, "a"); File.WriteAllText(b, "b");
+
+            string notepad = Path.Combine(Environment.SystemDirectory, "notepad.exe");
+            string explorer = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe");
+            log.AppendLine($"classify notepad.exe = {DockDropService.Classify(notepad)} (expect OpenWith)");
+            log.AppendLine($"classify explorer.exe = {DockDropService.Classify(explorer)} (expect None)");
+            log.AppendLine($"classify folder = {DockDropService.Classify(dst)} (expect IntoFolder)");
+            log.AppendLine($"classify Downloads = {DockDropService.Classify(DockDropService.DownloadsFolder)} (expect IntoFolder)");
+
+            DockDropService.Execute(dst, new[] { a }, copy: false);
+            log.AppendLine($"move: src a exists={File.Exists(a)} (expect False), dst a exists={File.Exists(Path.Combine(dst, "a.txt"))} (expect True)");
+            DockDropService.Execute(dst, new[] { b }, copy: true);
+            log.AppendLine($"copy: src b exists={File.Exists(b)} (expect True), dst b exists={File.Exists(Path.Combine(dst, "b.txt"))} (expect True)");
+        }
+        catch (Exception ex) { log.AppendLine("ERROR " + ex); }
+        finally { try { Directory.Delete(root, true); } catch { } }
+        File.WriteAllText(Path.Combine(outputDir, "drop-test.txt"), log.ToString());
+    }
+
     private static Window HostOffscreen(Window source, double width, double height)
     {
         var content = (FrameworkElement)source.Content;
