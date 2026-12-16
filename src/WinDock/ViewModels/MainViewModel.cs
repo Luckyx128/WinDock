@@ -708,6 +708,14 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     private bool _showDownloads = true;
     private bool _showShelf = true;
     private bool _autoGameMode = true;
+    private bool _autoAccentFromWallpaper;
+    private bool _nightThemeEnabled;
+    private string _nightThemeId = "oled_pure";
+    private int _nightStartHour = 19, _dayStartHour = 7;
+    private DispatcherTimer? _autoThemeTimer;
+    private string? _wallpaperKey;
+    private Color? _wallpaperAccent;
+    private string _lastAutoThemeKey = string.Empty;
     private SystemTrayStatus _systemTrayStatus = new();
     private RecycleBinStatus _recycleBinStatus = new();
     private WeatherStatus _weatherStatus = new();
@@ -1265,6 +1273,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
 
         RefreshFastState();
         _ = RefreshTelemetryAsync();
+        StartAutoThemeTimer();
     }
 
     private void InitializeThemesAndAccents()
@@ -1844,6 +1853,14 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             _showShelf = settings.ShowShelf;
             OnPropertyChanged(nameof(ShowShelf));
             AutoGameMode = settings.AutoGameMode;
+            _autoAccentFromWallpaper = settings.AutoAccentFromWallpaper;
+            _nightThemeEnabled = settings.NightThemeEnabled;
+            _nightThemeId = string.IsNullOrWhiteSpace(settings.NightThemeId) ? "oled_pure" : settings.NightThemeId;
+            _nightStartHour = Math.Clamp(settings.NightStartHour, 0, 23);
+            _dayStartHour = Math.Clamp(settings.DayStartHour, 0, 23);
+            OnPropertyChanged(nameof(AutoAccentFromWallpaper));
+            OnPropertyChanged(nameof(NightThemeEnabled));
+            OnPropertyChanged(nameof(NightThemeName));
 
             _showDesktopHardwareWidget = settings.ShowDesktopHardwareWidget;
             OnPropertyChanged(nameof(ShowDesktopHardwareWidget));
@@ -2026,6 +2043,11 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             settings.ShowDownloads = ShowDownloads;
             settings.ShowShelf = ShowShelf;
             settings.AutoGameMode = AutoGameMode;
+            settings.AutoAccentFromWallpaper = _autoAccentFromWallpaper;
+            settings.NightThemeEnabled = _nightThemeEnabled;
+            settings.NightThemeId = _nightThemeId;
+            settings.NightStartHour = _nightStartHour;
+            settings.DayStartHour = _dayStartHour;
             settings.ShowDesktopHardwareWidget = ShowDesktopHardwareWidget;
             settings.ShowDesktopMediaWidget = ShowDesktopMediaWidget;
             settings.ShowDesktopSteamWidget = ShowDesktopSteamWidget;
@@ -2319,6 +2341,89 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     }
 
     /// <summary>Settings switch: game mode starts by itself when an app goes fullscreen.</summary>
+    // ---------- Automatic theme (wallpaper accent, night theme) ----------
+
+    public bool AutoAccentFromWallpaper
+    {
+        get => _autoAccentFromWallpaper;
+        set
+        {
+            if (_autoAccentFromWallpaper == value) return;
+            _autoAccentFromWallpaper = value;
+            OnPropertyChanged();
+            RefreshAutoTheme(force: true);
+            SaveAllCustomizationsToDisk();
+        }
+    }
+
+    public bool NightThemeEnabled
+    {
+        get => _nightThemeEnabled;
+        set
+        {
+            if (_nightThemeEnabled == value) return;
+            _nightThemeEnabled = value;
+            OnPropertyChanged();
+            RefreshAutoTheme(force: true);
+            SaveAllCustomizationsToDisk();
+        }
+    }
+
+    private ThemePreset? NightTheme => AvailableThemes.FirstOrDefault(t => t.Id == _nightThemeId);
+    public string NightThemeName => NightTheme?.Name ?? "OLED Blackout";
+    public string NightHoursText => $"{_nightStartHour}h às {_dayStartHour}h";
+
+    /// <summary>Settings button: cycles the night theme through the theme list.</summary>
+    public ICommand CycleNightThemeCommand => _cycleNightThemeCommand ??= new RelayCommand(() =>
+    {
+        int i = AvailableThemes.IndexOf(NightTheme ?? AvailableThemes[0]);
+        _nightThemeId = AvailableThemes[(i + 1) % AvailableThemes.Count].Id;
+        OnPropertyChanged(nameof(NightThemeName));
+        RefreshAutoTheme(force: true);
+        SaveAllCustomizationsToDisk();
+    });
+    private ICommand? _cycleNightThemeCommand;
+
+    public bool IsNightNow
+    {
+        get
+        {
+            int h = DateTime.Now.Hour;
+            return _nightStartHour > _dayStartHour ? h >= _nightStartHour || h < _dayStartHour : h >= _nightStartHour && h < _dayStartHour;
+        }
+    }
+
+    /// <summary>The accent in use comes from the wallpaper (for the settings hint).</summary>
+    public Color? WallpaperAccentColor => _wallpaperAccent;
+
+    /// <summary>Re-reads the wallpaper only when its path or date changed; reapplies the theme only when the result changed.</summary>
+    private void RefreshAutoTheme(bool force = false)
+    {
+        if (_autoAccentFromWallpaper)
+        {
+            string? path = WallpaperAccent.CurrentWallpaperPath();
+            string key = path == null ? string.Empty : path + "|" + System.IO.File.GetLastWriteTimeUtc(path).Ticks;
+            if (key != _wallpaperKey)
+            {
+                _wallpaperKey = key;
+                _wallpaperAccent = path == null ? null : WallpaperAccent.FromImage(path);
+                OnPropertyChanged(nameof(WallpaperAccentColor));
+            }
+        }
+        string state = $"{_autoAccentFromWallpaper}|{_wallpaperAccent}|{_nightThemeEnabled && IsNightNow}|{_nightThemeId}";
+        if (!force && state == _lastAutoThemeKey) return;
+        _lastAutoThemeKey = state;
+        if (_currentTheme != null) ApplyTheme(_currentTheme, _currentAccent?.Color);
+    }
+
+    private void StartAutoThemeTimer()
+    {
+        _autoThemeTimer = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMinutes(1) };
+        _autoThemeTimer.Tick += (_, _) => { if (_autoAccentFromWallpaper || _nightThemeEnabled) RefreshAutoTheme(); };
+        _autoThemeTimer.Start();
+        RefreshAutoTheme(force: true);
+    }
+
     public bool AutoGameMode
     {
         get => _autoGameMode;
@@ -3414,6 +3519,13 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         {
             var res = Application.Current?.Resources;
             if (res == null) return;
+
+            // Automatic theme: only overrides the user's own choice (the current theme), never a preview of another.
+            if (ReferenceEquals(theme, _currentTheme))
+            {
+                if (_nightThemeEnabled && IsNightNow && NightTheme is { } night) theme = night;
+                if (_autoAccentFromWallpaper && _wallpaperAccent is Color wall) customAccent = wall;
+            }
 
             Color accent = customAccent ?? theme.DefaultAccent;
 

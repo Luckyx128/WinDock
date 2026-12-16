@@ -123,6 +123,7 @@ public static class SnapshotRenderer
             RunDropSelfTest(outputDir);
             RunGameModeSelfTest(vm, outputDir);
             RenderFolderStack(outputDir);
+            RunAutoThemeSelfTest(outputDir);
             File.WriteAllText(Path.Combine(outputDir, "media-match-test.txt"), string.Join(Environment.NewLine, new[]
             {
                 ("TheBrowserCompany.Dia_ttt1ap7aakyb4!Dia", "Dia", true),
@@ -312,6 +313,44 @@ public static class SnapshotRenderer
         catch (Exception ex) { log.AppendLine("ERROR " + ex); }
         finally { try { Directory.Delete(root, true); } catch { } }
         File.WriteAllText(Path.Combine(outputDir, "stack-test.txt"), log.ToString());
+    }
+
+    /// <summary>Wallpaper accent from generated images (no user files): vivid → its hue, gray → none.</summary>
+    private static void RunAutoThemeSelfTest(string outputDir)
+    {
+        var log = new System.Text.StringBuilder();
+        string dir = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), "windock-theme-" + Guid.NewGuid().ToString("N")[..8])).FullName;
+        try
+        {
+            string Make(string name, Color main, Color rest)
+            {
+                var v = new DrawingVisual();
+                using (var g = v.RenderOpen())
+                {
+                    g.DrawRectangle(new SolidColorBrush(rest), null, new Rect(0, 0, 200, 100));
+                    g.DrawRectangle(new SolidColorBrush(main), null, new Rect(0, 0, 80, 100));
+                }
+                var rtb = new RenderTargetBitmap(200, 100, 96, 96, PixelFormats.Pbgra32);
+                rtb.Render(v);
+                string f = Path.Combine(dir, name + ".png");
+                using var fs = File.Create(f);
+                var enc = new PngBitmapEncoder();
+                enc.Frames.Add(BitmapFrame.Create(rtb));
+                enc.Save(fs);
+                return f;
+            }
+            var orange = WallpaperAccent.FromImage(Make("orange", Color.FromRgb(230, 110, 20), Color.FromRgb(30, 30, 34)));
+            var teal = WallpaperAccent.FromImage(Make("teal", Color.FromRgb(10, 90, 100), Color.FromRgb(240, 240, 240)));
+            var gray = WallpaperAccent.FromImage(Make("gray", Color.FromRgb(120, 120, 120), Color.FromRgb(20, 20, 20)));
+            log.AppendLine($"orange wallpaper -> {orange} (expect an orange)");
+            log.AppendLine($"dark teal wallpaper -> {teal} (expect a lighter teal)");
+            log.AppendLine($"gray wallpaper -> {(gray?.ToString() ?? "none")} (expect none)");
+            var current = WallpaperAccent.CurrentWallpaperPath();
+            log.AppendLine($"user's wallpaper -> {(current == null ? "no file" : WallpaperAccent.FromImage(current)?.ToString() ?? "none")}");
+        }
+        catch (Exception ex) { log.AppendLine("ERROR " + ex); }
+        finally { try { Directory.Delete(dir, true); } catch { } }
+        File.WriteAllText(Path.Combine(outputDir, "auto-theme-test.txt"), log.ToString());
     }
 
     private static Window HostOffscreen(Window source, double width, double height)

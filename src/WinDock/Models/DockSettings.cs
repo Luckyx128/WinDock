@@ -18,6 +18,13 @@ public sealed class DockSettings
     public bool ShowShelf { get; set; } = true;
     /// <summary>Game mode: with a fullscreen app, pause animations, widgets and background queries.</summary>
     public bool AutoGameMode { get; set; } = true;
+    /// <summary>Accent follows the wallpaper's dominant color.</summary>
+    public bool AutoAccentFromWallpaper { get; set; }
+    /// <summary>Between NightStartHour and DayStartHour the dock uses NightThemeId.</summary>
+    public bool NightThemeEnabled { get; set; }
+    public string NightThemeId { get; set; } = "oled_pure";
+    public int NightStartHour { get; set; } = 19;
+    public int DayStartHour { get; set; } = 7;
     public DockTheme Theme { get; set; } = new();
     public string SelectedThemeId { get; set; } = "dark-modern";
     public string SelectedAccentHex { get; set; } = "#007ACC";
