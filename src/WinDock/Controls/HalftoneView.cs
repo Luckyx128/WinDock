@@ -33,6 +33,10 @@ public sealed class HalftoneView : FrameworkElement
     public static readonly DependencyProperty SpeedProperty = Reg(nameof(Speed), typeof(double), 1.0, retime: true);
     public static readonly DependencyProperty RippleProperty = Reg(nameof(Ripple), typeof(bool), true, retime: true);
     public static readonly DependencyProperty IsPausedProperty = Reg(nameof(IsPaused), typeof(bool), false, retime: true);
+    /// <summary>0..1, 0.5 = neutral; above adds an S-curve, below flattens.</summary>
+    public static readonly DependencyProperty ContrastProperty = Reg(nameof(Contrast), typeof(double), 0.5, reload: true);
+    /// <summary>0..1: unsharp mask plus Sobel edges, so face, hair and clothes keep their outline.</summary>
+    public static readonly DependencyProperty DetailProperty = Reg(nameof(Detail), typeof(double), 0.5, reload: true);
 
     /// <summary>Custom dot color (#RRGGBB); null/invalid = theme accent (AccentColorBrush).</summary>
     public static readonly DependencyProperty DotColorProperty = DependencyProperty.Register(nameof(DotColor), typeof(string),
@@ -75,6 +79,8 @@ public sealed class HalftoneView : FrameworkElement
     public bool Ripple { get => (bool)GetValue(RippleProperty); set => SetValue(RippleProperty, value); }
     /// <summary>Host pause (e.g. a fullscreen game/app is active).</summary>
     public bool IsPaused { get => (bool)GetValue(IsPausedProperty); set => SetValue(IsPausedProperty, value); }
+    public double Contrast { get => (double)GetValue(ContrastProperty); set => SetValue(ContrastProperty, value); }
+    public double Detail { get => (double)GetValue(DetailProperty); set => SetValue(DetailProperty, value); }
 
     private static DependencyProperty Reg(string name, Type type, object? def, bool reload = false, bool retime = false) =>
         DependencyProperty.Register(name, type, typeof(HalftoneView), new FrameworkPropertyMetadata(def,
@@ -296,6 +302,7 @@ public sealed class HalftoneView : FrameworkElement
             }
         }
         Tone(result);
+        Enhance(result);
         return result;
     }
 
@@ -303,7 +310,7 @@ public sealed class HalftoneView : FrameworkElement
     /// Levels: stretch the 2nd–98th percentile to 0..1 (a few specks don't flatten the range), then a gamma that
     /// opens the midtones so faces and hair keep separate tones instead of merging into one dark mass.
     /// </summary>
-    private static void Tone(float[] v)
+    private void Tone(float[] v)
     {
         if (v.Length < 4) return;
         var sorted = (float[])v.Clone();
@@ -311,8 +318,42 @@ public sealed class HalftoneView : FrameworkElement
         float lo = sorted[(int)(sorted.Length * 0.02)], hi = sorted[(int)(sorted.Length * 0.98)];
         if (hi - lo < 0.04f) return;
         float k = 1f / (hi - lo);
+        float curve = (float)((Math.Clamp(Contrast, 0, 1) - 0.5) * 2); // -1 flat … +1 strong S-curve
+        // Light dots draw light areas, which saturate first: a gamma above 1 keeps shading on faces and shirts.
+        // Dark dots draw dark areas: below 1 opens the shadows.
+        float gamma = DotsAreLight() ? 1.35f : 0.8f;
         for (int i = 0; i < v.Length; i++)
-            v[i] = MathF.Pow(Math.Clamp((v[i] - lo) * k, 0f, 1f), 0.8f);
+        {
+            float x = MathF.Pow(Math.Clamp((v[i] - lo) * k, 0f, 1f), gamma);
+            v[i] = Math.Clamp(x + curve * (x * x * (3 - 2 * x) - x), 0f, 1f);
+        }
+    }
+
+    /// <summary>
+    /// Detail: unsharp mask (value minus its 3×3 blur, amplified) plus Sobel edges drawn as darker ink, so contours
+    /// survive at a few dozen cells across.
+    /// </summary>
+    private void Enhance(float[] v)
+    {
+        float d = (float)Math.Clamp(Detail, 0, 1);
+        if (d <= 0.01f || _cols < 3 || _rows < 3) return;
+        int w = _cols, h = _rows;
+        var src = (float[])v.Clone();
+        float At(int x, int y) => src[Math.Clamp(y, 0, h - 1) * w + Math.Clamp(x, 0, w - 1)];
+        for (int y = 0; y < h; y++)
+        {
+            for (int x = 0; x < w; x++)
+            {
+                float blur = 0;
+                for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) blur += At(x + i, y + j);
+                blur /= 9f;
+                float gx = At(x + 1, y - 1) + 2 * At(x + 1, y) + At(x + 1, y + 1) - At(x - 1, y - 1) - 2 * At(x - 1, y) - At(x - 1, y + 1);
+                float gy = At(x - 1, y + 1) + 2 * At(x, y + 1) + At(x + 1, y + 1) - At(x - 1, y - 1) - 2 * At(x, y - 1) - At(x + 1, y - 1);
+                float edge = Math.Min(1f, MathF.Sqrt(gx * gx + gy * gy) * 0.25f);
+                float c = src[y * w + x];
+                v[y * w + x] = Math.Clamp(c + 1.6f * d * (c - blur) - 0.55f * d * edge, 0f, 1f);
+            }
+        }
     }
 
     private void SampleVideo()
@@ -406,6 +447,13 @@ public sealed class HalftoneView : FrameworkElement
         return c is "Progman" or "WorkerW" or "Shell_TrayWnd";
     }
 
+    private const double DeadZone = 0.1;
+
+    private static double Lum(Color c) => 0.2126 * c.R + 0.7152 * c.G + 0.0722 * c.B;
+
+    private bool DotsAreLight() =>
+        Lum((DotBrush as SolidColorBrush)?.Color ?? Colors.White) > Lum((BackgroundBrush as SolidColorBrush)?.Color ?? Colors.Black);
+
     private WriteableBitmap? _bitmap;
     private int[]? _pixels;
 
@@ -442,7 +490,10 @@ public sealed class HalftoneView : FrameworkElement
         bool ripple = Ripple && IsStatic;
         double t = _clock.Elapsed.TotalSeconds * Math.Clamp(Speed, 0.25, 3);
         double cx = _cols / 2.0, cy = _rows / 2.0;
-        bool round = RoundDots, invert = Invert;
+        bool round = RoundDots;
+        // Dot size follows the tone the dot color stands for: light dots on a dark background draw light areas
+        // (positive image); dark dots on a light background draw dark areas. Invert flips it.
+        bool invert = Invert ^ DotsAreLight();
 
         for (int gy = 0; gy < _rows; gy++)
         {
@@ -455,8 +506,11 @@ public sealed class HalftoneView : FrameworkElement
                     double d = Math.Sqrt((gx - cx) * (gx - cx) + (gy - cy) * (gy - cy));
                     f += 0.16 * Math.Sin(d * 0.55 - t * 2.4);
                 }
-                f = Math.Clamp(f, 0, 1);
-                double r = cell * 0.5 * Math.Sqrt(f) * 0.96;
+                // Dead zone: near-empty tones draw nothing (a pale wall disappears instead of turning into mid dots).
+                f = Math.Clamp((f - DeadZone) / (1 - DeadZone), 0, 1);
+                if (f <= 0) continue;
+                // Radius ∝ √f, so the dot's area (not its width) follows the tone.
+                double r = cell * 0.5 * Math.Sqrt(f) * 0.98;
                 if (r < 0.35) continue;
                 double px = ox + (gx + 0.5) * cell, py = oy + (gy + 0.5) * cell;
                 int x0 = Math.Max(0, (int)(px - r - 1)), x1 = Math.Min(pw - 1, (int)(px + r + 1));

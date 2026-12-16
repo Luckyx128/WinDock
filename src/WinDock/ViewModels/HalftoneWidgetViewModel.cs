@@ -74,7 +74,7 @@ public sealed class HalftoneWidgetViewModel : INotifyPropertyChanged
 
     public bool UsesThemeColors => DotColorHex == null && BackgroundColorHex == null;
 
-    public double CellSize { get => _s.CellSize; set => Set(_s.CellSize, Math.Clamp(Math.Round(value), 5, 20), v => _s.CellSize = v); }
+    public double CellSize { get => _s.CellSize; set => Set(_s.CellSize, Math.Clamp(Math.Round(value), 4, 20), v => _s.CellSize = v); }
     public bool RoundDots { get => _s.RoundDots; set => Set(_s.RoundDots, value, v => _s.RoundDots = v); }
     public bool Invert { get => _s.Invert; set => Set(_s.Invert, value, v => _s.Invert = v); }
     public double Speed { get => _s.Speed; set => Set(_s.Speed, Math.Clamp(Math.Round(value, 2), 0.25, 3), v => _s.Speed = v); }

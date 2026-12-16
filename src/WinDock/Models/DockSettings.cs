@@ -107,7 +107,7 @@ public sealed class HalftoneWidgetSettings
     public string? SourcePath { get; set; }
     public string? DotColorHex { get; set; }
     public string? BackgroundColorHex { get; set; }
-    public double CellSize { get; set; } = 9.0;
+    public double CellSize { get; set; } = 6.0;
     public bool RoundDots { get; set; } = true;
     public bool Invert { get; set; } = false;
     public double Speed { get; set; } = 1.0;

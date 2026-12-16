@@ -117,7 +117,7 @@ public static class SnapshotRenderer
     /// </summary>
     private static void RenderHalftone(string outputDir, string? source)
     {
-        var view = new Controls.HalftoneView { Width = 300, Height = 300, Source = source, CellSize = 9, Ripple = true };
+        var view = new Controls.HalftoneView { Width = 300, Height = 300, Source = source, CellSize = new WinDock.Models.HalftoneWidgetSettings().CellSize, Ripple = true };
         var host = new Window
         {
             WindowStyle = WindowStyle.None, ShowInTaskbar = false, ShowActivated = false,
