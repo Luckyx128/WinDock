@@ -289,14 +289,18 @@ public sealed class HalftoneView : FrameworkElement
         const float inv = 1f / (SS * SS * 255f);
         for (int gy = 0; gy < _rows; gy++)
         {
+            int shift = (gy & 1) * SS / 2; // odd rows sit half a cell to the right (hexagonal grid)
             for (int gx = 0; gx < _cols; gx++)
             {
                 float sum = 0;
                 for (int sy = 0; sy < SS; sy++)
                 {
-                    int o = ((gy * SS + sy) * w0 + gx * SS) * 4;
-                    for (int sx = 0; sx < SS; sx++, o += 4)
+                    int rowStart = (gy * SS + sy) * w0;
+                    for (int sx = 0; sx < SS; sx++)
+                    {
+                        int o = (rowStart + Math.Min(w0 - 1, gx * SS + sx + shift)) * 4;
                         sum += 0.0722f * px[o] + 0.7152f * px[o + 1] + 0.2126f * px[o + 2];
+                    }
                 }
                 result[gy * _cols + gx] = sum * inv;
             }
@@ -512,7 +516,8 @@ public sealed class HalftoneView : FrameworkElement
                 // Radius ∝ √f, so the dot's area (not its width) follows the tone.
                 double r = cell * 0.5 * Math.Sqrt(f) * 0.98;
                 if (r < 0.35) continue;
-                double px = ox + (gx + 0.5) * cell, py = oy + (gy + 0.5) * cell;
+                // Hexagonal grid: odd rows shifted half a cell, which reads smoother than a square grid.
+                double px = ox + (gx + 0.5 + (gy & 1) * 0.5) * cell, py = oy + (gy + 0.5) * cell;
                 int x0 = Math.Max(0, (int)(px - r - 1)), x1 = Math.Min(pw - 1, (int)(px + r + 1));
                 int y0 = Math.Max(0, (int)(py - r - 1)), y1 = Math.Min(ph - 1, (int)(py + r + 1));
                 for (int y = y0; y <= y1; y++)
