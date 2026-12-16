@@ -59,6 +59,7 @@ public sealed class DockSettings
     public bool ShowDesktopAiWidget { get; set; } = true;
     public bool ShowDesktopCalendarWidget { get; set; } = true;
     public bool ShowDesktopWeatherWidget { get; set; } = true;
+    public HalftoneWidgetSettings Halftone { get; set; } = new();
     public bool ShowDesktopPomodoroWidget { get; set; } = true;
     public double DesktopWidgetsWidthDip { get; set; } = 380.0;
     public bool IsDesktopWidgetEditMode { get; set; } = false;
@@ -94,4 +95,21 @@ public sealed class DockSettings
     public double DesktopPomodoroX { get; set; } = 1500.0;
     public double DesktopPomodoroY { get; set; } = 700.0;
     public double DesktopPomodoroWidth { get; set; } = 380.0;
+}
+
+/// <summary>Decorative animated halftone widget (desktop). Colors null = follow the theme.</summary>
+public sealed class HalftoneWidgetSettings
+{
+    public bool IsVisible { get; set; } = false;
+    public double X { get; set; } = 1120.0;
+    public double Y { get; set; } = 600.0;
+    public double Width { get; set; } = 300.0;
+    public string? SourcePath { get; set; }
+    public string? DotColorHex { get; set; }
+    public string? BackgroundColorHex { get; set; }
+    public double CellSize { get; set; } = 9.0;
+    public bool RoundDots { get; set; } = true;
+    public bool Invert { get; set; } = false;
+    public double Speed { get; set; } = 1.0;
+    public bool Ripple { get; set; } = true;
 }

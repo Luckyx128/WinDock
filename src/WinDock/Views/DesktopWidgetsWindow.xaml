@@ -1226,6 +1226,108 @@
                 </StackPanel>
             </Border>
 
+            <!-- ================= WIDGET 9: MEIO-TOM ANIMADO (decorativo) ================= -->
+            <Border Style="{StaticResource WidgetCardShadowStyle}"
+                    Canvas.Left="{Binding (Canvas.Left), ElementName=HalftoneCard}"
+                    Canvas.Top="{Binding (Canvas.Top), ElementName=HalftoneCard}"
+                    Panel.ZIndex="{Binding (Panel.ZIndex), ElementName=HalftoneCard}"
+                    Width="{Binding ActualWidth, ElementName=HalftoneCard}"
+                    Height="{Binding ActualHeight, ElementName=HalftoneCard}"
+                    Visibility="{Binding Visibility, ElementName=HalftoneCard}" />
+            <Border x:Name="HalftoneCard"
+                    Tag="Halftone"
+                    Style="{StaticResource WidgetCardStyle}"
+                    Padding="8"
+                    Canvas.Left="{Binding Halftone.X, Mode=TwoWay}"
+                    Canvas.Top="{Binding Halftone.Y, Mode=TwoWay}"
+                    Width="{Binding Halftone.Width}"
+                    Visibility="{Binding Halftone.IsVisible, Converter={StaticResource BoolToVis}}"
+                    PreviewMouseLeftButtonDown="WidgetCard_PreviewMouseLeftButtonDown"
+                    PreviewMouseMove="WidgetCard_PreviewMouseMove"
+                    PreviewMouseLeftButtonUp="WidgetCard_PreviewMouseLeftButtonUp">
+                <Grid x:Name="HalftoneRoot" Height="{Binding ActualWidth, RelativeSource={RelativeSource Self}}">
+                    <!-- Art (rounded like the card) -->
+                    <Border CornerRadius="{StaticResource RadiusLg}" ClipToBounds="True">
+                        <Border.OpacityMask>
+                            <VisualBrush>
+                                <VisualBrush.Visual>
+                                    <Border Width="100" Height="100" CornerRadius="10" Background="Black" />
+                                </VisualBrush.Visual>
+                            </VisualBrush>
+                        </Border.OpacityMask>
+                        <controls:HalftoneView Source="{Binding Halftone.SourcePath}"
+                                               DotColor="{Binding Halftone.DotColorHex}"
+                                               BackgroundColor="{Binding Halftone.BackgroundColorHex}"
+                                               CellSize="{Binding Halftone.CellSize}"
+                                               RoundDots="{Binding Halftone.RoundDots}"
+                                               Invert="{Binding Halftone.Invert}"
+                                               Speed="{Binding Halftone.Speed}"
+                                               Ripple="{Binding Halftone.Ripple}"
+                                               IsPaused="{Binding IsFullscreenActive}" />
+                    </Border>
+
+                    <!-- Floating controls: on hover or in edit mode -->
+                    <Border HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,10"
+                            Background="{DynamicResource SurfaceOverlayBrush}" BorderBrush="{DynamicResource StrokeBrush}"
+                            BorderThickness="{StaticResource StrokeThickness}" CornerRadius="{StaticResource RadiusToolbar}"
+                            Height="40" Padding="6,0">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsMouseOver, ElementName=HalftoneRoot}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding IsDesktopWidgetEditMode}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button Style="{StaticResource WidgetPillButtonStyle}" Background="Transparent" BorderBrush="Transparent"
+                                    Height="28" Padding="8,0" Command="{Binding Halftone.PickSourceCommand}" ToolTip="Escolher imagem, GIF ou vídeo">
+                                <controls:Icon Kind="image" Size="15" Foreground="{DynamicResource TextPrimaryBrush}" />
+                            </Button>
+                            <Button Style="{StaticResource WidgetPillButtonStyle}" Background="Transparent" BorderBrush="Transparent"
+                                    Height="28" Padding="8,0" Command="{Binding Halftone.ToggleShapeCommand}" ToolTip="Ponto redondo / quadrado">
+                                <controls:Icon Size="15" Foreground="{DynamicResource TextPrimaryBrush}">
+                                    <controls:Icon.Style>
+                                        <Style TargetType="controls:Icon">
+                                            <Setter Property="Kind" Value="square" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Halftone.RoundDots}" Value="True">
+                                                    <Setter Property="Kind" Value="circle" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </controls:Icon.Style>
+                                </controls:Icon>
+                            </Button>
+                            <Button Style="{StaticResource WidgetPillButtonStyle}" Background="Transparent" BorderBrush="Transparent"
+                                    Height="28" Padding="8,0" Command="{Binding Halftone.ToggleInvertCommand}" ToolTip="Inverter claro e escuro">
+                                <controls:Icon Kind="contrast" Size="15" Foreground="{DynamicResource TextPrimaryBrush}" />
+                            </Button>
+                            <Button Style="{StaticResource WidgetPillButtonStyle}" Background="Transparent" BorderBrush="Transparent"
+                                    Height="28" Padding="8,0" Command="{Binding Halftone.ToggleRippleCommand}" ToolTip="Ondulação suave (imagem parada)">
+                                <controls:Icon Kind="waves-horizontal" Size="15">
+                                    <controls:Icon.Style>
+                                        <Style TargetType="controls:Icon">
+                                            <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Halftone.Ripple}" Value="True">
+                                                    <Setter Property="Foreground" Value="{DynamicResource AccentColorBrush}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </controls:Icon.Style>
+                                </controls:Icon>
+                            </Button>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+
             <!-- ================= WIDGET 8: POMODORO & TEMPORIZADOR DE FOCO ================= -->
             <Border Style="{StaticResource WidgetCardShadowStyle}"
                     Canvas.Left="{Binding (Canvas.Left), ElementName=PomodoroCard}"

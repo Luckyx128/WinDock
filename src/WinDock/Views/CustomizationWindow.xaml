@@ -2711,7 +2711,7 @@
                                                        FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,2,0,0" />
                                         </StackPanel>
                                         <Border Grid.Column="1" Background="{DynamicResource SurfaceRaisedBrush}" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1" CornerRadius="{StaticResource RadiusLg}" Padding="8,3" VerticalAlignment="Center">
-                                            <TextBlock Text="{Binding DesktopActiveWidgetsCount, StringFormat='{}{0} / 7 Ativos'}" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentCyanBrush}" />
+                                            <TextBlock FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentCyanBrush}"><Run Text="{Binding DesktopActiveWidgetsCount, Mode=OneWay}" /> / <Run Text="{Binding DesktopTotalWidgetsCount, Mode=OneWay}" /> Ativos</TextBlock>
                                         </Border>
                                     </Grid>
                                 </Border>
@@ -3293,6 +3293,97 @@
                                                 </Grid>
                                             </Border>
                                         </Grid>
+                                    </Border>
+
+                                    <!-- CARD 9: MEIO-TOM ANIMADO -->
+                                    <Border Background="{DynamicResource SurfaceRaisedBrush}"
+                                            BorderBrush="{DynamicResource StrokeBrush}"
+                                            BorderThickness="1"
+                                            CornerRadius="{StaticResource RadiusLg}"
+                                            Padding="11,9"
+                                            Margin="4"
+                                            DataContext="{Binding Halftone}">
+                                        <StackPanel>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <Border Width="28" Height="28" CornerRadius="6" Background="{DynamicResource AccentSoftBrush}" Margin="0,0,8,0">
+                                                    <controls:Icon Kind="grid-3x3" Size="16" Foreground="{DynamicResource AccentColorBrush}" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                                                </Border>
+                                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                    <TextBlock Text="Meio-tom animado" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                                    <TextBlock Text="Imagem, GIF ou vídeo em pontos que respiram" FontSize="9" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                                </StackPanel>
+                                                <CheckBox Grid.Column="2" Style="{StaticResource ModernToggleSwitchStyle}" IsChecked="{Binding IsVisible}"
+                                                          VerticalAlignment="Center" ToolTip="Ativar / Desativar widget no Desktop" />
+                                            </Grid>
+
+                                            <Grid Margin="0,8,0,0">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="64" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <Border Width="64" Height="64" CornerRadius="{StaticResource RadiusMd}" ClipToBounds="True" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1">
+                                                    <controls:HalftoneView Source="{Binding SourcePath}" DotColor="{Binding DotColorHex}" BackgroundColor="{Binding BackgroundColorHex}"
+                                                                           CellSize="5" RoundDots="{Binding RoundDots}" Invert="{Binding Invert}" Speed="{Binding Speed}" Ripple="False" />
+                                                </Border>
+                                                <StackPanel Grid.Column="1" Margin="10,0,0,0">
+                                                    <DockPanel>
+                                                        <Button DockPanel.Dock="Right" Style="{StaticResource CardActionButtonStyle}" Padding="8,3" Command="{Binding PickSourceCommand}">
+                                                            <StackPanel Orientation="Horizontal">
+                                                                <controls:Icon Kind="image" Size="12" Margin="0,0,5,0" />
+                                                                <TextBlock Text="Escolher" FontSize="10" />
+                                                            </StackPanel>
+                                                        </Button>
+                                                        <TextBlock Text="{Binding SourceName}" FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                                    </DockPanel>
+                                                    <Grid Margin="0,6,0,0">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="Auto" />
+                                                            <ColumnDefinition Width="*" />
+                                                        </Grid.ColumnDefinitions>
+                                                        <Grid.RowDefinitions>
+                                                            <RowDefinition Height="Auto" />
+                                                            <RowDefinition Height="Auto" />
+                                                        </Grid.RowDefinitions>
+                                                        <TextBlock Text="Grade" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                                        <Slider Grid.Column="1" Minimum="5" Maximum="20" Value="{Binding CellSize}" IsSnapToTickEnabled="True" TickFrequency="1" />
+                                                        <TextBlock Grid.Row="1" Text="Velocidade" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                                        <Slider Grid.Row="1" Grid.Column="1" Minimum="0.25" Maximum="3" Value="{Binding Speed}" />
+                                                    </Grid>
+                                                </StackPanel>
+                                            </Grid>
+
+                                            <WrapPanel Margin="0,8,0,0">
+                                                <CheckBox Style="{StaticResource ModernToggleSwitchStyle}" IsChecked="{Binding RoundDots}" Margin="0,0,12,4">
+                                                    <TextBlock Text="Redondo" FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                                </CheckBox>
+                                                <CheckBox Style="{StaticResource ModernToggleSwitchStyle}" IsChecked="{Binding Invert}" Margin="0,0,12,4">
+                                                    <TextBlock Text="Inverter" FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                                </CheckBox>
+                                                <CheckBox Style="{StaticResource ModernToggleSwitchStyle}" IsChecked="{Binding Ripple}" Margin="0,0,0,4">
+                                                    <TextBlock Text="Ondulação" FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                                </CheckBox>
+                                            </WrapPanel>
+
+                                            <Grid Margin="0,4,0,0">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBox Text="{Binding DotColorHex, UpdateSourceTrigger=LostFocus, TargetNullValue=''}" ToolTip="Cor dos pontos (#RRGGBB; vazio = destaque do tema)"
+                                                         FontSize="10" Padding="6,3" Margin="0,0,4,0" Background="{DynamicResource SurfaceSunkenBrush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource StrokeBrush}" />
+                                                <TextBox Grid.Column="1" Text="{Binding BackgroundColorHex, UpdateSourceTrigger=LostFocus, TargetNullValue=''}" ToolTip="Cor do fundo (#RRGGBB; vazio = superfície do tema)"
+                                                         FontSize="10" Padding="6,3" Margin="0,0,4,0" Background="{DynamicResource SurfaceSunkenBrush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource StrokeBrush}" />
+                                                <Button Grid.Column="2" Style="{StaticResource CardActionButtonStyle}" Padding="8,3" Command="{Binding UseThemeColorsCommand}" ToolTip="Usar as cores do tema">
+                                                    <controls:Icon Kind="palette" Size="12" />
+                                                </Button>
+                                            </Grid>
+                                        </StackPanel>
                                     </Border>
 
                                     <!-- CARD 8: POMODORO & FOCO -->

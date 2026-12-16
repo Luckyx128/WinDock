@@ -26,7 +26,7 @@ namespace WinDock.Snapshots;
 /// </summary>
 public static class SnapshotRenderer
 {
-    public static void Run(string outputDir, bool widgetEditMode, string? themeId = null, string? accentHex = null)
+    public static void Run(string outputDir, bool widgetEditMode, string? themeId = null, string? accentHex = null, string? halftoneSource = null)
     {
         Directory.CreateDirectory(outputDir);
         try
@@ -55,6 +55,9 @@ public static class SnapshotRenderer
                 var color = (Color)System.Windows.Media.ColorConverter.ConvertFromString(accentHex);
                 vm.CurrentAccent = vm.AvailableAccents.FirstOrDefault(a => a.Color == color) ?? vm.CurrentAccent;
             }
+
+            vm.Halftone.IsVisible = true; // in memory only
+            if (!string.IsNullOrWhiteSpace(halftoneSource)) vm.Halftone.SourcePath = halftoneSource;
 
             Pump(2500); // let telemetry, weather and Steam posters arrive
 
@@ -86,6 +89,8 @@ public static class SnapshotRenderer
             vm.IsDesktopWidgetEditMode = widgetEditMode;
             widgetsHost.Close();
 
+            RenderHalftone(outputDir, vm.Halftone.SourcePath);
+
             // Dock strip: the TaskbarWindow is constructed but never shown, so no AppBar is registered.
             var dock = new TaskbarWindow(vm, new AppBarService(), widgets);
             var dockHost = HostOffscreen(dock, SystemParameters.PrimaryScreenWidth, vm.BarHeightDip);
@@ -104,6 +109,45 @@ public static class SnapshotRenderer
         {
             Environment.Exit(0);
         }
+    }
+
+    /// <summary>
+    /// Halftone effect frames (halftone-00..23.png, ~15 fps) and a CPU measurement: process CPU over 5s with the
+    /// animation running minus 5s with it hidden, as a share of one core (halftone-cpu.txt).
+    /// </summary>
+    private static void RenderHalftone(string outputDir, string? source)
+    {
+        var view = new Controls.HalftoneView { Width = 300, Height = 300, Source = source, CellSize = 9, Ripple = true };
+        var host = new Window
+        {
+            WindowStyle = WindowStyle.None, ShowInTaskbar = false, ShowActivated = false,
+            Left = -32000, Top = -32000, Width = 300, Height = 300, Content = view,
+        };
+        host.Show();
+        Pump(1000);
+        for (int i = 0; i < 24; i++)
+        {
+            Pump(66);
+            Save(view, Path.Combine(outputDir, $"halftone-{i:00}.png"), null);
+        }
+
+        var proc = System.Diagnostics.Process.GetCurrentProcess();
+        double Measure(int ms)
+        {
+            proc.Refresh();
+            var before = proc.TotalProcessorTime;
+            Pump(ms);
+            proc.Refresh();
+            return (proc.TotalProcessorTime - before).TotalMilliseconds / ms * 100.0;
+        }
+        double running = Measure(5000);
+        bool animating = view.IsAnimating;
+        view.Visibility = Visibility.Collapsed;
+        Pump(300);
+        double idle = Measure(5000);
+        File.WriteAllText(Path.Combine(outputDir, "halftone-cpu.txt"),
+            $"animating={animating} running={running:F1}% idle={idle:F1}% halftone≈{running - idle:F1}% of one core (cores={Environment.ProcessorCount})");
+        host.Close();
     }
 
     /// <summary>Moves a window's content (with its resources and inherited text settings) into an off-screen host.</summary>

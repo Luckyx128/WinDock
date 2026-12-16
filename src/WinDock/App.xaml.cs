@@ -62,7 +62,7 @@ public partial class App : System.Windows.Application
                 int i = Array.IndexOf(e.Args, name);
                 return i >= 0 && i + 1 < e.Args.Length ? e.Args[i + 1] : null;
             }
-            Snapshots.SnapshotRenderer.Run(e.Args[snapshotArg + 1], e.Args.Contains("--edit-mode"), ArgAfter("--theme"), ArgAfter("--accent"));
+            Snapshots.SnapshotRenderer.Run(e.Args[snapshotArg + 1], e.Args.Contains("--edit-mode"), ArgAfter("--theme"), ArgAfter("--accent"), ArgAfter("--halftone"));
             return;
         }
 

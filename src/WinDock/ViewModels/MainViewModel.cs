@@ -672,6 +672,18 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     private bool _showDesktopAiWidget = true;
     private bool _showDesktopCalendarWidget = true;
     private bool _showDesktopWeatherWidget = true;
+    private HalftoneWidgetViewModel? _halftone;
+    public HalftoneWidgetViewModel Halftone => _halftone ??= CreateHalftone();
+
+    private HalftoneWidgetViewModel CreateHalftone()
+    {
+        var vm = new HalftoneWidgetViewModel(SaveAllCustomizationsToDisk);
+        vm.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName is nameof(HalftoneWidgetViewModel.IsVisible) or "") OnPropertyChanged(nameof(DesktopActiveWidgetsCount));
+        };
+        return vm;
+    }
     private bool _showDesktopPomodoroWidget = true;
     private double _desktopWidgetsWidthDip = 380.0;
     private bool _isDesktopWidgetEditMode = false;
@@ -840,8 +852,9 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         (ShowDesktopAiWidget ? 1 : 0) +
         (ShowDesktopCalendarWidget ? 1 : 0) +
         (ShowDesktopWeatherWidget ? 1 : 0) +
-        (ShowDesktopPomodoroWidget ? 1 : 0);
-    public int DesktopTotalWidgetsCount => 8;
+        (ShowDesktopPomodoroWidget ? 1 : 0) +
+        (Halftone.IsVisible ? 1 : 0);
+    public int DesktopTotalWidgetsCount => 9;
 
     public ICommand SetWidgetFilterCommand { get; }
     public ObservableCollection<ThemePreset> AvailableThemes { get; } = new();
@@ -1833,6 +1846,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             _desktopCalendarWidth = settings.DesktopCalendarWidth > 0 ? settings.DesktopCalendarWidth : 380.0;
             OnPropertyChanged(nameof(DesktopCalendarWidth));
 
+            Halftone.Load(settings.Halftone);
             _showDesktopWeatherWidget = settings.ShowDesktopWeatherWidget;
             OnPropertyChanged(nameof(ShowDesktopWeatherWidget));
             _desktopWeatherX = settings.DesktopWeatherX;
@@ -1985,6 +1999,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             settings.DesktopCalendarWidth = DesktopCalendarWidth;
 
             settings.ShowDesktopWeatherWidget = ShowDesktopWeatherWidget;
+            settings.Halftone = Halftone.Snapshot();
             settings.DesktopWeatherX = DesktopWeatherX;
             settings.DesktopWeatherY = DesktopWeatherY;
             settings.DesktopWeatherWidth = DesktopWeatherWidth;

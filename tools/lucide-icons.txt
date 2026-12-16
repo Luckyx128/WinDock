@@ -11,3 +11,4 @@ trash folder folder-open globe palette swatch-book star heart
 info circle-check circle-x circle-exclamation-point lock power log-out
 search eye eye-off list ellipsis ellipsis-vertical menu funnel type square-pen pencil copy clipboard
 rocket ethernet-port battery battery-medium battery-charging puzzle store package gift crown target compass map-pin house shield
+ square circle contrast waves-horizontal

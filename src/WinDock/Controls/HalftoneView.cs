@@ -1,0 +1,439 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Runtime.InteropServices;
+using System.Windows;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Threading;
+using Brush = System.Windows.Media.Brush;
+using Brushes = System.Windows.Media.Brushes;
+using Color = System.Windows.Media.Color;
+using Point = System.Windows.Point;
+using Size = System.Windows.Size;
+
+namespace WinDock.Controls;
+
+/// <summary>
+/// Animated halftone: the source (image, animated GIF, short video, or a built-in gradient) is sampled into a small
+/// luminance grid and drawn as one dot per cell whose size follows the darkness. Values ease toward each new frame so
+/// the dots "breathe"; a static source can get a soft ripple. All dots go into one frozen StreamGeometry per frame.
+/// The clock runs at most ~30 fps and only while the control is visible, not paused by the host (fullscreen app) and
+/// not covered by another window; a static source without ripple is drawn once and the clock stops.
+/// </summary>
+public sealed class HalftoneView : FrameworkElement
+{
+    public static readonly DependencyProperty SourceProperty = Reg(nameof(Source), typeof(string), null, reload: true);
+    public static readonly DependencyProperty DotBrushProperty = Reg(nameof(DotBrush), typeof(Brush), Brushes.White);
+    public static readonly DependencyProperty BackgroundBrushProperty = Reg(nameof(BackgroundBrush), typeof(Brush), Brushes.Black);
+    public static readonly DependencyProperty CellSizeProperty = Reg(nameof(CellSize), typeof(double), 9.0, reload: true);
+    public static readonly DependencyProperty RoundDotsProperty = Reg(nameof(RoundDots), typeof(bool), true);
+    public static readonly DependencyProperty InvertProperty = Reg(nameof(Invert), typeof(bool), false);
+    public static readonly DependencyProperty SpeedProperty = Reg(nameof(Speed), typeof(double), 1.0, retime: true);
+    public static readonly DependencyProperty RippleProperty = Reg(nameof(Ripple), typeof(bool), true, retime: true);
+    public static readonly DependencyProperty IsPausedProperty = Reg(nameof(IsPaused), typeof(bool), false, retime: true);
+
+    /// <summary>Custom dot color (#RRGGBB); null/invalid = theme accent (AccentColorBrush).</summary>
+    public static readonly DependencyProperty DotColorProperty = DependencyProperty.Register(nameof(DotColor), typeof(string),
+        typeof(HalftoneView), new PropertyMetadata(null, (d, _) => ((HalftoneView)d).ApplyColors()));
+    /// <summary>Custom background color (#RRGGBB); null/invalid = theme surface (SurfaceBrush).</summary>
+    public static readonly DependencyProperty BackgroundColorProperty = DependencyProperty.Register(nameof(BackgroundColor), typeof(string),
+        typeof(HalftoneView), new PropertyMetadata(null, (d, _) => ((HalftoneView)d).ApplyColors()));
+    public string? DotColor { get => (string?)GetValue(DotColorProperty); set => SetValue(DotColorProperty, value); }
+    public string? BackgroundColor { get => (string?)GetValue(BackgroundColorProperty); set => SetValue(BackgroundColorProperty, value); }
+
+    private void ApplyColors()
+    {
+        Apply(DotBrushProperty, DotColor, "AccentColorBrush");
+        Apply(BackgroundBrushProperty, BackgroundColor, "SurfaceBrush");
+
+        void Apply(DependencyProperty dp, string? hex, string themeKey)
+        {
+            try
+            {
+                if (!string.IsNullOrWhiteSpace(hex))
+                {
+                    var brush = new SolidColorBrush((Color)System.Windows.Media.ColorConverter.ConvertFromString(hex));
+                    brush.Freeze();
+                    SetValue(dp, brush);
+                    return;
+                }
+            }
+            catch { }
+            SetResourceReference(dp, themeKey);
+        }
+    }
+
+    public string? Source { get => (string?)GetValue(SourceProperty); set => SetValue(SourceProperty, value); }
+    public Brush DotBrush { get => (Brush)GetValue(DotBrushProperty); set => SetValue(DotBrushProperty, value); }
+    public Brush BackgroundBrush { get => (Brush)GetValue(BackgroundBrushProperty); set => SetValue(BackgroundBrushProperty, value); }
+    public double CellSize { get => (double)GetValue(CellSizeProperty); set => SetValue(CellSizeProperty, value); }
+    public bool RoundDots { get => (bool)GetValue(RoundDotsProperty); set => SetValue(RoundDotsProperty, value); }
+    public bool Invert { get => (bool)GetValue(InvertProperty); set => SetValue(InvertProperty, value); }
+    public double Speed { get => (double)GetValue(SpeedProperty); set => SetValue(SpeedProperty, value); }
+    public bool Ripple { get => (bool)GetValue(RippleProperty); set => SetValue(RippleProperty, value); }
+    /// <summary>Host pause (e.g. a fullscreen game/app is active).</summary>
+    public bool IsPaused { get => (bool)GetValue(IsPausedProperty); set => SetValue(IsPausedProperty, value); }
+
+    private static DependencyProperty Reg(string name, Type type, object? def, bool reload = false, bool retime = false) =>
+        DependencyProperty.Register(name, type, typeof(HalftoneView), new FrameworkPropertyMetadata(def,
+            FrameworkPropertyMetadataOptions.AffectsRender,
+            (d, _) =>
+            {
+                var v = (HalftoneView)d;
+                if (reload) v.Reload();
+                else if (retime) v.UpdateClock();
+            }));
+
+    private readonly DispatcherTimer _frameTimer = new(DispatcherPriority.Render) { Interval = TimeSpan.FromMilliseconds(33) };
+    private readonly DispatcherTimer _coverTimer = new(DispatcherPriority.Background) { Interval = TimeSpan.FromSeconds(1) };
+    private readonly Stopwatch _clock = Stopwatch.StartNew();
+
+    private int _cols, _rows;
+    private float[] _shown = Array.Empty<float>();
+    private float[] _target = Array.Empty<float>();
+
+    // Sources
+    private ImageSource? _still;                       // image or built-in gradient (null = gradient)
+    private List<(float[] grid, double delayMs)>? _gif;  // pre-sampled GIF frames
+    private List<BitmapSource>? _gifFrames;
+    private List<double>? _gifDelays;
+    private MediaPlayer? _video;
+    private double _gifElapsed;
+    private int _gifIndex;
+    private double _lastTick;
+    private bool _covered;
+
+    public HalftoneView()
+    {
+        SnapsToDevicePixels = true;
+        ApplyColors();
+        _frameTimer.Tick += (_, _) => Tick();
+        _coverTimer.Tick += (_, _) => CheckCovered();
+        IsVisibleChanged += (_, _) => UpdateClock();
+        Loaded += (_, _) => { Reload(); _coverTimer.Start(); };
+        Unloaded += (_, _) => { _frameTimer.Stop(); _coverTimer.Stop(); CloseVideo(); };
+        SizeChanged += (_, _) => Reload();
+    }
+
+    /// <summary>True while the animation clock is running (diagnostics / snapshot).</summary>
+    public bool IsAnimating => _frameTimer.IsEnabled;
+
+    private bool IsStatic => _video == null && _gifFrames == null;
+
+    private void Reload()
+    {
+        if (!IsLoaded) return;
+        CloseVideo();
+        _still = null; _gif = null; _gifFrames = null; _gifDelays = null; _gifIndex = 0; _gifElapsed = 0;
+
+        double cell = Math.Max(4, CellSize);
+        _cols = Math.Max(1, (int)(ActualWidth / cell));
+        _rows = Math.Max(1, (int)(ActualHeight / cell));
+        _target = new float[_cols * _rows];
+        _shown = new float[_cols * _rows];
+
+        string? path = Source;
+        try
+        {
+            if (!string.IsNullOrEmpty(path) && File.Exists(path))
+            {
+                string ext = Path.GetExtension(path).ToLowerInvariant();
+                if (ext == ".gif") LoadGif(path);
+                else if (ext is ".mp4" or ".wmv" or ".mov" or ".avi") LoadVideo(path);
+                else _still = LoadImage(path);
+            }
+        }
+        catch
+        {
+            _still = null; _gifFrames = null; CloseVideo();
+        }
+
+        if (_gif != null) Array.Copy(_gif[0].grid, _target, _target.Length);
+        else if (_video == null) SampleStill();
+        Array.Copy(_target, _shown, _shown.Length);
+        _lastTick = _clock.Elapsed.TotalMilliseconds;
+        UpdateClock();
+        InvalidateVisual();
+    }
+
+    private static BitmapSource LoadImage(string path)
+    {
+        var bmp = new BitmapImage();
+        bmp.BeginInit();
+        bmp.CacheOption = BitmapCacheOption.OnLoad;
+        bmp.DecodePixelWidth = 256;
+        bmp.UriSource = new Uri(path);
+        bmp.EndInit();
+        bmp.Freeze();
+        return bmp;
+    }
+
+    private void LoadGif(string path)
+    {
+        var decoder = new GifBitmapDecoder(new Uri(path), BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnLoad);
+        int w = decoder.Frames[0].PixelWidth, h = decoder.Frames[0].PixelHeight;
+        if (decoder.Metadata is BitmapMetadata md)
+        {
+            try
+            {
+                if (md.GetQuery("/logscrdesc/Width") is ushort lw) w = lw;
+                if (md.GetQuery("/logscrdesc/Height") is ushort lh) h = lh;
+            }
+            catch { }
+        }
+
+        // Composite frames cumulatively (frames are often partial updates at an offset).
+        var canvas = new RenderTargetBitmap(w, h, 96, 96, PixelFormats.Pbgra32);
+        _gif = new List<(float[], double)>();
+        foreach (var frame in decoder.Frames)
+        {
+            if (_gif.Count >= 300) break;
+            double left = 0, top = 0, delay = 100;
+            if (frame.Metadata is BitmapMetadata fm)
+            {
+                try
+                {
+                    if (fm.GetQuery("/imgdesc/Left") is ushort l) left = l;
+                    if (fm.GetQuery("/imgdesc/Top") is ushort t) top = t;
+                    if (fm.GetQuery("/grctlext/Delay") is ushort d) delay = Math.Max(20, d * 10);
+                }
+                catch { }
+            }
+            var dv = new DrawingVisual();
+            using (var dc = dv.RenderOpen()) dc.DrawImage(frame, new Rect(left, top, frame.PixelWidth, frame.PixelHeight));
+            canvas.Render(dv);
+            var snapshot = new FormatConvertedBitmap(canvas, PixelFormats.Pbgra32, null, 0);
+            _gif.Add((Sample(snapshot, w, h), delay));
+        }
+        _gifFrames = new List<BitmapSource>(); // marker: animated source
+        _gifDelays = new List<double>();
+        foreach (var f in _gif) _gifDelays.Add(f.delayMs);
+    }
+
+    private void LoadVideo(string path)
+    {
+        _video = new MediaPlayer { IsMuted = true, ScrubbingEnabled = false };
+        _video.MediaEnded += (_, _) => { if (_video != null) { _video.Position = TimeSpan.Zero; _video.Play(); } };
+        _video.Open(new Uri(path));
+        _video.SpeedRatio = Math.Clamp(Speed, 0.25, 3);
+        _video.Play();
+    }
+
+    private void CloseVideo()
+    {
+        if (_video == null) return;
+        _video.Stop();
+        _video.Close();
+        _video = null;
+    }
+
+    private void SampleStill()
+    {
+        if (_still != null)
+        {
+            Array.Copy(Sample(_still, _still.Width, _still.Height), _target, _target.Length);
+            return;
+        }
+        // Built-in source: a soft lit sphere (light upper-left, dark lower-right), so the default widget has depth.
+        for (int y = 0; y < _rows; y++)
+        {
+            for (int x = 0; x < _cols; x++)
+            {
+                double nx = (x + 0.5) / _cols - 0.5, ny = (y + 0.5) / _rows - 0.5;
+                double d = Math.Sqrt(nx * nx + ny * ny) * 2.1;
+                double light = Math.Clamp(1 - d, 0, 1);
+                double shade = Math.Clamp(0.5 + (nx + ny) * 0.9, 0, 1);
+                _target[y * _cols + x] = (float)Math.Clamp(1 - light * (1 - shade * 0.85), 0, 1);
+            }
+        }
+    }
+
+    /// <summary>Scales the source to the grid (UniformToFill) and returns per-cell luminance 0 (dark) … 1 (light).</summary>
+    private float[] Sample(object source, double srcW, double srcH)
+    {
+        var rtb = new RenderTargetBitmap(_cols, _rows, 96, 96, PixelFormats.Pbgra32);
+        var dv = new DrawingVisual();
+        using (var dc = dv.RenderOpen())
+        {
+            double scale = Math.Max(_cols / Math.Max(1, srcW), _rows / Math.Max(1, srcH));
+            double w = srcW * scale, h = srcH * scale;
+            dc.DrawRectangle(Brushes.White, null, new Rect(0, 0, _cols, _rows));
+            if (source is Drawing drawing) dc.DrawDrawing(drawing);
+            else if (source is ImageSource image) dc.DrawImage(image, new Rect((_cols - w) / 2, (_rows - h) / 2, w, h));
+        }
+        rtb.Render(dv);
+        return Luminance(rtb);
+    }
+
+    private float[] Luminance(BitmapSource bmp)
+    {
+        var px = new byte[_cols * _rows * 4];
+        bmp.CopyPixels(px, _cols * 4, 0);
+        var result = new float[_cols * _rows];
+        for (int i = 0; i < result.Length; i++)
+        {
+            int o = i * 4;
+            result[i] = (0.0722f * px[o] + 0.7152f * px[o + 1] + 0.2126f * px[o + 2]) / 255f;
+        }
+
+        // Auto-levels: stretch the frame's range to 0..1 so pale or low-contrast sources still read as halftone.
+        float min = 1, max = 0;
+        foreach (float v in result) { if (v < min) min = v; if (v > max) max = v; }
+        if (max - min > 0.04f)
+        {
+            float k = 1f / (max - min);
+            for (int i = 0; i < result.Length; i++) result[i] = (result[i] - min) * k;
+        }
+        return result;
+    }
+
+    private void SampleVideo()
+    {
+        if (_video == null || _video.NaturalVideoWidth == 0) return;
+        double w = _video.NaturalVideoWidth, h = _video.NaturalVideoHeight;
+        double scale = Math.Max(_cols / w, _rows / h);
+        var drawing = new VideoDrawing
+        {
+            Player = _video,
+            Rect = new Rect((_cols - w * scale) / 2, (_rows - h * scale) / 2, w * scale, h * scale),
+        };
+        Array.Copy(Sample(drawing, _cols, _rows), _target, _target.Length);
+    }
+
+    private void UpdateClock()
+    {
+        bool run = IsLoaded && IsVisible && !IsPaused && !_covered && (!IsStatic || Ripple);
+        // Moving sources at ~30 fps; the ripple on a still image is slow, 20 fps is enough.
+        _frameTimer.Interval = TimeSpan.FromMilliseconds(IsStatic ? 50 : 33);
+        if (run && !_frameTimer.IsEnabled) { _lastTick = _clock.Elapsed.TotalMilliseconds; _frameTimer.Start(); }
+        else if (!run && _frameTimer.IsEnabled) _frameTimer.Stop();
+
+        if (_video != null)
+        {
+            if (run) { _video.SpeedRatio = Math.Clamp(Speed, 0.25, 3); _video.Play(); }
+            else _video.Pause();
+        }
+        if (!run) InvalidateVisual();
+    }
+
+    private void Tick()
+    {
+        double now = _clock.Elapsed.TotalMilliseconds;
+        double dt = Math.Min(100, now - _lastTick);
+        _lastTick = now;
+
+        if (_gif != null && _gifDelays != null)
+        {
+            _gifElapsed += dt * Math.Clamp(Speed, 0.25, 3);
+            while (_gifElapsed >= _gifDelays[_gifIndex])
+            {
+                _gifElapsed -= _gifDelays[_gifIndex];
+                _gifIndex = (_gifIndex + 1) % _gif.Count;
+            }
+            Array.Copy(_gif[_gifIndex].grid, _target, _target.Length);
+        }
+        else if (_video != null)
+        {
+            SampleVideo();
+        }
+
+        // Ease toward the new frame: the dots "breathe" instead of popping.
+        for (int i = 0; i < _shown.Length; i++) _shown[i] += (_target[i] - _shown[i]) * 0.35f;
+        InvalidateVisual();
+    }
+
+    private void CheckCovered()
+    {
+        bool covered = false;
+        try
+        {
+            if (IsVisible && PresentationSource.FromVisual(this) != null)
+            {
+                IntPtr fg = GetForegroundWindow();
+                GetWindowThreadProcessId(fg, out uint pid);
+                if (fg != IntPtr.Zero && pid != (uint)Environment.ProcessId && !IsIconic(fg) && GetWindowRect(fg, out var r))
+                {
+                    var tl = PointToScreen(new Point(0, 0));
+                    var br = PointToScreen(new Point(ActualWidth, ActualHeight));
+                    covered = r.Left <= tl.X && r.Top <= tl.Y && r.Right >= br.X && r.Bottom >= br.Y && !IsDesktop(fg);
+                }
+            }
+        }
+        catch { covered = false; }
+
+        if (covered != _covered)
+        {
+            _covered = covered;
+            UpdateClock();
+        }
+    }
+
+    private static bool IsDesktop(IntPtr hwnd)
+    {
+        var sb = new System.Text.StringBuilder(64);
+        GetClassName(hwnd, sb, sb.Capacity);
+        string c = sb.ToString();
+        return c is "Progman" or "WorkerW" or "Shell_TrayWnd";
+    }
+
+    protected override void OnRender(DrawingContext dc)
+    {
+        var bounds = new Rect(0, 0, ActualWidth, ActualHeight);
+        dc.DrawRectangle(BackgroundBrush, null, bounds);
+        if (_cols == 0 || _shown.Length != _cols * _rows) return;
+
+        double cell = Math.Max(4, CellSize);
+        double ox = (ActualWidth - _cols * cell) / 2, oy = (ActualHeight - _rows * cell) / 2;
+        bool ripple = Ripple && IsStatic;
+        double t = _clock.Elapsed.TotalSeconds * Math.Clamp(Speed, 0.25, 3);
+        double cx = _cols / 2.0, cy = _rows / 2.0;
+        bool round = RoundDots, invert = Invert;
+
+        var geometry = new StreamGeometry { FillRule = FillRule.Nonzero };
+        using (var ctx = geometry.Open())
+        {
+            for (int y = 0; y < _rows; y++)
+            {
+                for (int x = 0; x < _cols; x++)
+                {
+                    double v = _shown[y * _cols + x];
+                    double f = invert ? v : 1 - v;
+                    if (ripple)
+                    {
+                        double d = Math.Sqrt((x - cx) * (x - cx) + (y - cy) * (y - cy));
+                        f += 0.16 * Math.Sin(d * 0.55 - t * 2.4);
+                    }
+                    f = Math.Clamp(f, 0, 1);
+                    double r = cell * 0.5 * Math.Sqrt(f) * 0.96;
+                    if (r < 0.35) continue;
+                    double px = ox + (x + 0.5) * cell, py = oy + (y + 0.5) * cell;
+                    if (round)
+                    {
+                        ctx.BeginFigure(new Point(px - r, py), true, true);
+                        ctx.ArcTo(new Point(px + r, py), new Size(r, r), 0, false, SweepDirection.Clockwise, false, false);
+                        ctx.ArcTo(new Point(px - r, py), new Size(r, r), 0, false, SweepDirection.Clockwise, false, false);
+                    }
+                    else
+                    {
+                        ctx.BeginFigure(new Point(px - r, py - r), true, true);
+                        ctx.LineTo(new Point(px + r, py - r), false, false);
+                        ctx.LineTo(new Point(px + r, py + r), false, false);
+                        ctx.LineTo(new Point(px - r, py + r), false, false);
+                    }
+                }
+            }
+        }
+        geometry.Freeze();
+        dc.DrawGeometry(DotBrush, null, geometry);
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct RECT { public int Left, Top, Right, Bottom; }
+    [DllImport("user32.dll")] private static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint pid);
+    [DllImport("user32.dll")] private static extern bool IsIconic(IntPtr hWnd);
+    [DllImport("user32.dll")] private static extern bool GetWindowRect(IntPtr hWnd, out RECT rect);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int GetClassName(IntPtr hWnd, System.Text.StringBuilder sb, int max);
+}
