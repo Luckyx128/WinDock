@@ -1,0 +1,31 @@
+# WinDock: roadmap
+
+Fila de features aprovada pelo usuário em 15/12/2026. Faça os itens em ordem, um de cada vez. Ao terminar um item, marque-o como feito aqui, com o hash do commit.
+
+Regras para todos os itens:
+- Siga o AGENTS.md, os tokens de design e os ícones Lucide. Confira o visual com `--render-snapshots`.
+- Faça commits pequenos, sem push, terminando com `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
+- Aplique na dock em uso só se não houver jogo em tela cheia. Se houver, espere e avise.
+- O usuário tem um limite de uso: seja econômico e não faça explorações longas.
+- Ao fim de cada item, reporte com `maestri ask "Claude Code @ Lookin" "<resumo curto em português + print>"` e siga para o próximo.
+- Se um item exigir uma dependência pesada, um serviço externo ou uma decisão de gosto importante, pergunte antes por esse mesmo canal.
+
+## Fila
+
+1. [ ] **Prateleira (shelf), como o Yoink/Dropover do Mac.** É uma área temporária onde se solta arquivos, textos ou imagens arrastados de qualquer janela e de onde se arrasta de volta para qualquer outra tela ou app. Ela aparece como um painel flutuante quando um arraste chega perto da borda ou da dock, e também como um item fixo na dock. Os itens ficam guardados até serem retirados: arrastar para fora move ou copia, e há botões para limpar e para abrir no Explorador. Funciona com vários monitores.
+2. [ ] **Soltar arquivo num ícone da dock:** soltar no Chrome abre o arquivo nele; soltar numa pasta move o arquivo (com Ctrl, copia). Mostre um destaque no ícone durante o arraste.
+3. [ ] **Modo jogo automático:** com um app em tela cheia exclusiva ou sem borda (jogo), pausa as animações, os widgets e as consultas em segundo plano, e esconde as notificações da dock. Tudo volta ao sair do jogo. Opção nas Configurações.
+4. [ ] **Pilhas de pastas:** um clique em Downloads (ou em outra pasta fixada) abre um leque ou uma grade com os arquivos recentes. Dá para arrastar os arquivos para fora e há o botão "Abrir no Explorador".
+5. [ ] **Prévia ao passar o mouse com ações de mídia:** controles de tocar, pausar e avançar, pelo GlobalSystemMediaTransportControls, para apps com mídia (Spotify, navegador com YouTube). No Discord, um botão de mutar, se houver um jeito confiável.
+6. [ ] **Widget do Maestri e avisos de agente:** primeiro descubra se há uma forma estável de ler o estado dos agentes (o CLI `maestri`, arquivos locais em `~/.maestri`). Se houver, crie um widget com os agentes trabalhando, aguardando ou terminados, e um selo no ícone do Maestri quando algum precisar de resposta. Se não houver, registre aqui e pule o item.
+7. [ ] **Visualizador de música:** um widget e/ou um efeito no meio-tom que pulsa com o áudio do sistema (captura de loopback via WASAPI). Precisa ser leve e pausar no silêncio.
+8. [ ] **Modo ASCII no widget decorativo:** a imagem desenhada com caracteres, como alternativa aos pontos.
+9. [ ] **Tema automático:** a cor de destaque segue a cor dominante do papel de parede (opcional) e há troca de dia e de noite.
+10. [ ] **Animações:** os ícones quicam ao abrir um app, há transição suave ao reordenar e ao fixar ou desafixar. Respeite a opção do Windows de reduzir animações.
+11. [ ] **Busca rápida:** um atalho global abre uma barra que busca apps, arquivos recentes e opções das Configurações.
+12. [ ] **Biblioteca de jogos unificada:** Xbox e Epic além da Steam, na vitrine.
+13. [ ] **Widget de desempenho em jogo:** temperatura e uso de GPU e CPU (e FPS, se houver um caminho viável sem driver extra). Investigue antes e pergunte sobre as dependências.
+14. [ ] **Bastidores:** um projeto de testes básico para os serviços (ícones, uso de IA, meio-tom), um instalador ou script de publicação e a atualização automática a partir das releases do GitHub (pergunte antes de criar releases).
+
+## Ideias novas
+(O orquestrador acrescenta ideias aqui.)
