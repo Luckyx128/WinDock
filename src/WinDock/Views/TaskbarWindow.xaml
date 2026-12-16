@@ -2471,7 +2471,7 @@
                                     Width="36" Height="34">
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
                                     <controls:Icon Kind="sparkles" Size="13" Foreground="{DynamicResource AccentPurpleBrush}" VerticalAlignment="Center" />
-                                    <TextBlock Text="{Binding DataContext.TotalAiInteractionsToday, RelativeSource={RelativeSource AncestorType=Window}}"
+                                    <TextBlock Text="{Binding DataContext.AiDockShortText, RelativeSource={RelativeSource AncestorType=Window}}"
                                                FontSize="9.5" FontWeight="SemiBold"
                                                Margin="2.5,0,0,0"
                                                Foreground="{DynamicResource TextPrimaryBrush}"
@@ -2488,10 +2488,8 @@
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
                                     <controls:Icon Kind="sparkles" Size="14" Foreground="{DynamicResource AccentPurpleBrush}" Margin="0,0,5,0" VerticalAlignment="Center" />
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                        <TextBlock Text="IA: " FontSize="9" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
-                                        <TextBlock Text="{Binding DataContext.TotalAiInteractionsToday, RelativeSource={RelativeSource AncestorType=Window}}"
+                                        <TextBlock Text="{Binding DataContext.AiDockShortText, RelativeSource={RelativeSource AncestorType=Window}}"
                                                    FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
-                                        <TextBlock Text=" req" FontSize="8.5" Foreground="{DynamicResource TextSecondaryBrush}" />
                                     </StackPanel>
                                 </StackPanel>
                             </Button>
@@ -2505,10 +2503,8 @@
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
                                     <controls:Icon Kind="sparkles" Size="16" Foreground="{DynamicResource AccentPurpleBrush}" Margin="0,0,6,0" VerticalAlignment="Center" />
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                        <TextBlock Text="IA Total: " FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
-                                        <TextBlock Text="{Binding DataContext.TotalAiInteractionsToday, RelativeSource={RelativeSource AncestorType=Window}}"
+                                        <TextBlock Text="{Binding DataContext.AiDockLongText, RelativeSource={RelativeSource AncestorType=Window}}"
                                                    FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
-                                        <TextBlock Text=" reqs" FontSize="8.5" Foreground="{DynamicResource TextSecondaryBrush}" />
                                     </StackPanel>
                                 </StackPanel>
                             </Button>

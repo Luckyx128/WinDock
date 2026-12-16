@@ -202,15 +202,67 @@ public sealed class SteamStatus
 public sealed class AiProviderUsage
 {
     public string ProviderName { get; init; } = string.Empty;
-    public int SessionsToday { get; init; }
-    public int InteractionsToday { get; init; }
-    public long StorageKb { get; init; }
+    /// <summary>Lucide icon name.</summary>
+    public string IconKind { get; init; } = "sparkles";
     public bool IsActiveNow { get; init; }
+    public int MessagesToday { get; init; }
+    public long TokensToday { get; init; }
+    public string TopModel { get; init; } = string.Empty;
+
+    /// <summary>Current usage window (Claude: 5h block; Codex: primary rate-limit window). 0..100.</summary>
+    public double WindowPercent { get; init; }
+    public string WindowLabel { get; init; } = string.Empty;
+    /// <summary>True when WindowPercent is our estimate (Claude), false when it is the provider's own number (Codex).</summary>
+    public bool WindowIsEstimate { get; init; }
+    public DateTime? WindowResetsAt { get; init; }
+    public bool HasWindow { get; init; }
+
+    /// <summary>Codex weekly window (secondary rate limit).</summary>
+    public bool HasSecondary { get; init; }
+    public double SecondaryPercent { get; init; }
+    public string SecondaryLabel { get; init; } = string.Empty;
+    public DateTime? SecondaryResetsAt { get; init; }
+
+    public string TokensTodayText => AiFormat.Tokens(TokensToday);
+    public string MessagesTodayText => MessagesToday == 1 ? "1 mensagem" : $"{MessagesToday:N0} mensagens";
+    public string WindowPercentText => (WindowIsEstimate ? "~" : string.Empty) + $"{WindowPercent:0}%";
+    public string WindowResetText => AiFormat.ResetsIn(WindowResetsAt);
+    public string SecondaryPercentText => $"{SecondaryPercent:0}%";
+    public string SecondaryResetText => AiFormat.ResetsIn(SecondaryResetsAt);
+    public string WindowHint => WindowIsEstimate
+        ? "Estimativa: consumo deste bloco de 5h comparado com o maior bloco já registrado (não é o limite oficial)."
+        : "Porcentagem informada pelo próprio provedor.";
+}
+
+public static class AiFormat
+{
+    private static readonly System.Globalization.CultureInfo PtBr = new("pt-BR");
+
+    public static string Tokens(long n) => n switch
+    {
+        >= 1_000_000_000 => (n / 1e9).ToString("0.0", PtBr) + " bi tokens",
+        >= 1_000_000 => (n / 1e6).ToString("0.0", PtBr) + " mi tokens",
+        >= 1_000 => (n / 1e3).ToString("0", PtBr) + " mil tokens",
+        _ => n + " tokens",
+    };
+
+    public static string ResetsIn(DateTime? at)
+    {
+        if (at == null) return string.Empty;
+        var left = at.Value - DateTime.Now;
+        if (left <= TimeSpan.Zero) return "renovado";
+        if (left.TotalDays >= 1) return $"renova em {(int)left.TotalDays}d {left.Hours}h";
+        return left.TotalHours >= 1 ? $"renova em {(int)left.TotalHours}h {left.Minutes:00}m" : $"renova em {left.Minutes}m";
+    }
 }
 
 public sealed class AiUsageSnapshot
 {
+    /// <summary>Messages (model replies) today, all providers.</summary>
     public int TotalInteractionsToday { get; init; }
+    /// <summary>Short text for the dock (e.g. "~42%" of the 5h window).</summary>
+    public string DockShortText { get; init; } = "–";
+    public string DockLongText { get; init; } = "IA inativa";
     public string ActiveModelSummary { get; init; } = "Inativo";
     public IReadOnlyList<AiProviderUsage> Providers { get; init; } = Array.Empty<AiProviderUsage>();
 }

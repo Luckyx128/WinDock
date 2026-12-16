@@ -2966,14 +2966,19 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             OnPropertyChanged(nameof(AiActiveModelSummary));
             OnPropertyChanged(nameof(AiBadgeText));
             OnPropertyChanged(nameof(HasAiProviders));
+            OnPropertyChanged(nameof(AiDockShortText));
+            OnPropertyChanged(nameof(AiDockLongText));
         }
     }
+
+    public string AiDockShortText => AiUsage.DockShortText;
+    public string AiDockLongText => AiUsage.DockLongText;
 
     public int TotalAiInteractionsToday => AiUsage.TotalInteractionsToday;
     public string AiActiveModelSummary => string.IsNullOrWhiteSpace(AiUsage.ActiveModelSummary)
         ? "Inativo"
         : AiUsage.ActiveModelSummary;
-    public string AiBadgeText => $"IA: {TotalAiInteractionsToday} reqs · {AiActiveModelSummary}";
+    public string AiBadgeText => $"{AiUsage.DockLongText} · {AiActiveModelSummary}";
     public bool HasAiProviders => AiProviders.Count > 0;
 
     public DiscordStatus DiscordStatus

@@ -868,110 +868,81 @@
                     PreviewMouseLeftButtonUp="WidgetCard_PreviewMouseLeftButtonUp"
                     ToolTip="Arraste para reposicionar no modo de edição">
                 <StackPanel>
-                    <Grid Margin="0,0,0,8">
+                    <!-- Header -->
+                    <Grid Margin="0,0,0,12">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <Border Width="7" Height="7" CornerRadius="3.5"
-                                    Background="{DynamicResource AccentPurpleBrush}"
-                                    Margin="0,0,6,0" />
-                            <TextBlock Text="USO DE IA LOCAL (HOJE)"
-                                       FontSize="9.5"
-                                       FontWeight="SemiBold"
-                                       Foreground="{DynamicResource TextSecondaryBrush}" />
+                            <controls:Icon Kind="sparkles" Size="14" Foreground="{DynamicResource AccentColorBrush}" Margin="0,0,6,0" VerticalAlignment="Center" />
+                            <TextBlock Text="USO DE IA" FontSize="{StaticResource FontSizeSmall}" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
                         </StackPanel>
-
-                        <Border Grid.Column="1"
-                                Background="{DynamicResource StrokeBrush}"
-                                CornerRadius="5"
-                                Padding="6,2">
-                            <TextBlock Text="{Binding AiActiveModelSummary}"
-                                       FontSize="9"
-                                       FontWeight="Medium"
-                                       Foreground="{DynamicResource AccentPurpleBrush}" />
-                        </Border>
+                        <TextBlock Grid.Column="1" Text="{Binding AiActiveModelSummary}" FontSize="{StaticResource FontSizeCaption}"
+                                   Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
                     </Grid>
 
-                    <!-- Total Interactions Counter -->
-                    <Border Background="{DynamicResource SurfaceRaisedBrush}"
-                            CornerRadius="8"
-                            Padding="10,6"
-                            Margin="0,0,0,8">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Text="Interações registradas hoje"
-                                       FontSize="11"
-                                       Foreground="{DynamicResource TextSecondaryBrush}"
-                                       VerticalAlignment="Center" />
-                            <TextBlock Grid.Column="1"
-                                       Text="{Binding TotalAiInteractionsToday}"
-                                       FontSize="15"
-                                       FontWeight="SemiBold"
-                                       Foreground="{DynamicResource TextPrimaryBrush}"
-                                       VerticalAlignment="Center" />
-                        </Grid>
-                    </Border>
-
-                    <!-- Per-Provider Breakdown -->
+                    <!-- One block per installed provider -->
                     <ItemsControl ItemsSource="{Binding AiProviders}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Border Background="{DynamicResource StrokeBrush}"
-                                        CornerRadius="6"
-                                        Padding="8,4"
-                                        Margin="0,0,0,4">
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
+                                <Border Background="{DynamicResource SurfaceRaisedBrush}" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1"
+                                        CornerRadius="{StaticResource RadiusLg}" Padding="12,10" Margin="0,0,0,8">
+                                    <StackPanel>
+                                        <!-- Name, active dot, top model -->
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <controls:Icon Kind="{Binding IconKind}" Size="15" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" Margin="0,0,7,0" />
+                                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding ProviderName}" FontSize="{StaticResource FontSizeTitle}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                                <Border Width="6" Height="6" CornerRadius="3" Background="{DynamicResource SuccessBrush}" Margin="7,1,0,0" VerticalAlignment="Center"
+                                                        ToolTip="Ativo agora" Visibility="{Binding IsActiveNow, Converter={StaticResource BoolToVis}}" />
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="2" Text="{Binding TopModel}" FontSize="{StaticResource FontSizeCaption}" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
+                                        </Grid>
 
-                                        <Border Grid.Column="0"
-                                                Width="6" Height="6"
-                                                CornerRadius="3"
-                                                VerticalAlignment="Center"
-                                                Margin="0,0,6,0">
-                                            <Border.Style>
-                                                <Style TargetType="Border">
-                                                    <Setter Property="Background" Value="{DynamicResource TextSecondaryBrush}" />
-                                                    <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding IsActiveNow}" Value="True">
-                                                            <Setter Property="Background" Value="{DynamicResource AccentGreenBrush}" />
-                                                        </DataTrigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </Border.Style>
-                                        </Border>
-
-                                        <StackPanel Grid.Column="1" Orientation="Vertical">
-                                            <TextBlock Text="{Binding ProviderName}"
-                                                       FontSize="11"
-                                                       FontWeight="Medium"
-                                                       Foreground="{DynamicResource TextPrimaryBrush}" />
-                                            <TextBlock FontSize="9"
-                                                       Foreground="{DynamicResource TextSecondaryBrush}">
-                                                <Run Text="{Binding SessionsToday, Mode=OneWay}" />
-                                                <Run Text=" sessões · " />
-                                                <Run Text="{Binding StorageKb, Mode=OneWay}" />
-                                                <Run Text=" KB" />
-                                            </TextBlock>
+                                        <!-- Current window -->
+                                        <StackPanel Margin="0,10,0,0" Visibility="{Binding HasWindow, Converter={StaticResource BoolToVis}}" ToolTip="{Binding WindowHint}">
+                                            <Grid Margin="0,0,0,5">
+                                                <TextBlock Text="{Binding WindowLabel}" FontSize="{StaticResource FontSizeSmall}" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                                <TextBlock HorizontalAlignment="Right" FontSize="{StaticResource FontSizeSmall}">
+                                                    <Run Text="{Binding WindowPercentText, Mode=OneWay}" Foreground="{DynamicResource TextPrimaryBrush}" FontWeight="SemiBold" />
+                                                    <Run Text="  " />
+                                                    <Run Text="{Binding WindowResetText, Mode=OneWay}" Foreground="{DynamicResource TextMutedBrush}" />
+                                                </TextBlock>
+                                            </Grid>
+                                            <ProgressBar Style="{StaticResource WidgetGaugeBarStyle}" Value="{Binding WindowPercent, Mode=OneWay}" Foreground="{DynamicResource AccentColorBrush}" />
+                                            <TextBlock Text="estimativa: bloco atual comparado ao maior bloco já registrado" FontSize="{StaticResource FontSizeCaption}"
+                                                       Foreground="{DynamicResource TextMutedBrush}" Margin="0,4,0,0"
+                                                       Visibility="{Binding WindowIsEstimate, Converter={StaticResource BoolToVis}}" />
                                         </StackPanel>
 
-                                        <TextBlock Grid.Column="2"
-                                                   VerticalAlignment="Center"
-                                                   FontSize="10.5"
-                                                   FontWeight="Medium"
-                                                   Foreground="{DynamicResource AccentCyanBrush}">
-                                            <Run Text="{Binding InteractionsToday, Mode=OneWay}" />
-                                            <Run Text=" reqs" />
+                                        <!-- Weekly window (Codex) -->
+                                        <StackPanel Margin="0,8,0,0" Visibility="{Binding HasSecondary, Converter={StaticResource BoolToVis}}">
+                                            <Grid Margin="0,0,0,5">
+                                                <TextBlock Text="{Binding SecondaryLabel}" FontSize="{StaticResource FontSizeSmall}" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                                <TextBlock HorizontalAlignment="Right" FontSize="{StaticResource FontSizeSmall}">
+                                                    <Run Text="{Binding SecondaryPercentText, Mode=OneWay}" Foreground="{DynamicResource TextPrimaryBrush}" FontWeight="SemiBold" />
+                                                    <Run Text="  " />
+                                                    <Run Text="{Binding SecondaryResetText, Mode=OneWay}" Foreground="{DynamicResource TextMutedBrush}" />
+                                                </TextBlock>
+                                            </Grid>
+                                            <ProgressBar Style="{StaticResource WidgetGaugeBarStyle}" Value="{Binding SecondaryPercent, Mode=OneWay}" Foreground="{DynamicResource AccentPurpleBrush}" />
+                                        </StackPanel>
+
+                                        <!-- Today -->
+                                        <TextBlock Margin="0,10,0,0" FontSize="{StaticResource FontSizeSmall}" Foreground="{DynamicResource TextSecondaryBrush}">
+                                            <Run Text="Hoje: " Foreground="{DynamicResource TextMutedBrush}" />
+                                            <Run Text="{Binding MessagesTodayText, Mode=OneWay}" />
+                                            <Run Text=" · " Foreground="{DynamicResource TextMutedBrush}" />
+                                            <Run Text="{Binding TokensTodayText, Mode=OneWay}" />
                                         </TextBlock>
-                                    </Grid>
+                                    </StackPanel>
                                 </Border>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
