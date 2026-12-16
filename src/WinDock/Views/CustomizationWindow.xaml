@@ -1746,7 +1746,7 @@
                         <controls:Icon Kind="{Binding IconKind}" Size="16" Foreground="{DynamicResource AccentCyanBrush}" Margin="0,0,8,0" VerticalAlignment="Center" />
                         <StackPanel VerticalAlignment="Center">
                             <TextBlock Text="{Binding Title}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
-                            <TextBlock Text="{Binding Description}" FontSize="9.5" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{Binding Description}" FontSize="9.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" MaxHeight="26" TextTrimming="CharacterEllipsis" />
                         </StackPanel>
                     </StackPanel>
 
@@ -1855,7 +1855,7 @@
                         <!-- Title & Description -->
                         <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,6,0">
                             <TextBlock Text="{Binding Title}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
-                            <TextBlock Text="{Binding Description}" FontSize="9" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{Binding Description}" FontSize="9" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" MaxHeight="25" TextTrimming="CharacterEllipsis" />
                         </StackPanel>
 
                         <!-- Toggle Switch -->
@@ -1883,6 +1883,7 @@
 
                         <!-- Size Selector -->
                         <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="Tamanho" FontSize="{StaticResource FontSizeCaption}" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" Margin="0,0,6,0" />
                             <Button Content="1x1" ToolTip="1x1 (40px) - Compacto" Command="{Binding SetSize1x1Command}" Padding="7,3" Margin="0,0,2,0">
                                 <Button.Style>
                                     <Style TargetType="Button" BasedOn="{StaticResource CardActionButtonStyle}">
@@ -2400,18 +2401,22 @@
                             <StackPanel MaxWidth="820" Margin="0,0,14,24">
                                 <Border Style="{StaticResource SettingsCardStyle}" Padding="12,10" Margin="0,0,0,8">
                                     <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                        </Grid.RowDefinitions>
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*" />
                                             <ColumnDefinition Width="Auto" />
                                             <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
-                                        <StackPanel Grid.Column="0">
-                                            <TextBlock Text="Widgets Modulares da Dock" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
-                                            <TextBlock Text="Alterne tamanhos (1x1, 1x2, 1x3), ordene os itens e visualize a prévia real e viva no mini-slot." FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                        <StackPanel Grid.Column="0" Grid.ColumnSpan="3" Margin="0,0,0,8">
+                                            <TextBlock Text="Widgets da dock" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                            <TextBlock Text="Ligue widgets, escolha o tamanho e a posição na dock." TextWrapping="Wrap" FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" />
                                         </StackPanel>
 
                                         <!-- VIEW MODE SWITCHER (GALERIA vs LISTA) -->
-                                        <Border Grid.Column="1" Background="{DynamicResource SurfaceRaisedBrush}" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1" CornerRadius="{StaticResource RadiusMd}" Padding="2" Margin="0,0,10,0" VerticalAlignment="Center">
+                                        <Border Grid.Row="1" Grid.Column="1" Background="{DynamicResource SurfaceRaisedBrush}" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1" CornerRadius="{StaticResource RadiusMd}" Padding="2" Margin="0,0,10,0" VerticalAlignment="Center">
                                             <StackPanel Orientation="Horizontal">
                                                 <!-- Galeria -->
                                                 <Button Command="{Binding SetDockWidgetsGalleryViewCommand}"
@@ -2460,15 +2465,15 @@
                                         </Border>
 
                                         <!-- ACTIVE BADGE -->
-                                        <Border Grid.Column="2" Background="{DynamicResource SurfaceRaisedBrush}" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1" CornerRadius="{StaticResource RadiusLg}" Padding="8,3" VerticalAlignment="Center">
+                                        <Border Grid.Row="1" Grid.Column="2" Margin="6,0,0,0" Background="{DynamicResource SurfaceRaisedBrush}" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1" CornerRadius="{StaticResource RadiusLg}" Padding="8,3" VerticalAlignment="Center">
                                             <TextBlock Text="{Binding ActiveWidgetsCount, StringFormat='{}{0} Ativos'}" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource AccentCyanBrush}" />
                                         </Border>
                                     </Grid>
                                 </Border>
 
-                                <!-- APP CATEGORY FILTER PILLS (SPRINT 11-A.2: REAL CLIENT ICONS & VECTORS - NO EMOJIS) -->
-                                <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1" CornerRadius="{StaticResource RadiusMd}" Padding="6,5" Margin="0,0,0,10">
-                                    <WrapPanel Orientation="Horizontal">
+                                <!-- Filtros: uma linha de chips sem caixa; rola na horizontal (roda do mouse) se não couber. -->
+                                <ScrollViewer HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled" Margin="0,0,0,4" PreviewMouseWheel="HorizontalChips_PreviewMouseWheel">
+                                    <StackPanel Orientation="Horizontal">
                                         <!-- TODOS -->
                                         <Button Command="{Binding SetWidgetFilterCommand}" CommandParameter="Todos" Margin="0,0,5,0" Padding="9,4">
                                             <Button.Style>
@@ -2619,18 +2624,24 @@
                                                 </Border>
                                             </StackPanel>
                                         </Button>
-                                    </WrapPanel>
-                                </Border>
+                                    </StackPanel>
+                                </ScrollViewer>
 
                                 <!-- MODO GALERIA DIRETA -->
                                 <ItemsControl ItemsSource="{Binding GroupedDockWidgets}"
                                               ItemTemplate="{StaticResource GalleryDockWidgetCardTemplate}"
                                               Visibility="{Binding IsDockWidgetsGalleryView, Converter={StaticResource BoolToVis}}">
+                                    <!-- Groups stack at full width; each group's cards form a 2-column grid. -->
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <UniformGrid Columns="2" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
                                     <ItemsControl.GroupStyle>
                                         <GroupStyle HeaderTemplate="{StaticResource DockWidgetGroupHeaderTemplate}">
                                             <GroupStyle.Panel>
                                                 <ItemsPanelTemplate>
-                                                    <UniformGrid Columns="2" />
+                                                    <StackPanel />
                                                 </ItemsPanelTemplate>
                                             </GroupStyle.Panel>
                                         </GroupStyle>
@@ -2744,6 +2755,7 @@
                                     </Grid>
                                 </Border>
 
+                                <!-- Cards share a row height; the preview row (*) takes the slack so no card has blank space at the bottom. -->
                                 <UniformGrid Columns="2">
                                     <!-- 1. TELEMETRIA DE HARDWARE -->
                                     <Border Background="{DynamicResource SurfaceRaisedBrush}"
@@ -2755,7 +2767,7 @@
                                         <Grid>
                                             <Grid.RowDefinitions>
                                                 <RowDefinition Height="Auto" />
-                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="*" />
                                             </Grid.RowDefinitions>
 
                                             <!-- Header -->
@@ -2780,7 +2792,7 @@
                                             </Grid>
 
                                             <!-- Miniature Stage (Concentric Rings + Stats) -->
-                                            <Border Grid.Row="1" Background="{DynamicResource SurfaceSunkenBrush}" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1" CornerRadius="{StaticResource RadiusMd}" Padding="8,6" Margin="0,8,0,0" Height="88">
+                                            <Border Grid.Row="1" Background="{DynamicResource SurfaceSunkenBrush}" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1" CornerRadius="{StaticResource RadiusMd}" Padding="8,6" Margin="0,8,0,0" MinHeight="88">
                                                 <Grid VerticalAlignment="Center">
                                                     <Grid.ColumnDefinitions>
                                                         <ColumnDefinition Width="Auto" />
@@ -2888,7 +2900,7 @@
                                         <Grid>
                                             <Grid.RowDefinitions>
                                                 <RowDefinition Height="Auto" />
-                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="*" />
                                             </Grid.RowDefinitions>
 
                                             <!-- Header -->
@@ -2913,7 +2925,7 @@
                                             </Grid>
 
                                             <!-- Miniature Stage -->
-                                            <Border Grid.Row="1" Background="{DynamicResource SurfaceSunkenBrush}" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1" CornerRadius="{StaticResource RadiusMd}" Padding="8,6" Margin="0,8,0,0" Height="88">
+                                            <Border Grid.Row="1" Background="{DynamicResource SurfaceSunkenBrush}" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1" CornerRadius="{StaticResource RadiusMd}" Padding="8,6" Margin="0,8,0,0" MinHeight="88">
                                                 <Grid VerticalAlignment="Center">
                                                     <Grid.RowDefinitions>
                                                         <RowDefinition Height="*" />
@@ -2970,7 +2982,7 @@
                                         <Grid>
                                             <Grid.RowDefinitions>
                                                 <RowDefinition Height="Auto" />
-                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="*" />
                                             </Grid.RowDefinitions>
 
                                             <!-- Header -->
@@ -2995,7 +3007,7 @@
                                             </Grid>
 
                                             <!-- Miniature Stage (2:3 Posters Strip) -->
-                                            <Border Grid.Row="1" Background="{DynamicResource SurfaceSunkenBrush}" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1" CornerRadius="{StaticResource RadiusMd}" Padding="6,6" Margin="0,8,0,0" Height="88">
+                                            <Border Grid.Row="1" Background="{DynamicResource SurfaceSunkenBrush}" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1" CornerRadius="{StaticResource RadiusMd}" Padding="6,6" Margin="0,8,0,0" MinHeight="88">
                                                 <Grid VerticalAlignment="Center">
                                                     <Grid.RowDefinitions>
                                                         <RowDefinition Height="Auto" />
@@ -3050,7 +3062,7 @@
                                         <Grid>
                                             <Grid.RowDefinitions>
                                                 <RowDefinition Height="Auto" />
-                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="*" />
                                             </Grid.RowDefinitions>
 
                                             <!-- Header -->
@@ -3075,7 +3087,7 @@
                                             </Grid>
 
                                             <!-- Miniature Stage -->
-                                            <Border Grid.Row="1" Background="{DynamicResource SurfaceSunkenBrush}" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1" CornerRadius="{StaticResource RadiusMd}" Padding="8,6" Margin="0,8,0,0" Height="88">
+                                            <Border Grid.Row="1" Background="{DynamicResource SurfaceSunkenBrush}" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1" CornerRadius="{StaticResource RadiusMd}" Padding="8,6" Margin="0,8,0,0" MinHeight="88">
                                                 <Grid VerticalAlignment="Center">
                                                     <Grid.RowDefinitions>
                                                         <RowDefinition Height="*" />
@@ -3132,7 +3144,7 @@
                                         <Grid>
                                             <Grid.RowDefinitions>
                                                 <RowDefinition Height="Auto" />
-                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="*" />
                                             </Grid.RowDefinitions>
 
                                             <!-- Header -->
@@ -3157,11 +3169,11 @@
                                             </Grid>
 
                                             <!-- Miniature Stage -->
-                                            <Border Grid.Row="1" Background="{DynamicResource SurfaceSunkenBrush}" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1" CornerRadius="{StaticResource RadiusMd}" Padding="8,6" Margin="0,8,0,0" Height="88">
+                                            <Border Grid.Row="1" Background="{DynamicResource SurfaceSunkenBrush}" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1" CornerRadius="{StaticResource RadiusMd}" Padding="8,6" Margin="0,8,0,0" MinHeight="88">
                                                 <Grid VerticalAlignment="Center">
                                                     <Grid.RowDefinitions>
                                                         <RowDefinition Height="Auto" />
-                                                        <RowDefinition Height="Auto" />
+                                                        <RowDefinition Height="*" />
                                                         <RowDefinition Height="Auto" />
                                                     </Grid.RowDefinitions>
                                                     <!-- Top Counter -->
@@ -3202,7 +3214,7 @@
                                         <Grid>
                                             <Grid.RowDefinitions>
                                                 <RowDefinition Height="Auto" />
-                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="*" />
                                             </Grid.RowDefinitions>
 
                                             <!-- Header -->
@@ -3227,7 +3239,7 @@
                                             </Grid>
 
                                             <!-- Miniature Stage -->
-                                            <Border Grid.Row="1" Background="{DynamicResource SurfaceSunkenBrush}" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1" CornerRadius="{StaticResource RadiusMd}" Padding="8,6" Margin="0,8,0,0" Height="88">
+                                            <Border Grid.Row="1" Background="{DynamicResource SurfaceSunkenBrush}" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1" CornerRadius="{StaticResource RadiusMd}" Padding="8,6" Margin="0,8,0,0" MinHeight="88">
                                                 <Grid VerticalAlignment="Center">
                                                     <Grid.ColumnDefinitions>
                                                         <ColumnDefinition Width="Auto" />
@@ -3275,7 +3287,7 @@
                                         <Grid>
                                             <Grid.RowDefinitions>
                                                 <RowDefinition Height="Auto" />
-                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="*" />
                                             </Grid.RowDefinitions>
 
                                             <!-- Header -->
@@ -3300,7 +3312,7 @@
                                             </Grid>
 
                                             <!-- Miniature Stage -->
-                                            <Border Grid.Row="1" Background="{DynamicResource SurfaceSunkenBrush}" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1" CornerRadius="{StaticResource RadiusMd}" Padding="8,6" Margin="0,8,0,0" Height="88">
+                                            <Border Grid.Row="1" Background="{DynamicResource SurfaceSunkenBrush}" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1" CornerRadius="{StaticResource RadiusMd}" Padding="8,6" Margin="0,8,0,0" MinHeight="88">
                                                 <Grid VerticalAlignment="Center">
                                                     <Grid.ColumnDefinitions>
                                                         <ColumnDefinition Width="Auto" />
@@ -3375,7 +3387,7 @@
                                                         </Grid.ColumnDefinitions>
                                                         <Grid.RowDefinitions>
                                                             <RowDefinition Height="Auto" />
-                                                            <RowDefinition Height="Auto" />
+                                                            <RowDefinition Height="*" />
                                                         </Grid.RowDefinitions>
                                                         <TextBlock Text="Grade" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
                                                         <Slider Grid.Column="1" Minimum="5" Maximum="20" Value="{Binding CellSize}" IsSnapToTickEnabled="True" TickFrequency="1" />
@@ -3424,7 +3436,7 @@
                                         <Grid>
                                             <Grid.RowDefinitions>
                                                 <RowDefinition Height="Auto" />
-                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="*" />
                                             </Grid.RowDefinitions>
                                             <!-- Header -->
                                             <Grid Grid.Row="0">
@@ -3448,7 +3460,7 @@
                                             </Grid>
 
                                             <!-- Miniature Stage -->
-                                            <Border Grid.Row="1" Background="{DynamicResource SurfaceSunkenBrush}" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1" CornerRadius="{StaticResource RadiusMd}" Padding="8,6" Margin="0,8,0,0" Height="88">
+                                            <Border Grid.Row="1" Background="{DynamicResource SurfaceSunkenBrush}" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1" CornerRadius="{StaticResource RadiusMd}" Padding="8,6" Margin="0,8,0,0" MinHeight="88">
                                                 <Grid VerticalAlignment="Center">
                                                     <Grid.ColumnDefinitions>
                                                         <ColumnDefinition Width="Auto" />

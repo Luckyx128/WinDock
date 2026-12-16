@@ -91,6 +91,16 @@ public partial class CustomizationWindow : Window
         }
     }
 
+    // Horizontal chip rows scroll with the mouse wheel (AGENTS.md §5).
+    private void HorizontalChips_PreviewMouseWheel(object sender, System.Windows.Input.MouseWheelEventArgs e)
+    {
+        if (sender is ScrollViewer scroller && scroller.ScrollableWidth > 0)
+        {
+            scroller.ScrollToHorizontalOffset(scroller.HorizontalOffset - e.Delta / 3.0);
+            e.Handled = true;
+        }
+    }
+
     private void ClearSearchButton_Click(object sender, RoutedEventArgs e)
     {
         SearchBox.Text = string.Empty;
