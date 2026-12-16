@@ -4778,6 +4778,25 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         }
     }
 
+    /// <summary>The media session (if any) played by a dock app, for the hover preview. Runs off the UI thread.</summary>
+    public Task<MediaPlaybackStatus?> FindMediaForAppAsync(string processName) => Task.Run(() =>
+    {
+        try
+        {
+            return _mediaIntegrationService.GetActiveSessions()
+                .FirstOrDefault(s => MediaIntegrationService.SessionBelongsTo(s.SessionId, processName));
+        }
+        catch { return null; }
+    });
+
+    public async Task<MediaPlaybackStatus?> ControlAppMediaAsync(string sessionId, string processName, MediaSessionCommand command)
+    {
+        await Task.Run(() => SafeInvoke(() => _mediaIntegrationService.ControlSession(sessionId, command)));
+        _ = RefreshMediaImmediateAsync();
+        await Task.Delay(350); // let the app publish its new state
+        return await FindMediaForAppAsync(processName);
+    }
+
     private void ExecutePlayPause()
     {
         SafeInvoke(_mediaIntegrationService.PlayPause);

@@ -275,6 +275,40 @@ public sealed class MediaIntegrationService : IMediaIntegrationService
         }
     }
 
+    public void ControlSession(string sessionId, MediaSessionCommand command)
+    {
+        try
+        {
+            var session = EnsureSessionManager()?.GetSessions()
+                ?.FirstOrDefault(s => string.Equals(s.SourceAppUserModelId, sessionId, StringComparison.OrdinalIgnoreCase));
+            if (session == null) return;
+            var op = command switch
+            {
+                MediaSessionCommand.Next => session.TrySkipNextAsync(),
+                MediaSessionCommand.Previous => session.TrySkipPreviousAsync(),
+                _ => session.TryTogglePlayPauseAsync()
+            };
+            op.AsTask().GetAwaiter().GetResult();
+            _lastPollUtc = DateTime.MinValue;
+        }
+        catch { }
+    }
+
+    /// <summary>
+    /// Whether a media session belongs to a dock app. Win32 sessions report the exe name ("Spotify.exe", "Chrome",
+    /// "MSEdge"), packaged ones the AUMID, which is what the dock stores as the process name of Store apps.
+    /// </summary>
+    public static bool SessionBelongsTo(string sessionId, string processName)
+    {
+        static string Norm(string s) => (s.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ? s[..^4] : s).Trim().ToLowerInvariant();
+        if (string.IsNullOrWhiteSpace(sessionId) || string.IsNullOrWhiteSpace(processName)) return false;
+        string a = Norm(sessionId), b = Norm(processName);
+        if (a == b) return true;
+        // Packaged: "TheBrowserCompany.Dia_ttt1ap7aakyb4!Dia" vs process "Dia" (app id after the "!")
+        int bang = a.IndexOf('!');
+        return bang > 0 && (a[(bang + 1)..] == b || (b.Length >= 4 && a.StartsWith(b + ".", StringComparison.Ordinal)));
+    }
+
     private GlobalSystemMediaTransportControlsSession? FindTargetSession()
     {
         try

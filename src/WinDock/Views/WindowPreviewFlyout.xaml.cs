@@ -49,6 +49,10 @@ public partial class WindowPreviewFlyout : Window
             return;
         }
 
+        // A new preview starts without the media bar; the dock adds it once it knows the app plays something.
+        MediaBar.Visibility = Visibility.Collapsed;
+        _mediaSessionId = null;
+
         // Se dimensões alvo forem especificadas, aplica; caso contrário usa tamanhos padrão
         if (targetSize.Width > 0)
         {
@@ -199,6 +203,51 @@ public partial class WindowPreviewFlyout : Window
         };
 
         Win32Interop.DwmUpdateThumbnailProperties(_thumbnailId, ref props);
+    }
+
+    // ---------- Media controls (item 5) ----------
+
+    /// <summary>Raised when a media button is clicked: (sessionId, command). The dock runs it and calls <see cref="ShowMedia"/> again.</summary>
+    public event Action<string, WinDock.Models.MediaSessionCommand>? MediaCommandRequested;
+
+    private string? _mediaSessionId;
+    public const double MediaBarHeight = 52;
+
+    /// <summary>Shows (or hides with null) the media bar for the app being previewed; the window grows by the bar.</summary>
+    public void ShowMedia(WinDock.Models.MediaPlaybackStatus? media, IntPtr forHwnd)
+    {
+        if (forHwnd != _sourceHwnd) return; // the preview moved on to another app meanwhile
+        bool show = media != null;
+        bool wasShown = MediaBar.Visibility == Visibility.Visible;
+        _mediaSessionId = media?.SessionId;
+        if (media != null)
+        {
+            MediaTitle.Text = media.Title;
+            MediaArtist.Text = !string.IsNullOrWhiteSpace(media.Artist) ? media.Artist : media.SourceApp;
+            MediaCover.Source = media.Thumbnail;
+            PlayPauseIcon.Kind = media.IsPlaying ? "pause" : "play";
+        }
+        if (show == wasShown) return;
+        MediaBar.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+        // Grow toward the screen's free side: a dock at the bottom puts the preview above it, so the top moves up.
+        double delta = show ? MediaBarHeight : -MediaBarHeight;
+        bool growUp = Top + Height / 2 > SystemParameters.WorkArea.Height / 2;
+        Height += delta;
+        if (growUp) Top -= delta;
+        UpdateLayout();
+        UpdateThumbnailLayout();
+    }
+
+    private void MediaButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_mediaSessionId == null || sender is not FrameworkElement fe) return;
+        var cmd = (fe.Tag as string) switch
+        {
+            "prev" => WinDock.Models.MediaSessionCommand.Previous,
+            "next" => WinDock.Models.MediaSessionCommand.Next,
+            _ => WinDock.Models.MediaSessionCommand.PlayPause
+        };
+        MediaCommandRequested?.Invoke(_mediaSessionId, cmd);
     }
 
     private void CloseButton_Click(object sender, RoutedEventArgs e)

@@ -601,12 +601,33 @@ public partial class TaskbarWindow : Window
                 : buttonTopDip - flyoutHeight - 8.0;
 
             var flyout = GetOrCreatePreviewFlyout();
-            flyout.ShowPreview(_hoveredAppItem.WindowHandle, _hoveredAppItem.Title, new Point(targetX, targetY), new Size(flyoutWidth, flyoutHeight));
+            var hwnd = _hoveredAppItem.WindowHandle;
+            string processName = _hoveredAppItem.ProcessName;
+            flyout.ShowPreview(hwnd, _hoveredAppItem.Title, new Point(targetX, targetY), new Size(flyoutWidth, flyoutHeight));
+            _previewProcessName = processName;
+            _ = AttachPreviewMediaAsync(flyout, hwnd, processName);
         }
         catch
         {
             // Proteção se o elemento estiver temporariamente desanexado da árvore visual
         }
+    }
+
+    private string _previewProcessName = string.Empty;
+
+    /// <summary>Adds the media bar to the preview when the hovered app is playing (or paused on) something.</summary>
+    private async Task AttachPreviewMediaAsync(WindowPreviewFlyout flyout, IntPtr hwnd, string processName)
+    {
+        var media = await _viewModel.FindMediaForAppAsync(processName);
+        if (flyout.IsVisible) flyout.ShowMedia(media, hwnd);
+    }
+
+    private async void PreviewFlyout_MediaCommandRequested(string sessionId, WinDock.Models.MediaSessionCommand command)
+    {
+        if (_previewFlyout == null) return;
+        var hwnd = _previewFlyout.CurrentSourceHwnd;
+        var media = await _viewModel.ControlAppMediaAsync(sessionId, _previewProcessName, command);
+        if (_previewFlyout.IsVisible) _previewFlyout.ShowMedia(media, hwnd);
     }
 
     private void ClosePreviewTimer_Tick(object? sender, EventArgs e)
@@ -629,6 +650,7 @@ public partial class TaskbarWindow : Window
         {
             _previewFlyout = new WindowPreviewFlyout();
             _previewFlyout.MouseEnter += PreviewFlyout_MouseEnter;
+            _previewFlyout.MediaCommandRequested += PreviewFlyout_MediaCommandRequested;
             _previewFlyout.MouseLeave += PreviewFlyout_MouseLeave;
         }
         return _previewFlyout;

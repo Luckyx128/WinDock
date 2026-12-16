@@ -123,6 +123,16 @@ public static class SnapshotRenderer
             RunDropSelfTest(outputDir);
             RunGameModeSelfTest(vm, outputDir);
             RenderFolderStack(outputDir);
+            File.WriteAllText(Path.Combine(outputDir, "media-match-test.txt"), string.Join(Environment.NewLine, new[]
+            {
+                ("TheBrowserCompany.Dia_ttt1ap7aakyb4!Dia", "Dia", true),
+                ("Spotify.exe", "Spotify", true),
+                ("Chrome", "chrome", true),
+                ("MSEdge", "msedge", true),
+                ("Chrome", "Discord", false),
+                ("Microsoft.ZuneMusic_8wekyb3d8bbwe!Microsoft.ZuneMusic", "Microsoft.ZuneMusic_8wekyb3d8bbwe!Microsoft.ZuneMusic", true),
+                ("SpotifyAB.SpotifyMusic_zpdnekdrzrea0!Spotify", "Dia", false),
+            }.Select(c => $"{c.Item1} ~ {c.Item2}: {MediaIntegrationService.SessionBelongsTo(c.Item1, c.Item2)} (expect {c.Item3})")));
             dockHost.Close();
 
             vm.Dispose();

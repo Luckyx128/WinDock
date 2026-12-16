@@ -64,7 +64,11 @@ public interface IMediaIntegrationService
     void Stop();
     void NextTrack();
     void PreviousTrack();
+    /// <summary>Sends a command to one app's session (by SourceAppUserModelId) without changing the widget's focused session.</summary>
+    void ControlSession(string sessionId, MediaSessionCommand command);
 }
+
+public enum MediaSessionCommand { PlayPause, Next, Previous }
 
 public interface ISteamIntegrationService
 {

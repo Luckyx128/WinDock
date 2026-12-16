@@ -19,12 +19,38 @@
         RenderOptions.ClearTypeHint="Enabled"
         FontFamily="{DynamicResource MainAppFont}">
 
+    <Window.Resources>
+        <Style x:Key="MediaButton" TargetType="Button">
+            <Setter Property="Width" Value="28" />
+            <Setter Property="Height" Value="28" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bg" Background="Transparent" CornerRadius="{StaticResource RadiusSm}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="{DynamicResource PillHoverBrush}" />
+                                <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
     <Grid Background="{DynamicResource SurfaceBrush}">
         <Grid.RowDefinitions>
             <!-- Header (Title & Close Button) -->
             <RowDefinition Height="32" />
             <!-- DWM Thumbnail Area -->
             <RowDefinition Height="*" />
+            <!-- Media controls of this app (only when it plays something) -->
+            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
         <!-- Header -->
@@ -91,6 +117,39 @@
                 BorderThickness="1"
                 Cursor="Hand"
                 MouseLeftButtonUp="PreviewArea_MouseLeftButtonUp">
+        </Border>
+
+        <Border x:Name="MediaBar" Grid.Row="2" Visibility="Collapsed" Height="44" Margin="8,0,8,8" Padding="6,0,4,0"
+                Background="{DynamicResource SurfaceRaisedBrush}" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1"
+                CornerRadius="{StaticResource RadiusMd}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Border Width="32" Height="32" CornerRadius="{StaticResource RadiusSm}" Background="{DynamicResource SurfaceSunkenBrush}" ClipToBounds="True" VerticalAlignment="Center">
+                    <Grid>
+                        <controls:Icon Kind="disc-3" Size="14" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <Image x:Name="MediaCover" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality" />
+                    </Grid>
+                </Border>
+                <StackPanel Grid.Column="1" Margin="8,0,6,0" VerticalAlignment="Center">
+                    <TextBlock x:Name="MediaTitle" FontSize="11" FontWeight="Medium" Foreground="{DynamicResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock x:Name="MediaArtist" FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Style="{StaticResource MediaButton}" ToolTip="Anterior" Tag="prev" Click="MediaButton_Click">
+                        <controls:Icon Kind="skip-back" Size="14" />
+                    </Button>
+                    <Button Style="{StaticResource MediaButton}" ToolTip="Tocar / pausar" Tag="toggle" Click="MediaButton_Click">
+                        <controls:Icon x:Name="PlayPauseIcon" Kind="play" Size="15" />
+                    </Button>
+                    <Button Style="{StaticResource MediaButton}" ToolTip="Próxima" Tag="next" Click="MediaButton_Click">
+                        <controls:Icon Kind="skip-forward" Size="14" />
+                    </Button>
+                </StackPanel>
+            </Grid>
         </Border>
     </Grid>
 </Window>
