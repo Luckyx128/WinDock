@@ -2555,6 +2555,24 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         }
     }
 
+    /// <summary>Line under "Desempenho em jogo" about the FPS permission (Performance Log Users group).</summary>
+    public string FpsStatusText =>
+        !System.IO.File.Exists(Services.FpsService.ExePath) ? "O FPS não está disponível nesta instalação."
+        : Services.FpsService.HasPermission() ? "Também mostra os quadros por segundo (FPS)."
+        : Services.FpsService.PermissionPendingSignIn ? "Permissão concedida. Saia e entre de novo na conta do Windows para o FPS aparecer."
+        : "Para mostrar o FPS, o Windows precisa de uma permissão que pede a senha de administrador uma vez.";
+
+    public bool CanRequestFpsPermission =>
+        System.IO.File.Exists(Services.FpsService.ExePath) && !Services.FpsService.HasPermission() && !Services.FpsService.PermissionPendingSignIn;
+
+    private ICommand? _requestFpsPermissionCommand;
+    public ICommand RequestFpsPermissionCommand => _requestFpsPermissionCommand ??= new RelayCommand(async () =>
+    {
+        if (await Services.FpsService.RequestPermissionAsync()) ShowGamePerfOverlay = true;
+        OnPropertyChanged(nameof(FpsStatusText));
+        OnPropertyChanged(nameof(CanRequestFpsPermission));
+    });
+
     /// <summary>Shortcut actually registered ("Alt+Espaço", or the fallback), shown in the settings.</summary>
     private string _quickSearchShortcut = "Alt+Espaço";
     public string QuickSearchShortcut
@@ -3158,11 +3176,12 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
 
     /// <summary>One line for the in-game performance panel.</summary>
     public string GamePerfText => GamePerfFormat(Hardware);
-    public static string GamePerfFormat(HardwareMetrics h)
+    public static string GamePerfFormat(HardwareMetrics h, string? fps = null)
     {
         string gpu = h.HasGpuTemperature ? $"GPU {h.GpuPercent:0}%  {h.GpuTemperatureC:0}°C" : $"GPU {h.GpuPercent:0}%";
         string vram = h.HasVram ? $"   VRAM {h.VramUsedGb:0.0}/{h.VramTotalGb:0} GB" : string.Empty;
-        return $"CPU {h.CpuPercent:0}%   {gpu}{vram}";
+        string prefix = fps != null ? $"FPS {fps}   " : string.Empty;
+        return $"{prefix}CPU {h.CpuPercent:0}%   {gpu}{vram}";
     }
     public string RamText => $"{RamPercent:0}%";
     public string RamDetailText => Hardware.RamTotalGb > 0

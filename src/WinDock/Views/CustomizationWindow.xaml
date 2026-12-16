@@ -4033,6 +4033,11 @@
                                                 <TextBlock Text="Desempenho em jogo" FontSize="11.5" FontWeight="Medium" Foreground="{DynamicResource TextPrimaryBrush}" />
                                                 <TextBlock Text="Num jogo em tela cheia, mostra no canto da tela o uso da CPU, o uso e a temperatura da GPU e a memória de vídeo. Não recebe cliques."
                                                            FontSize="10" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                                <TextBlock Text="{Binding FpsStatusText}" Margin="0,4,0,0"
+                                                           FontSize="10" TextWrapping="Wrap" Foreground="{DynamicResource TextMutedBrush}" />
+                                                <Button Content="Permitir FPS" Command="{Binding RequestFpsPermissionCommand}"
+                                                        Style="{StaticResource CardActionButtonStyle}" HorizontalAlignment="Left" Margin="0,6,0,0"
+                                                        Visibility="{Binding CanRequestFpsPermission, Converter={StaticResource BoolToVis}}" />
                                             </StackPanel>
                                             <CheckBox Grid.Column="1" Style="{StaticResource ModernToggleSwitchStyle}" IsChecked="{Binding ShowGamePerfOverlay}" VerticalAlignment="Center" />
                                         </Grid>

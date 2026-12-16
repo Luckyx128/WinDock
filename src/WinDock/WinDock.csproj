@@ -21,4 +21,10 @@
     <InternalsVisibleTo Include="WinDock.Tests" />
   </ItemGroup>
 
+  <!-- Intel PresentMon (MIT) for the in-game FPS: see third_party/PresentMon/README.md. -->
+  <ItemGroup>
+    <None Include="..\..\third_party\PresentMon\PresentMon.exe" Link="PresentMon\PresentMon.exe" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\third_party\PresentMon\LICENSE.txt" Link="PresentMon\LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>
