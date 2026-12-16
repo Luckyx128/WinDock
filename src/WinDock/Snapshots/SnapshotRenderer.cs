@@ -365,7 +365,11 @@ public static class SnapshotRenderer
             log.AppendLine($"dark teal wallpaper -> {teal} (expect a lighter teal)");
             log.AppendLine($"gray wallpaper -> {(gray?.ToString() ?? "none")} (expect none)");
             var current = WallpaperAccent.CurrentWallpaperPath();
-            log.AppendLine($"user's wallpaper -> {(current == null ? "no file" : WallpaperAccent.FromImage(current)?.ToString() ?? "none")}");
+            log.AppendLine($"Windows wallpaper -> {(current == null ? "no file" : WallpaperAccent.FromImage(current)?.ToString() ?? "none")}");
+            var we = WallpaperAccent.WallpaperEngineImage(0);
+            log.AppendLine($"Wallpaper Engine config -> {WallpaperAccent.WallpaperEngineConfig() ?? "not running"}");
+            log.AppendLine($"Wallpaper Engine image -> {we ?? "none"} -> {(we == null ? "-" : WallpaperAccent.FromImage(we)?.ToString() ?? "none")}");
+            log.AppendLine($"active (used by the dock) -> {WallpaperAccent.ActiveWallpaperImage()}");
         }
         catch (Exception ex) { log.AppendLine("ERROR " + ex); }
         finally { try { Directory.Delete(dir, true); } catch { } }

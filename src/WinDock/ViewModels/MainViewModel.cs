@@ -2426,7 +2426,8 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     {
         if (_autoAccentFromWallpaper)
         {
-            string? path = WallpaperAccent.CurrentWallpaperPath();
+            string? path = WallpaperAccent.ActiveWallpaperImage();
+            EnsureWallpaperEngineWatcher();
             string key = path == null ? string.Empty : path + "|" + System.IO.File.GetLastWriteTimeUtc(path).Ticks;
             if (key != _wallpaperKey)
             {
@@ -2439,6 +2440,32 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         if (!force && state == _lastAutoThemeKey) return;
         _lastAutoThemeKey = state;
         if (_currentTheme != null) ApplyTheme(_currentTheme, _currentAccent?.Color);
+    }
+
+    private System.IO.FileSystemWatcher? _wallpaperEngineWatcher;
+
+    /// <summary>Wallpaper Engine rewrites its config.json when the wallpaper changes: refresh the accent then (read only).</summary>
+    private void EnsureWallpaperEngineWatcher()
+    {
+        if (_wallpaperEngineWatcher != null) return;
+        string? cfg = WallpaperAccent.WallpaperEngineConfig();
+        if (cfg == null) return;
+        try
+        {
+            _wallpaperEngineWatcher = new System.IO.FileSystemWatcher(System.IO.Path.GetDirectoryName(cfg)!, "config.json")
+            {
+                NotifyFilter = System.IO.NotifyFilters.LastWrite | System.IO.NotifyFilters.Size,
+                EnableRaisingEvents = true
+            };
+            // Writes come in bursts: wait a moment, then refresh on the UI thread.
+            _wallpaperEngineWatcher.Changed += (_, _) => Application.Current?.Dispatcher.BeginInvoke(async () =>
+            {
+                await Task.Delay(800);
+                _wallpaperKey = null;
+                if (_autoAccentFromWallpaper) RefreshAutoTheme();
+            });
+        }
+        catch { _wallpaperEngineWatcher = null; }
     }
 
     private void StartAutoThemeTimer()

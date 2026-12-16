@@ -26,6 +26,89 @@ public static class WallpaperAccent
         return SystemParametersInfo(SPI_GETDESKWALLPAPER, (uint)sb.Capacity, sb, 0) && File.Exists(sb.ToString()) ? sb.ToString() : null;
     }
 
+    /// <summary>
+    /// The image the dock's monitor is showing: Wallpaper Engine's active wallpaper when it is running (its Windows
+    /// wallpaper sits underneath, unseen), else the Windows wallpaper.
+    /// </summary>
+    public static string? ActiveWallpaperImage() => WallpaperEngineImage(PrimaryMonitorIndex()) ?? CurrentWallpaperPath();
+
+    private static int PrimaryMonitorIndex()
+    {
+        var screens = System.Windows.Forms.Screen.AllScreens;
+        for (int i = 0; i < screens.Length; i++) if (screens[i].Primary) return i;
+        return 0;
+    }
+
+    /// <summary>Wallpaper Engine's config.json (read only), or null when it is not installed/running.</summary>
+    public static string? WallpaperEngineConfig()
+    {
+        try
+        {
+            if (System.Diagnostics.Process.GetProcessesByName("wallpaper64").Length == 0 &&
+                System.Diagnostics.Process.GetProcessesByName("wallpaper32").Length == 0) return null;
+            foreach (var lib in SteamLibraries())
+            {
+                string cfg = Path.Combine(lib, "steamapps", "common", "wallpaper_engine", "config.json");
+                if (File.Exists(cfg)) return cfg;
+            }
+        }
+        catch { }
+        return null;
+    }
+
+    private static System.Collections.Generic.IEnumerable<string> SteamLibraries()
+    {
+        string? steam = Microsoft.Win32.Registry.GetValue(@"HKEY_CURRENT_USER\Software\Valve\Steam", "SteamPath", null) as string;
+        if (string.IsNullOrWhiteSpace(steam)) yield break;
+        steam = steam.Replace('/', '\\');
+        yield return steam;
+        string vdf = Path.Combine(steam, "steamapps", "libraryfolders.vdf");
+        if (!File.Exists(vdf)) yield break;
+        foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(vdf), "\"path\"\\s+\"([^\"]+)\""))
+            yield return m.Groups[1].Value.Replace("\\\\", "\\");
+    }
+
+    /// <summary>
+    /// general.wallpaperconfig.selectedwallpapers["Monitor{n}"].file → that wallpaper's folder → project.json
+    /// "preview" (jpg/png/gif; a gif decodes to its first frame).
+    /// </summary>
+    public static string? WallpaperEngineImage(int monitorIndex)
+    {
+        try
+        {
+            string? cfg = WallpaperEngineConfig();
+            if (cfg == null) return null;
+            using var fs = new FileStream(cfg, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            using var doc = System.Text.Json.JsonDocument.Parse(fs);
+            foreach (var user in doc.RootElement.EnumerateObject())
+            {
+                if (user.Value.ValueKind != System.Text.Json.JsonValueKind.Object ||
+                    !user.Value.TryGetProperty("general", out var general) ||
+                    !general.TryGetProperty("wallpaperconfig", out var wc) ||
+                    !wc.TryGetProperty("selectedwallpapers", out var selected) ||
+                    selected.ValueKind != System.Text.Json.JsonValueKind.Object) continue;
+
+                if (!selected.TryGetProperty("Monitor" + monitorIndex, out var mon))
+                {
+                    foreach (var any in selected.EnumerateObject()) { mon = any.Value; break; }
+                }
+                if (mon.ValueKind != System.Text.Json.JsonValueKind.Object || !mon.TryGetProperty("file", out var file)) continue;
+                string? dir = Path.GetDirectoryName(file.GetString()?.Replace('/', '\\'));
+                if (dir == null) continue;
+                string project = Path.Combine(dir, "project.json");
+                if (!File.Exists(project)) continue;
+                using var pdoc = System.Text.Json.JsonDocument.Parse(File.ReadAllText(project));
+                if (pdoc.RootElement.TryGetProperty("preview", out var prev) && prev.GetString() is { Length: > 0 } name)
+                {
+                    string img = Path.Combine(dir, name);
+                    if (File.Exists(img)) return img;
+                }
+            }
+        }
+        catch { }
+        return null;
+    }
+
     public static Color? FromImage(string path)
     {
         try
