@@ -4030,6 +4030,19 @@
                                                 <ColumnDefinition Width="Auto" />
                                             </Grid.ColumnDefinitions>
                                             <StackPanel Grid.Column="0">
+                                                <TextBlock Text="Desempenho em jogo" FontSize="11.5" FontWeight="Medium" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                                <TextBlock Text="Num jogo em tela cheia, mostra no canto da tela o uso da CPU, o uso e a temperatura da GPU e a memória de vídeo. Não recebe cliques."
+                                                           FontSize="10" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                            </StackPanel>
+                                            <CheckBox Grid.Column="1" Style="{StaticResource ModernToggleSwitchStyle}" IsChecked="{Binding ShowGamePerfOverlay}" VerticalAlignment="Center" />
+                                        </Grid>
+
+                                        <Grid Margin="0,4,0,10">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0">
                                                 <TextBlock Text="Busca rápida" FontSize="11.5" FontWeight="Medium" Foreground="{DynamicResource TextPrimaryBrush}" />
                                                 <TextBlock FontSize="10" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}">
                                                     <Run Text="{Binding QuickSearchShortcut, Mode=OneWay}" FontWeight="SemiBold" /><Run Text=" abre uma barra que busca apps, arquivos recentes e opções destas configurações." />

@@ -20,6 +20,8 @@ public sealed class DockSettings
     public bool AutoGameMode { get; set; } = true;
     /// <summary>Global shortcut (Alt+Space) opens the quick search bar.</summary>
     public bool QuickSearchEnabled { get; set; } = true;
+    /// <summary>Small performance panel (CPU, GPU, VRAM) over fullscreen games.</summary>
+    public bool ShowGamePerfOverlay { get; set; }
     /// <summary>Accent follows the wallpaper's dominant color.</summary>
     public bool AutoAccentFromWallpaper { get; set; }
     /// <summary>Between NightStartHour and DayStartHour the dock uses NightThemeId.</summary>

@@ -17,6 +17,8 @@ public sealed class HardwareMonitorService : IHardwareMonitorService, IDisposabl
     private double _lastCpuPercent;
 
     private double _cachedGpuPercent;
+    private readonly GpuStatsService _gpuStats = new();
+    private volatile GpuStats? _cachedGpuStats;
     private DateTime _lastGpuSampleUtc = DateTime.MinValue;
     private int _isSamplingGpu;
     private bool _disposed;
@@ -33,6 +35,7 @@ public sealed class HardwareMonitorService : IHardwareMonitorService, IDisposabl
         (double ramPercent, double ramUsedGb, double ramTotalGb) = GetMemoryMetrics();
         TriggerGpuSampleIfNeeded();
         double gpuPercent = Volatile.Read(ref _cachedGpuPercent);
+        var gpu = _cachedGpuStats;
 
         return new HardwareMetrics
         {
@@ -40,7 +43,11 @@ public sealed class HardwareMonitorService : IHardwareMonitorService, IDisposabl
             GpuPercent = Math.Round(gpuPercent, 1),
             RamPercent = Math.Round(ramPercent, 1),
             RamUsedGb = Math.Round(ramUsedGb, 1),
-            RamTotalGb = Math.Round(ramTotalGb, 1)
+            RamTotalGb = Math.Round(ramTotalGb, 1),
+            GpuName = gpu?.Name ?? string.Empty,
+            GpuTemperatureC = Math.Round(gpu?.TemperatureC ?? 0, 0),
+            VramUsedGb = Math.Round(gpu?.VramUsedGb ?? 0, 1),
+            VramTotalGb = Math.Round(gpu?.VramTotalGb ?? 0, 1),
         };
     }
 
@@ -131,7 +138,10 @@ public sealed class HardwareMonitorService : IHardwareMonitorService, IDisposabl
         {
             try
             {
-                double gpu = await SampleGpuEngineUtilizationAsync().ConfigureAwait(false);
+                // Main GPU (usage of its busiest engine, temperature, memory); the old all-engines sum is the fallback.
+                var stats = await _gpuStats.SampleAsync().ConfigureAwait(false);
+                _cachedGpuStats = stats;
+                double gpu = stats?.UsagePercent ?? await SampleGpuEngineUtilizationAsync().ConfigureAwait(false);
                 Volatile.Write(ref _cachedGpuPercent, gpu);
             }
             catch

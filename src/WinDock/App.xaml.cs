@@ -205,6 +205,7 @@ public partial class App : System.Windows.Application
         _taskbarWindow.Closed += (_, _) => { if (!_exitStarted) Shutdown(); };
         CreateCloseListener();
         SetupQuickSearch();
+        SetupGamePerfOverlay(hardwareMonitor);
         LogDiagnostic("[OnStartup] TaskbarWindow created.");
         _taskbarWindow.Show();
         LogDiagnostic("[OnStartup] TaskbarWindow.Show() called.");
@@ -295,6 +296,33 @@ public partial class App : System.Windows.Application
             }
             return IntPtr.Zero;
         });
+    }
+
+    private GamePerfOverlayWindow? _gamePerfOverlay;
+
+    /// <summary>In-game performance panel: shown while a fullscreen app is in front and the option is on.</summary>
+    private void SetupGamePerfOverlay(IHardwareMonitorService hardware)
+    {
+        if (_mainViewModel == null) return;
+        var vm = _mainViewModel;
+        void Update()
+        {
+            bool show = vm.ShowGamePerfOverlay && vm.IsFullscreenActive;
+            if (show)
+            {
+                _gamePerfOverlay ??= new GamePerfOverlayWindow(hardware);
+                _gamePerfOverlay.ShowOverGame();
+            }
+            else
+            {
+                _gamePerfOverlay?.HideOverlay();
+            }
+        }
+        vm.PropertyChanged += (_, args) =>
+        {
+            if (args.PropertyName is nameof(MainViewModel.ShowGamePerfOverlay) or nameof(MainViewModel.IsFullscreenActive))
+                Dispatcher.BeginInvoke(new Action(Update));
+        };
     }
 
     private const int QuickSearchHotkeyId = 0x5157;

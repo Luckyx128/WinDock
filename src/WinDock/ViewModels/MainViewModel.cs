@@ -733,6 +733,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     private bool _showShelf = true;
     private bool _autoGameMode = true;
     private bool _quickSearchEnabled = true;
+    private bool _showGamePerfOverlay;
     private bool _autoAccentFromWallpaper;
     private bool _nightThemeEnabled;
     private string _nightThemeId = "grafite";
@@ -1897,6 +1898,8 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             AutoGameMode = settings.AutoGameMode;
             _quickSearchEnabled = settings.QuickSearchEnabled;
             OnPropertyChanged(nameof(QuickSearchEnabled));
+            _showGamePerfOverlay = settings.ShowGamePerfOverlay;
+            OnPropertyChanged(nameof(ShowGamePerfOverlay));
             _autoAccentFromWallpaper = settings.AutoAccentFromWallpaper;
             _nightThemeEnabled = settings.NightThemeEnabled;
             _nightThemeId = string.IsNullOrWhiteSpace(settings.NightThemeId) ? "grafite" : settings.NightThemeId;
@@ -2088,6 +2091,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             settings.ShowShelf = ShowShelf;
             settings.AutoGameMode = AutoGameMode;
             settings.QuickSearchEnabled = QuickSearchEnabled;
+            settings.ShowGamePerfOverlay = ShowGamePerfOverlay;
             settings.AutoAccentFromWallpaper = _autoAccentFromWallpaper;
             settings.NightThemeEnabled = _nightThemeEnabled;
             settings.NightThemeId = _nightThemeId;
@@ -2508,6 +2512,21 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             if (_quickSearchEnabled != value)
             {
                 _quickSearchEnabled = value;
+                OnPropertyChanged();
+                SaveAllCustomizationsToDisk();
+            }
+        }
+    }
+
+    /// <summary>In-game performance panel over fullscreen apps; App shows and hides the window.</summary>
+    public bool ShowGamePerfOverlay
+    {
+        get => _showGamePerfOverlay;
+        set
+        {
+            if (_showGamePerfOverlay != value)
+            {
+                _showGamePerfOverlay = value;
                 OnPropertyChanged();
                 SaveAllCustomizationsToDisk();
             }
@@ -3101,6 +3120,8 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             OnPropertyChanged(nameof(RamPercent));
             OnPropertyChanged(nameof(CpuText));
             OnPropertyChanged(nameof(GpuText));
+            OnPropertyChanged(nameof(VramText));
+            OnPropertyChanged(nameof(GamePerfText));
             OnPropertyChanged(nameof(RamText));
             OnPropertyChanged(nameof(RamDetailText));
         }
@@ -3110,7 +3131,17 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     public double GpuPercent => Math.Clamp(Hardware.GpuPercent, 0, 100);
     public double RamPercent => Math.Clamp(Hardware.RamPercent, 0, 100);
     public string CpuText => $"{CpuPercent:0}%";
-    public string GpuText => $"{GpuPercent:0}%";
+    public string GpuText => Hardware.HasGpuTemperature ? $"{GpuPercent:0}% · {Hardware.GpuTemperatureC:0} °C" : $"{GpuPercent:0}%";
+    public string VramText => Hardware.HasVram ? $"{Hardware.VramUsedGb:0.0} / {Hardware.VramTotalGb:0} GB" : "—";
+
+    /// <summary>One line for the in-game performance panel.</summary>
+    public string GamePerfText => GamePerfFormat(Hardware);
+    public static string GamePerfFormat(HardwareMetrics h)
+    {
+        string gpu = h.HasGpuTemperature ? $"GPU {h.GpuPercent:0}%  {h.GpuTemperatureC:0}°C" : $"GPU {h.GpuPercent:0}%";
+        string vram = h.HasVram ? $"   VRAM {h.VramUsedGb:0.0}/{h.VramTotalGb:0} GB" : string.Empty;
+        return $"CPU {h.CpuPercent:0}%   {gpu}{vram}";
+    }
     public string RamText => $"{RamPercent:0}%";
     public string RamDetailText => Hardware.RamTotalGb > 0
         ? $"{Hardware.RamUsedGb:0.0} / {Hardware.RamTotalGb:0.0} GB ({RamPercent:0}%)"

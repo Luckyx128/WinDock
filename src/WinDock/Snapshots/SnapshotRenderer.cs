@@ -195,6 +195,7 @@ public static class SnapshotRenderer
             RunGameModeSelfTest(vm, outputDir);
             RenderFolderStack(outputDir);
             RenderQuickSearch(outputDir);
+            RenderGamePerf(outputDir);
             RunAutoThemeSelfTest(outputDir);
             File.WriteAllText(Path.Combine(outputDir, "media-match-test.txt"), string.Join(Environment.NewLine, new[]
             {
@@ -393,6 +394,30 @@ public static class SnapshotRenderer
         catch (Exception ex) { log.AppendLine("ERROR " + ex); }
         finally { try { Directory.Delete(root, true); } catch { } }
         File.WriteAllText(Path.Combine(outputDir, "stack-test.txt"), log.ToString());
+    }
+
+    /// <summary>In-game performance panel with live metrics (main GPU read through D3DKMT/DXGI) + the values in a txt.</summary>
+    private static void RenderGamePerf(string outputDir)
+    {
+        var log = new System.Text.StringBuilder();
+        try
+        {
+            var hw = new HardwareMonitorService();
+            Pump(600);
+            System.Threading.Thread.Sleep(3000); // first GPU sample runs in the background
+            var m = hw.GetCurrentMetrics();
+            System.Threading.Thread.Sleep(600);
+            m = hw.GetCurrentMetrics();
+            log.AppendLine($"gpu={m.GpuName} use={m.GpuPercent}% temp={m.GpuTemperatureC}C vram={m.VramUsedGb}/{m.VramTotalGb} GB cpu={m.CpuPercent}%");
+            var overlay = new GamePerfOverlayWindow(hw);
+            overlay.SetMetrics(m);
+            var host = HostOffscreen(overlay, 460, 28);
+            Pump(300);
+            Save((FrameworkElement)host.Content, Path.Combine(outputDir, "game-perf.png"), null);
+            host.Close();
+        }
+        catch (Exception ex) { log.AppendLine("ERROR " + ex); }
+        File.WriteAllText(Path.Combine(outputDir, "game-perf-test.txt"), log.ToString());
     }
 
     /// <summary>Quick search bar: empty (recent files) and with a query (real apps index, read-only) + ranking checks.</summary>

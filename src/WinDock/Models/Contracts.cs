@@ -58,6 +58,14 @@ public sealed class HardwareMetrics
     public double RamPercent { get; init; }
     public double RamUsedGb { get; init; }
     public double RamTotalGb { get; init; }
+    /// <summary>Main GPU (most dedicated memory); 0 when the driver does not report it.</summary>
+    public string GpuName { get; init; } = string.Empty;
+    public double GpuTemperatureC { get; init; }
+    public double VramUsedGb { get; init; }
+    public double VramTotalGb { get; init; }
+    public bool HasGpuTemperature => GpuTemperatureC > 0;
+    public bool HasVram => VramTotalGb > 0;
+    public double VramPercent => VramTotalGb > 0 ? Math.Clamp(VramUsedGb * 100.0 / VramTotalGb, 0, 100) : 0;
 }
 
 public sealed class MediaPlaybackStatus
