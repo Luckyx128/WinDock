@@ -3946,6 +3946,19 @@
                                                       VerticalAlignment="Center" />
                                         </Grid>
 
+                                        <Grid Margin="0,4,0,10">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0">
+                                                <TextBlock Text="Prateleira na dock" FontSize="11.5" FontWeight="Medium" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                                <TextBlock Text="Área para soltar arquivos, textos e imagens e arrastar de volta depois. O painel também abre quando um arraste chega à dock ou à borda direita da tela."
+                                                           FontSize="10" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                            </StackPanel>
+                                            <CheckBox Grid.Column="1" Style="{StaticResource ModernToggleSwitchStyle}" IsChecked="{Binding ShowShelf}" VerticalAlignment="Center" />
+                                        </Grid>
+
                                     </StackPanel>
                                 </Border>
                             </StackPanel>

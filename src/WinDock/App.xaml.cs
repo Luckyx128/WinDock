@@ -48,6 +48,9 @@ public partial class App : System.Windows.Application
     /// </summary>
     public static bool IsSnapshotMode { get; private set; }
 
+    /// <summary>The shelf (temporary drop area), created at startup; null in snapshot mode.</summary>
+    public static WinDock.Views.ShelfController? Shelf { get; private set; }
+
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
@@ -174,6 +177,9 @@ public partial class App : System.Windows.Application
             weatherService: weatherService,
             pomodoroService: pomodoroService);
         LogDiagnostic("[OnStartup] MainViewModel created.");
+
+        var vm = _mainViewModel;
+        Shelf = new ShelfController(() => vm.IsFullscreenActive);
 
         // Listen for user opening customization settings
         _mainViewModel.OpenCustomizationRequested += () => OnOpenCustomizationRequested(0);

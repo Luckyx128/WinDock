@@ -5,6 +5,8 @@
         xmlns:converters="clr-namespace:WinDock.Converters"
         xmlns:controls="clr-namespace:WinDock.Controls"
         Title="WinDock"
+        AllowDrop="True"
+        DragEnter="Window_DragEnter"
         Height="48"
         WindowStyle="None"
         AllowsTransparency="False"
@@ -3028,6 +3030,27 @@
                         </Style>
                     </Border.Style>
                 </Border>
+
+                <!-- Prateleira (shelf): solte arquivos, textos ou imagens; clique para abrir o painel. -->
+                <Button x:Name="ShelfButton"
+                        Style="{StaticResource ShellActionSlotStyle}"
+                        Click="ShelfButton_Click"
+                        AllowDrop="True"
+                        DragOver="ShelfButton_DragOver"
+                        Drop="ShelfButton_Drop"
+                        ToolTip="Prateleira: solte coisas aqui e arraste de volta depois"
+                        Visibility="{Binding ShowShelf, Converter={StaticResource BoolToVis}}"
+                        ClipToBounds="False">
+                    <Grid>
+                        <controls:Icon Kind="inbox" Size="19" Foreground="{DynamicResource TextSecondaryBrush}" Style="{StaticResource SilhouetteIconStyle}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <!-- Item count -->
+                        <Border x:Name="ShelfBadge" Visibility="Collapsed" MinWidth="14" Height="14" CornerRadius="7" Padding="3,0"
+                                Background="{DynamicResource AccentColorBrush}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-5,-7,0">
+                            <TextBlock x:Name="ShelfBadgeText" FontSize="9" FontWeight="SemiBold" Foreground="{DynamicResource TextOnAccentBrush}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                    </Grid>
+                </Button>
 
                 <!-- Botão Atalho de Downloads -->
                 <Button x:Name="DownloadsButton"

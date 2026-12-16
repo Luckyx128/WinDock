@@ -14,6 +14,8 @@ public sealed class DockSettings
     public bool ShowSystemTrayCluster { get; set; } = true;
     public bool ShowRecycleBin { get; set; } = true;
     public bool ShowDownloads { get; set; } = true;
+    /// <summary>Shelf (temporary drop area) item on the dock.</summary>
+    public bool ShowShelf { get; set; } = true;
     public DockTheme Theme { get; set; } = new();
     public string SelectedThemeId { get; set; } = "dark-modern";
     public string SelectedAccentHex { get; set; } = "#007ACC";

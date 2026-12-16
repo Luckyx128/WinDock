@@ -698,6 +698,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     private bool _showSystemTrayCluster = true;
     private bool _showRecycleBin = true;
     private bool _showDownloads = true;
+    private bool _showShelf = true;
     private SystemTrayStatus _systemTrayStatus = new();
     private RecycleBinStatus _recycleBinStatus = new();
     private WeatherStatus _weatherStatus = new();
@@ -1831,6 +1832,8 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             OnPropertyChanged(nameof(ShowRecycleBin));
             _showDownloads = settings.ShowDownloads;
             OnPropertyChanged(nameof(ShowDownloads));
+            _showShelf = settings.ShowShelf;
+            OnPropertyChanged(nameof(ShowShelf));
 
             _showDesktopHardwareWidget = settings.ShowDesktopHardwareWidget;
             OnPropertyChanged(nameof(ShowDesktopHardwareWidget));
@@ -2011,6 +2014,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             settings.ShowSystemTrayCluster = ShowSystemTrayCluster;
             settings.ShowRecycleBin = ShowRecycleBin;
             settings.ShowDownloads = ShowDownloads;
+            settings.ShowShelf = ShowShelf;
             settings.ShowDesktopHardwareWidget = ShowDesktopHardwareWidget;
             settings.ShowDesktopMediaWidget = ShowDesktopMediaWidget;
             settings.ShowDesktopSteamWidget = ShowDesktopSteamWidget;
@@ -2281,6 +2285,21 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             if (_showDownloads != value)
             {
                 _showDownloads = value;
+                OnPropertyChanged();
+                SaveAllCustomizationsToDisk();
+            }
+        }
+    }
+
+    /// <summary>Shows the shelf item on the dock (the panel still opens when a drag reaches the dock or a screen edge).</summary>
+    public bool ShowShelf
+    {
+        get => _showShelf;
+        set
+        {
+            if (_showShelf != value)
+            {
+                _showShelf = value;
                 OnPropertyChanged();
                 SaveAllCustomizationsToDisk();
             }

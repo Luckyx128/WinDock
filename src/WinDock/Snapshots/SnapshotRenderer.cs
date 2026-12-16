@@ -91,6 +91,22 @@ public static class SnapshotRenderer
 
             RenderHalftone(outputDir, vm.Halftone.SourcePath);
 
+            // Shelf panel, empty and with a few sample files (a preview service: the user's shelf is not read or written).
+            var shelf = new ShelfService(persist: false);
+            var shelfWindow = new ShelfWindow(shelf);
+            var shelfHost = HostOffscreen(shelfWindow, 384, 420);
+            Pump(400);
+            Save((FrameworkElement)shelfHost.Content, Path.Combine(outputDir, "shelf-empty.png"), null);
+            var samples = new System.Collections.Specialized.StringCollection();
+            foreach (var f in new[] { Environment.ProcessPath, Path.Combine(Environment.SystemDirectory, "notepad.exe"), Registry.GetValue(@"HKEY_CURRENT_USER\Control Panel\Desktop", "WallPaper", null) as string, AppContext.BaseDirectory })
+                if (!string.IsNullOrEmpty(f) && (File.Exists(f) || Directory.Exists(f))) samples.Add(f);
+            var sampleData = new System.Windows.DataObject();
+            sampleData.SetFileDropList(samples);
+            shelf.Add(sampleData);
+            Pump(400);
+            Save((FrameworkElement)shelfHost.Content, Path.Combine(outputDir, "shelf.png"), null);
+            shelfHost.Close();
+
             // Dock strip: the TaskbarWindow is constructed but never shown, so no AppBar is registered.
             var dock = new TaskbarWindow(vm, new AppBarService(), widgets);
             var dockHost = HostOffscreen(dock, SystemParameters.PrimaryScreenWidth, vm.BarHeightDip);

@@ -13,6 +13,9 @@ using Size = System.Windows.Size;
 using Button = System.Windows.Controls.Button;
 using MouseEventArgs = System.Windows.Input.MouseEventArgs;
 
+using DragEventArgs = System.Windows.DragEventArgs;
+using DragDropEffects = System.Windows.DragDropEffects;
+
 namespace WinDock.Views;
 
 public partial class TaskbarWindow : Window
@@ -58,6 +61,12 @@ public partial class TaskbarWindow : Window
         _closePreviewTimer.Tick += ClosePreviewTimer_Tick;
 
         DataContext = _viewModel;
+
+        if (App.Shelf != null)
+        {
+            App.Shelf.Shelf.Items.CollectionChanged += (_, _) => UpdateShelfBadge();
+            UpdateShelfBadge();
+        }
 
         SourceInitialized += OnSourceInitialized;
         Loaded += OnLoaded;
@@ -624,6 +633,42 @@ public partial class TaskbarWindow : Window
     {
         _closePreviewTimer.Stop();
         _previewFlyout?.HidePreview();
+    }
+
+    // ---------- Shelf ----------
+
+    private void UpdateShelfBadge()
+    {
+        int n = App.Shelf?.Shelf.Items.Count ?? 0;
+        ShelfBadge.Visibility = n > 0 ? Visibility.Visible : Visibility.Collapsed;
+        ShelfBadgeText.Text = n > 9 ? "9+" : n.ToString();
+    }
+
+    /// <summary>A drag from any app reached the dock: bring up the shelf so it can be dropped there.</summary>
+    private void Window_DragEnter(object sender, DragEventArgs e)
+    {
+        if (App.Shelf != null && WinDock.Services.ShelfService.CanAccept(e.Data)) App.Shelf.ShowForDrag();
+    }
+
+    private void ShelfButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (App.Shelf == null) return;
+        // Anchor at the button's top center (bottom center when the dock is at the top), in screen pixels.
+        bool atBottom = _viewModel.IsAtBottom;
+        var p = ShelfButton.PointToScreen(new Point(ShelfButton.ActualWidth / 2, atBottom ? -6 : ShelfButton.ActualHeight + 6));
+        App.Shelf.Toggle(new System.Drawing.Point((int)p.X, (int)p.Y));
+    }
+
+    private void ShelfButton_DragOver(object sender, DragEventArgs e)
+    {
+        e.Effects = WinDock.Services.ShelfService.CanAccept(e.Data) ? DragDropEffects.Copy : DragDropEffects.None;
+        e.Handled = true;
+    }
+
+    private void ShelfButton_Drop(object sender, DragEventArgs e)
+    {
+        App.Shelf?.Add(e.Data);
+        e.Handled = true;
     }
 
     private void Windows11StartButton_PreviewMouseRightButtonUp(object sender, MouseButtonEventArgs e)
