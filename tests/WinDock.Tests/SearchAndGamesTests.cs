@@ -56,4 +56,33 @@ public class SearchAndGamesTests
         }
         finally { Directory.Delete(dir, true); }
     }
+
+    [Fact]
+    public void Epic_per_user_launcher_installs_become_games()
+    {
+        string dir = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), "windock-eglv2-" + Guid.NewGuid().ToString("N")[..8])).FullName;
+        try
+        {
+            string game = Directory.CreateDirectory(Path.Combine(dir, "Jogos", "Fig")).FullName;
+            string q(string s) => s.Replace("'", "\"").Replace("\\", "\\\\");
+            File.WriteAllText(Path.Combine(dir, "installations.jsonl"),
+                "{\"version\":1,\"entries\":3}\n" +
+                q($"{{'complete':true,'dir':'{game}','namespace':'ns','itemId':'item1','artifactId':'app1','launchExecutable':'fig.exe'}}") + "\n" +
+                q($"{{'complete':false,'dir':'{game}','namespace':'ns','itemId':'item2','artifactId':'app2'}}") + "\n" +
+                q($"{{'complete':true,'dir':'{game}','namespace':'ns','itemId':'tool','artifactId':'app3'}}") + "\n");
+            Directory.CreateDirectory(Path.Combine(dir, "cache", "prod"));
+            File.WriteAllText(Path.Combine(dir, "cache", "prod", "catalog-cache.json"), q(
+                "{'items':{'item1':{'item':{'title':'Jogo Fig','categories':[{'path':'games'}]}}," +
+                "'tool':{'item':{'title':'Ferramenta','categories':[{'path':'applications'}]}}}}"));
+            File.WriteAllText(Path.Combine(dir, "cache", "disk-size-cache.json"),
+                q("{'entries':[{'app_id':{'appName':'app1'},'bytes':2147483648.0}]}"));
+
+            var g = Assert.Single(GameLibraryService.LoadEpicV2Games(dir, null));
+            Assert.Equal("Jogo Fig", g.Name);
+            Assert.Equal("Epic", g.Source);
+            Assert.Equal("2,0 GB", g.SizeFormatted.Replace('.', ','));
+            Assert.Equal("com.epicgames.launcher://apps/ns%3Aitem1%3Aapp1?action=launch&silent=true", g.LaunchUri);
+        }
+        finally { Directory.Delete(dir, true); }
+    }
 }

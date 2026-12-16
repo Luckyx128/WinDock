@@ -23,6 +23,13 @@ public sealed class GameLibraryService
     public static readonly string EpicManifestsDir =
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), @"Epic\EpicGamesLauncher\Data\Manifests");
 
+    /// <summary>Data folder of the per-user Epic launcher (2026+), which replaced the ProgramData manifests.</summary>
+    public static readonly string EpicV2DataDir =
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "com.epicgames.eglv2");
+
+    private static readonly string ArtCacheDir =
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "WinDock", "GameArt");
+
     private IReadOnlyList<SteamGameInfo> _cache = Array.Empty<SteamGameInfo>();
     private DateTime _loadedUtc = DateTime.MinValue;
     private readonly object _lock = new();
@@ -36,6 +43,12 @@ public sealed class GameLibraryService
             var list = new List<SteamGameInfo>();
             try { list.AddRange(LoadXboxGames()); } catch (Exception ex) { Debug.WriteLine("[Games] xbox: " + ex.Message); }
             try { list.AddRange(LoadEpicGames(EpicManifestsDir)); } catch (Exception ex) { Debug.WriteLine("[Games] epic: " + ex.Message); }
+            try
+            {
+                foreach (var g in LoadEpicV2Games(EpicV2DataDir, ArtCacheDir))
+                    if (!list.Any(o => o.LaunchUri == g.LaunchUri)) list.Add(g);
+            }
+            catch (Exception ex) { Debug.WriteLine("[Games] epic v2: " + ex.Message); }
             _cache = list.OrderBy(g => g.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
             _loadedUtc = DateTime.UtcNow;
             return _cache;
@@ -178,6 +191,114 @@ public sealed class GameLibraryService
             catch (Exception ex) { Debug.WriteLine("[Games] epic manifest " + file + ": " + ex.Message); }
         }
         return list;
+    }
+
+    /// <summary>
+    /// Games from the per-user Epic launcher: "installations.jsonl" (one JSON object per line, the first a header) gives the
+    /// folder and the namespace/item/app ids; the launcher's catalog cache gives the title, categories and cover art.
+    /// With <paramref name="artCacheDir"/> the tall cover is downloaded once and kept there; null skips any download.
+    /// </summary>
+    public static List<SteamGameInfo> LoadEpicV2Games(string dataDir, string? artCacheDir)
+    {
+        var list = new List<SteamGameInfo>();
+        string installs = Path.Combine(dataDir, "installations.jsonl");
+        if (!File.Exists(installs)) return list;
+
+        JsonDocument? catalog = null;
+        string catalogPath = Path.Combine(dataDir, @"cache\prod\catalog-cache.json");
+        try { if (File.Exists(catalogPath)) catalog = JsonDocument.Parse(File.ReadAllText(catalogPath)); } catch { }
+        var sizes = ReadEpicSizes(Path.Combine(dataDir, @"cache\disk-size-cache.json"));
+        try
+        {
+            foreach (string line in File.ReadLines(installs))
+            {
+                if (string.IsNullOrWhiteSpace(line)) continue;
+                try
+                {
+                    using var json = JsonDocument.Parse(line);
+                    var m = json.RootElement;
+                    string Str(string key) => m.TryGetProperty(key, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() ?? "" : "";
+                    string ns = Str("namespace"), itemId = Str("itemId"), appName = Str("artifactId"), dir = Str("dir");
+                    if (ns.Length == 0 || itemId.Length == 0 || appName.Length == 0) continue; // header line
+                    if (m.TryGetProperty("complete", out var c) && c.ValueKind == JsonValueKind.False) continue;
+                    if (!Directory.Exists(dir)) continue;
+
+                    string title = Path.GetFileName(dir.TrimEnd('\\'));
+                    string? coverUrl = null;
+                    if (catalog != null && (catalog.RootElement.TryGetProperty("items", out var entries) || catalog.RootElement.TryGetProperty("entries", out entries)) &&
+                        entries.TryGetProperty(itemId, out var entry) && entry.TryGetProperty("item", out var item))
+                    {
+                        if (item.TryGetProperty("categories", out var cats) && cats.ValueKind == JsonValueKind.Array &&
+                            !cats.EnumerateArray().Any(x => x.TryGetProperty("path", out var p) && p.GetString() == "games"))
+                            continue;
+                        if (item.TryGetProperty("title", out var t) && t.GetString() is { Length: > 0 } tt) title = tt;
+                        if (item.TryGetProperty("keyImages", out var imgs) && imgs.ValueKind == JsonValueKind.Array)
+                            coverUrl = imgs.EnumerateArray()
+                                .Where(x => x.TryGetProperty("type", out var ty) && ty.GetString() == "DieselGameBoxTall")
+                                .Select(x => x.TryGetProperty("url", out var u) ? u.GetString() : null)
+                                .FirstOrDefault(u => u != null && u.StartsWith("https://", StringComparison.OrdinalIgnoreCase));
+                    }
+
+                    string exe = Path.Combine(dir, Str("launchExecutable"));
+                    bool hasExe = Str("launchExecutable").Length > 0 && File.Exists(exe);
+                    ImageSource? icon = hasExe ? Win32Interop.ExtractShellIcon(exe, true) : null;
+                    string? coverPath = artCacheDir != null ? CachedArt(coverUrl, artCacheDir, "epic-" + itemId) : null;
+                    var cover = LoadBitmap(coverPath, 236);
+                    list.Add(new SteamGameInfo
+                    {
+                        AppId = StableId("epic:" + appName),
+                        Name = title,
+                        Source = "Epic",
+                        LaunchUri = $"com.epicgames.launcher://apps/{Uri.EscapeDataString(ns)}%3A{Uri.EscapeDataString(itemId)}%3A{Uri.EscapeDataString(appName)}?action=launch&silent=true",
+                        SizeOnDiskBytes = sizes.TryGetValue(appName, out long size) ? size : 0,
+                        IconImage = icon,
+                        IconPath = hasExe ? exe : null,
+                        CoverImagePath = coverPath,
+                        CoverImage = cover,
+                        PosterArt = cover == null ? icon : null,
+                    });
+                }
+                catch (Exception ex) { Debug.WriteLine("[Games] epic install entry: " + ex.Message); }
+            }
+        }
+        finally { catalog?.Dispose(); }
+        return list;
+    }
+
+    private static Dictionary<string, long> ReadEpicSizes(string path)
+    {
+        var map = new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
+        try
+        {
+            if (!File.Exists(path)) return map;
+            using var json = JsonDocument.Parse(File.ReadAllText(path));
+            if (!json.RootElement.TryGetProperty("entries", out var entries)) return map;
+            foreach (var e in entries.EnumerateArray())
+                if (e.TryGetProperty("app_id", out var id) && id.TryGetProperty("appName", out var n) &&
+                    e.TryGetProperty("bytes", out var b) && b.TryGetDouble(out double bytes))
+                    map[n.GetString() ?? ""] = (long)bytes;
+        }
+        catch { }
+        return map;
+    }
+
+    /// <summary>Downloads a store image once (resized by the CDN) and returns the local file, or null.</summary>
+    private static string? CachedArt(string? url, string cacheDir, string key)
+    {
+        if (url == null) return null;
+        string file = Path.Combine(cacheDir, key + ".jpg");
+        if (File.Exists(file)) return file;
+        try
+        {
+            Directory.CreateDirectory(cacheDir);
+            using var http = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(15) };
+            byte[] bytes = http.GetByteArrayAsync(url + "?h=354&w=236&resize=1").GetAwaiter().GetResult();
+            if (bytes.Length < 512) return null;
+            File.WriteAllBytes(file + ".tmp", bytes);
+            File.Move(file + ".tmp", file, true);
+            return file;
+        }
+        catch (Exception ex) { Debug.WriteLine("[Games] art download: " + ex.Message); return null; }
     }
 
     // ---------------- helpers ----------------
