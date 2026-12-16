@@ -676,8 +676,9 @@
                 
                 <!-- Right-click dark context menu for any app icon -->
                 <Button.ContextMenu>
+                    <!-- Só ações do app. Abre para cima: o último item (Fechar) fica junto do cursor, como na barra do Windows.
+                         Ações da dock inteira (tamanho, personalizar, sair) ficam no menu da área vazia da dock. -->
                     <ContextMenu Style="{StaticResource DarkContextMenuStyle}">
-                        <!-- Nova Janela / Instância -->
                         <MenuItem Header="Nova janela"
                                   Command="{Binding LaunchNewInstanceCommand}"
                                   Style="{StaticResource DarkMenuItemStyle}">
@@ -685,17 +686,29 @@
                                 <controls:Icon Kind="plus" Size="12" Foreground="{DynamicResource TextSecondaryBrush}" />
                             </MenuItem.Icon>
                         </MenuItem>
-
-                        <!-- Fechar janela única ou todas -->
-                        <MenuItem Header="Fechar todas as janelas"
-                                  Command="{Binding CloseAllWindowsCommand}"
-                                  Visibility="{Binding HasMultipleWindows, Converter={StaticResource BoolToVis}}"
+                        <MenuItem Header="{Binding PinMenuText}"
+                                  Command="{Binding TogglePinCommand}"
                                   Style="{StaticResource DarkMenuItemStyle}">
                             <MenuItem.Icon>
-                                <controls:Icon Kind="x" Size="12" Foreground="{DynamicResource AccentRedBrush}" />
+                                <controls:Icon Kind="pin" Size="13" Foreground="{DynamicResource AccentColorBrush}" />
                             </MenuItem.Icon>
                         </MenuItem>
-
+                        <Separator Background="{DynamicResource StrokeBrush}" Margin="2,3" />
+                        <MenuItem Header="Mover para a Esquerda"
+                                  Command="{Binding MoveLeftCommand}"
+                                  Style="{StaticResource DarkMenuItemStyle}">
+                            <MenuItem.Icon>
+                                <controls:Icon Kind="chevron-left" Size="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                            </MenuItem.Icon>
+                        </MenuItem>
+                        <MenuItem Header="Mover para a Direita"
+                                  Command="{Binding MoveRightCommand}"
+                                  Style="{StaticResource DarkMenuItemStyle}">
+                            <MenuItem.Icon>
+                                <controls:Icon Kind="chevron-right" Size="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                            </MenuItem.Icon>
+                        </MenuItem>
+                        <Separator Background="{DynamicResource StrokeBrush}" Margin="2,3" Visibility="{Binding HasOpenWindow, Converter={StaticResource BoolToVis}}" />
                         <MenuItem Header="Minimizar todas as janelas"
                                   Command="{Binding MinimizeAllWindowsCommand}"
                                   Visibility="{Binding HasMultipleWindows, Converter={StaticResource BoolToVis}}"
@@ -704,85 +717,18 @@
                                 <controls:Icon Kind="minimize-2" Size="12" Foreground="{DynamicResource TextSecondaryBrush}" />
                             </MenuItem.Icon>
                         </MenuItem>
-
-                        <!-- Fechar janela (quando apenas 1 janela aberta) -->
-                        <MenuItem Header="Fechar janela"
+                        <MenuItem Header="Fechar todas as janelas"
                                   Command="{Binding CloseAllWindowsCommand}"
-                                  Visibility="{Binding HasSingleWindow, Converter={StaticResource BoolToVis}}"
+                                  Visibility="{Binding HasMultipleWindows, Converter={StaticResource BoolToVis}}"
                                   Style="{StaticResource DarkMenuItemStyle}">
                             <MenuItem.Icon>
                                 <controls:Icon Kind="x" Size="12" Foreground="{DynamicResource AccentRedBrush}" />
                             </MenuItem.Icon>
                         </MenuItem>
-
-                        <Separator Background="{DynamicResource BarBorderBrush}" Margin="2,3" />
-
-                        <!-- Fixar / Desafixar da Dock: saves to JSON immediately! -->
-                        <MenuItem Header="{Binding PinMenuText}"
-                                  Command="{Binding TogglePinCommand}"
+                        <MenuItem Header="Fechar janela"
+                                  Command="{Binding CloseAllWindowsCommand}"
+                                  Visibility="{Binding HasSingleWindow, Converter={StaticResource BoolToVis}}"
                                   Style="{StaticResource DarkMenuItemStyle}">
-                            <MenuItem.Icon>
-                                <controls:Icon Kind="pin" Size="13" Foreground="{DynamicResource AccentColorBrush}" />
-                            </MenuItem.Icon>
-                        </MenuItem>
-
-                        <Separator Background="{DynamicResource BarBorderBrush}" Margin="2,3" />
-
-                        <!-- Mover para a Esquerda / Direita -->
-                        <MenuItem Header="Mover para a Esquerda"
-                                  Command="{Binding MoveLeftCommand}"
-                                  Style="{StaticResource DarkMenuItemStyle}">
-                            <MenuItem.Icon>
-                                <controls:Icon Kind="chevron-left" Size="12" Foreground="{DynamicResource TextSecondaryBrush}" />
-                            </MenuItem.Icon>
-                        </MenuItem>
-
-                        <MenuItem Header="Mover para a Direita"
-                                  Command="{Binding MoveRightCommand}"
-                                  Style="{StaticResource DarkMenuItemStyle}">
-                            <MenuItem.Icon>
-                                <controls:Icon Kind="chevron-right" Size="12" Foreground="{DynamicResource TextSecondaryBrush}" />
-                            </MenuItem.Icon>
-                        </MenuItem>
-
-                        <Separator Background="{DynamicResource BarBorderBrush}" Margin="2,3" />
-
-                        <!-- Tamanho da Dock -->
-                        <MenuItem Header="Tamanho da Dock" Style="{StaticResource DarkMenuItemStyle}">
-                            <MenuItem.Icon>
-                                <controls:Icon Kind="scaling" Size="13" Foreground="{DynamicResource AccentColorBrush}" />
-                            </MenuItem.Icon>
-                            <MenuItem Header="Compacto (38px)" Command="{Binding DataContext.SetBarHeightCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="38" Style="{StaticResource DarkMenuItemStyle}" />
-                            <MenuItem Header="Padrão (48px)" Command="{Binding DataContext.SetBarHeightCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="48" Style="{StaticResource DarkMenuItemStyle}" />
-                            <MenuItem Header="Médio (58px)" Command="{Binding DataContext.SetBarHeightCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="58" Style="{StaticResource DarkMenuItemStyle}" />
-                            <MenuItem Header="Grande (68px)" Command="{Binding DataContext.SetBarHeightCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="68" Style="{StaticResource DarkMenuItemStyle}" />
-                        </MenuItem>
-
-                        <!-- Personalizar Dock... -->
-                        <MenuItem Header="Personalizar Dock..."
-                                  Command="{Binding DataContext.OpenCustomizationCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                                  Style="{StaticResource DarkMenuItemStyle}">
-                            <MenuItem.Icon>
-                                <controls:Icon Kind="settings" Size="13" Foreground="{DynamicResource TextSecondaryBrush}" />
-                            </MenuItem.Icon>
-                        </MenuItem>
-
-                        <!-- Alternar Barra do Windows -->
-                        <MenuItem Header="Alternar Barra do Windows"
-                                  Command="{Binding DataContext.ToggleNativeTaskbarCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                                  Style="{StaticResource DarkMenuItemStyle}">
-                            <MenuItem.Icon>
-                                <controls:Icon Kind="panel-bottom" Size="13" Foreground="{DynamicResource TextSecondaryBrush}" />
-                            </MenuItem.Icon>
-                        </MenuItem>
-
-                        <Separator Background="{DynamicResource BarBorderBrush}" Margin="2,3" />
-
-                        <!-- Sair do WinDock -->
-                        <MenuItem Header="Sair do WinDock"
-                                  Command="{Binding DataContext.ExitAppCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                                  Style="{StaticResource DarkMenuItemStyle}"
-                                  Foreground="{DynamicResource AccentRedBrush}">
                             <MenuItem.Icon>
                                 <controls:Icon Kind="x" Size="12" Foreground="{DynamicResource AccentRedBrush}" />
                             </MenuItem.Icon>
@@ -2946,6 +2892,25 @@
             ClipToBounds="False">
         <Border.ContextMenu>
             <ContextMenu Style="{StaticResource DarkContextMenuStyle}">
+                <!-- Sair fica no topo: o menu abre para cima, então este é o item mais longe do cursor. Pede confirmação. -->
+                <MenuItem Header="Sair do WinDock…"
+                          Command="{Binding ExitAppCommand}"
+                          Style="{StaticResource DarkMenuItemStyle}"
+                          Foreground="{DynamicResource DangerBrush}">
+                    <MenuItem.Icon>
+                        <controls:Icon Kind="power" Size="12" Foreground="{DynamicResource DangerBrush}" />
+                    </MenuItem.Icon>
+                </MenuItem>
+                <Separator Background="{DynamicResource StrokeBrush}" Margin="2,3" />
+                <MenuItem Header="Tamanho da Dock" Style="{StaticResource DarkMenuItemStyle}">
+                    <MenuItem.Icon>
+                        <controls:Icon Kind="scaling" Size="13" Foreground="{DynamicResource AccentColorBrush}" />
+                    </MenuItem.Icon>
+                    <MenuItem Header="Compacto (38px)" Command="{Binding SetBarHeightCommand}" CommandParameter="38" Style="{StaticResource DarkMenuItemStyle}" />
+                    <MenuItem Header="Padrão (48px)" Command="{Binding SetBarHeightCommand}" CommandParameter="48" Style="{StaticResource DarkMenuItemStyle}" />
+                    <MenuItem Header="Médio (58px)" Command="{Binding SetBarHeightCommand}" CommandParameter="58" Style="{StaticResource DarkMenuItemStyle}" />
+                    <MenuItem Header="Grande (68px)" Command="{Binding SetBarHeightCommand}" CommandParameter="68" Style="{StaticResource DarkMenuItemStyle}" />
+                </MenuItem>
                 <MenuItem Header="Personalizar WinDock / Configurações"
                           Command="{Binding OpenCustomizationCommand}"
                           Style="{StaticResource DarkMenuItemStyle}"
@@ -2973,15 +2938,6 @@
                           Style="{StaticResource DarkMenuItemStyle}">
                     <MenuItem.Icon>
                         <controls:Icon Kind="rotate-cw" Size="13" Foreground="{DynamicResource TextSecondaryBrush}" />
-                    </MenuItem.Icon>
-                </MenuItem>
-                <Separator Background="{DynamicResource BarBorderBrush}" Margin="2,3" />
-                <MenuItem Header="Fechar WinDock"
-                          Command="{Binding ExitAppCommand}"
-                          Style="{StaticResource DarkMenuItemStyle}"
-                          Foreground="{DynamicResource AccentRedBrush}">
-                    <MenuItem.Icon>
-                        <controls:Icon Kind="x" Size="12" Foreground="{DynamicResource AccentRedBrush}" />
                     </MenuItem.Icon>
                 </MenuItem>
             </ContextMenu>

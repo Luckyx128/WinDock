@@ -4875,6 +4875,11 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
 
     private void ExecuteExitApp()
     {
+        // Confirm: the dock menu is easy to misclick and quitting removes the dock until it is started again.
+        var answer = System.Windows.MessageBox.Show(
+            "Sair do WinDock? A barra do Windows volta até você abrir o WinDock de novo.",
+            "WinDock", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No);
+        if (answer != MessageBoxResult.Yes) return;
         SafeInvoke(_nativeTaskbarService.ShowNativeTaskbar);
         Application.Current?.Shutdown();
     }
