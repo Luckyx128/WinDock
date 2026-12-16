@@ -169,6 +169,7 @@ public static class SnapshotRenderer
             RunDropSelfTest(outputDir);
             RunGameModeSelfTest(vm, outputDir);
             RenderFolderStack(outputDir);
+            RenderQuickSearch(outputDir);
             RunAutoThemeSelfTest(outputDir);
             File.WriteAllText(Path.Combine(outputDir, "media-match-test.txt"), string.Join(Environment.NewLine, new[]
             {
@@ -367,6 +368,36 @@ public static class SnapshotRenderer
         catch (Exception ex) { log.AppendLine("ERROR " + ex); }
         finally { try { Directory.Delete(root, true); } catch { } }
         File.WriteAllText(Path.Combine(outputDir, "stack-test.txt"), log.ToString());
+    }
+
+    /// <summary>Quick search bar: empty (recent files) and with a query (real apps index, read-only) + ranking checks.</summary>
+    private static void RenderQuickSearch(string outputDir)
+    {
+        var log = new System.Text.StringBuilder();
+        try
+        {
+            var service = new QuickSearchService();
+            service.LoadAppsNow();
+            log.AppendLine($"apps={service.AppCount} (expect > 0)");
+            var recent = QuickSearchService.LoadRecent();
+            log.AppendLine($"recent={recent.Count}");
+            log.AppendLine($"accent-less 'tema automatico' -> {service.Search("tema automatico", recent).FirstOrDefault()?.Title} (expect Tema automático)");
+            log.AppendLine($"'bloco' -> {service.Search("bloco", recent).FirstOrDefault()?.Title}");
+            log.AppendLine($"'xyzqwk' -> {service.Search("xyzqwk", recent).Count} (expect 0)");
+
+            var window = new QuickSearchWindow(service);
+            var host = HostOffscreen(window, 632, 640);
+            window.ShortcutText = "Alt+Espaço";
+            window.Preview(string.Empty, recent);
+            Pump(400);
+            Save((FrameworkElement)host.Content, Path.Combine(outputDir, "quicksearch-empty.png"), null);
+            window.Preview("tem", recent);
+            Pump(600);
+            Save((FrameworkElement)host.Content, Path.Combine(outputDir, "quicksearch.png"), null);
+            host.Close();
+        }
+        catch (Exception ex) { log.AppendLine("ERROR " + ex); }
+        File.WriteAllText(Path.Combine(outputDir, "quicksearch-test.txt"), log.ToString());
     }
 
     /// <summary>Wallpaper accent from generated images (no user files): vivid → its hue, gray → none.</summary>

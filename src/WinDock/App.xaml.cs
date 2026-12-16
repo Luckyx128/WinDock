@@ -3,6 +3,7 @@ using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
+using WinDock.Interop;
 using WinDock.Models;
 using WinDock.Services;
 using WinDock.ViewModels;
@@ -203,6 +204,7 @@ public partial class App : System.Windows.Application
         // closing the dock now ends the app, which runs OnExit (restores the native taskbar).
         _taskbarWindow.Closed += (_, _) => { if (!_exitStarted) Shutdown(); };
         CreateCloseListener();
+        SetupQuickSearch();
         LogDiagnostic("[OnStartup] TaskbarWindow created.");
         _taskbarWindow.Show();
         LogDiagnostic("[OnStartup] TaskbarWindow.Show() called.");
@@ -270,6 +272,12 @@ public partial class App : System.Windows.Application
         _closeListener.AddHook((IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled) =>
         {
             const int WM_CLOSE = 0x0010, WM_ENDSESSION = 0x0016;
+            if (msg == Win32Interop.WM_HOTKEY && wParam.ToInt32() == QuickSearchHotkeyId)
+            {
+                handled = true;
+                ShowQuickSearch();
+                return IntPtr.Zero;
+            }
             if (msg == WM_CLOSE || (msg == WM_ENDSESSION && wParam != IntPtr.Zero))
             {
                 LogDiagnostic(msg == WM_CLOSE ? "[CloseListener] WM_CLOSE: exiting." : "[CloseListener] WM_ENDSESSION: exiting.");
@@ -287,6 +295,66 @@ public partial class App : System.Windows.Application
             }
             return IntPtr.Zero;
         });
+    }
+
+    private const int QuickSearchHotkeyId = 0x5157;
+    private bool _quickSearchRegistered;
+    private QuickSearchService? _quickSearchService;
+    private QuickSearchWindow? _quickSearchWindow;
+
+    /// <summary>
+    /// Global shortcut for the quick search bar, on the close listener's HWND. Alt+Space, or Ctrl+Alt+Space when
+    /// another app holds it. Released while a fullscreen app is in front, so games keep their keys.
+    /// </summary>
+    private void SetupQuickSearch()
+    {
+        if (_mainViewModel == null) return;
+        _mainViewModel.PropertyChanged += (_, args) =>
+        {
+            if (args.PropertyName is nameof(MainViewModel.QuickSearchEnabled) or nameof(MainViewModel.IsFullscreenActive))
+                UpdateQuickSearchHotkey();
+        };
+        UpdateQuickSearchHotkey();
+    }
+
+    private void UpdateQuickSearchHotkey()
+    {
+        if (_closeListener == null || _mainViewModel == null) return;
+        IntPtr hwnd = _closeListener.Handle;
+        bool want = _mainViewModel.QuickSearchEnabled && !_mainViewModel.IsFullscreenActive;
+        if (want == _quickSearchRegistered) return;
+        if (!want)
+        {
+            Win32Interop.UnregisterHotKey(hwnd, QuickSearchHotkeyId);
+            _quickSearchRegistered = false;
+            return;
+        }
+        if (Win32Interop.RegisterHotKey(hwnd, QuickSearchHotkeyId, Win32Interop.MOD_ALT | Win32Interop.MOD_NOREPEAT, Win32Interop.VK_SPACE))
+        {
+            _mainViewModel.QuickSearchShortcut = "Alt+Espaço";
+            _quickSearchRegistered = true;
+        }
+        else if (Win32Interop.RegisterHotKey(hwnd, QuickSearchHotkeyId,
+                     Win32Interop.MOD_CONTROL | Win32Interop.MOD_ALT | Win32Interop.MOD_NOREPEAT, Win32Interop.VK_SPACE))
+        {
+            _mainViewModel.QuickSearchShortcut = "Ctrl+Alt+Espaço";
+            _quickSearchRegistered = true;
+        }
+        LogDiagnostic($"[QuickSearch] hotkey registered={_quickSearchRegistered} ({_mainViewModel.QuickSearchShortcut})");
+    }
+
+    private void ShowQuickSearch()
+    {
+        if (_mainViewModel == null || _mainViewModel.IsFullscreenActive) return;
+        _quickSearchService ??= new QuickSearchService();
+        if (_quickSearchWindow == null)
+        {
+            _quickSearchWindow = new QuickSearchWindow(_quickSearchService);
+            _quickSearchWindow.OpenSettingsRequested += tab => OnOpenCustomizationRequested(tab);
+        }
+        _quickSearchWindow.ShortcutText = _mainViewModel.QuickSearchShortcut;
+        if (_quickSearchWindow.IsVisible && _quickSearchWindow.IsActive) { _quickSearchWindow.Hide(); return; }
+        _quickSearchWindow.ShowSearch();
     }
 
     protected override void OnExit(ExitEventArgs e)

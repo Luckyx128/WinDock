@@ -18,6 +18,8 @@ public sealed class DockSettings
     public bool ShowShelf { get; set; } = true;
     /// <summary>Game mode: with a fullscreen app, pause animations, widgets and background queries.</summary>
     public bool AutoGameMode { get; set; } = true;
+    /// <summary>Global shortcut (Alt+Space) opens the quick search bar.</summary>
+    public bool QuickSearchEnabled { get; set; } = true;
     /// <summary>Accent follows the wallpaper's dominant color.</summary>
     public bool AutoAccentFromWallpaper { get; set; }
     /// <summary>Between NightStartHour and DayStartHour the dock uses NightThemeId.</summary>

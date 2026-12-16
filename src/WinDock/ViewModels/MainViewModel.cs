@@ -732,6 +732,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     private bool _showDownloads = true;
     private bool _showShelf = true;
     private bool _autoGameMode = true;
+    private bool _quickSearchEnabled = true;
     private bool _autoAccentFromWallpaper;
     private bool _nightThemeEnabled;
     private string _nightThemeId = "grafite";
@@ -1894,6 +1895,8 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             _showShelf = settings.ShowShelf;
             OnPropertyChanged(nameof(ShowShelf));
             AutoGameMode = settings.AutoGameMode;
+            _quickSearchEnabled = settings.QuickSearchEnabled;
+            OnPropertyChanged(nameof(QuickSearchEnabled));
             _autoAccentFromWallpaper = settings.AutoAccentFromWallpaper;
             _nightThemeEnabled = settings.NightThemeEnabled;
             _nightThemeId = string.IsNullOrWhiteSpace(settings.NightThemeId) ? "grafite" : settings.NightThemeId;
@@ -2084,6 +2087,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             settings.ShowDownloads = ShowDownloads;
             settings.ShowShelf = ShowShelf;
             settings.AutoGameMode = AutoGameMode;
+            settings.QuickSearchEnabled = QuickSearchEnabled;
             settings.AutoAccentFromWallpaper = _autoAccentFromWallpaper;
             settings.NightThemeEnabled = _nightThemeEnabled;
             settings.NightThemeId = _nightThemeId;
@@ -2493,6 +2497,29 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         _autoThemeTimer.Tick += (_, _) => { if (_autoAccentFromWallpaper || _nightThemeEnabled) RefreshAutoTheme(); };
         _autoThemeTimer.Start();
         RefreshAutoTheme(force: true);
+    }
+
+    /// <summary>Global shortcut (Alt+Space) opens the quick search bar; App registers it.</summary>
+    public bool QuickSearchEnabled
+    {
+        get => _quickSearchEnabled;
+        set
+        {
+            if (_quickSearchEnabled != value)
+            {
+                _quickSearchEnabled = value;
+                OnPropertyChanged();
+                SaveAllCustomizationsToDisk();
+            }
+        }
+    }
+
+    /// <summary>Shortcut actually registered ("Alt+Espaço", or the fallback), shown in the settings.</summary>
+    private string _quickSearchShortcut = "Alt+Espaço";
+    public string QuickSearchShortcut
+    {
+        get => _quickSearchShortcut;
+        set { if (_quickSearchShortcut != value) { _quickSearchShortcut = value; OnPropertyChanged(); } }
     }
 
     public bool AutoGameMode
