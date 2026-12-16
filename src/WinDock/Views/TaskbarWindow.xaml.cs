@@ -920,4 +920,14 @@ public partial class TaskbarWindow : Window
             _widgetsWindow.Close();
         }
     }
+
+    /// <summary>
+    /// The time sits inside the quick settings button: take the press before the button does, so a click on the time
+    /// opens calendar and notifications (Win+N) instead of quick settings (Win+A).
+    /// </summary>
+    private void TrayClock_PreviewMouseLeftButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        e.Handled = true;
+        _viewModel.OpenNotificationsCommand.Execute(null);
+    }
 }

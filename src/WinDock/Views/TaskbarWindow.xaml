@@ -3256,10 +3256,8 @@
                     <!-- Hora sempre visível (opção "Hora na barra"); clique abre calendário e notificações -->
                     <Border Background="Transparent" Cursor="Hand" HorizontalAlignment="Stretch" Margin="0,1,0,0"
                             ToolTip="{Binding CurrentDateText, StringFormat='{}{0} · calendário e notificações (Win + N)'}"
+                            PreviewMouseLeftButtonDown="TrayClock_PreviewMouseLeftButtonDown"
                             Visibility="{Binding ShowTrayClock, Converter={StaticResource BoolToVis}}">
-                        <Border.InputBindings>
-                            <MouseBinding Gesture="LeftClick" Command="{Binding OpenNotificationsCommand}" />
-                        </Border.InputBindings>
                         <TextBlock Text="{Binding CurrentTimeText}" FontSize="10" FontWeight="SemiBold"
                                    LineHeight="12" LineStackingStrategy="BlockLineHeight"
                                    Foreground="{DynamicResource TextPrimaryBrush}" HorizontalAlignment="Center" />
