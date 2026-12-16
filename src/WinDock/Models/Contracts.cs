@@ -147,6 +147,13 @@ public sealed class SteamGameInfo
     public ImageSource? HeaderImage { get; init; }
     public ImageSource? LogoImage { get; init; }
     public ImageSource? CoverImage { get; init; }
+    /// <summary>Store the game comes from: "Steam", "Xbox" or "Epic".</summary>
+    public string Source { get; init; } = "Steam";
+    /// <summary>Non-Steam games: what opens the game (shell:AppsFolder AUMID or a launcher URI).</summary>
+    public string? LaunchUri { get; init; }
+    /// <summary>Non-Steam games without a vertical cover: square art shown over a blurred copy of itself.</summary>
+    public ImageSource? PosterArt { get; init; }
+    public bool IsSteam => Source == "Steam";
 
     public bool IsDownloading => StateFlags != 4 && BytesToDownload > 0 && BytesDownloaded < BytesToDownload;
     public double DownloadPercent => BytesToDownload > 0 ? Math.Clamp(BytesDownloaded * 100.0 / BytesToDownload, 0.0, 100.0) : 100.0;
@@ -154,7 +161,7 @@ public sealed class SteamGameInfo
     {
         get
         {
-            if (SizeOnDiskBytes <= 0) return "0 GB";
+            if (SizeOnDiskBytes <= 0) return IsSteam ? "0 GB" : Source;
             double gb = SizeOnDiskBytes / (1024.0 * 1024.0 * 1024.0);
             return gb >= 1.0 ? $"{gb:0.0} GB" : $"{SizeOnDiskBytes / (1024.0 * 1024.0):0} MB";
         }
@@ -163,7 +170,7 @@ public sealed class SteamGameInfo
     {
         get
         {
-            if (LastPlayedUnix <= 0) return "Nunca jogado";
+            if (LastPlayedUnix <= 0) return IsSteam ? "Nunca jogado" : "sem registro";
             var dt = DateTimeOffset.FromUnixTimeSeconds(LastPlayedUnix).ToLocalTime();
             var diff = DateTimeOffset.Now - dt;
             if (diff.TotalMinutes < 60) return "Hoje";

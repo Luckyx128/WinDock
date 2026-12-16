@@ -187,6 +187,27 @@
                                                            TextTrimming="CharacterEllipsis" />
                                             </StackPanel>
                                         </Border>
+                                        <!-- Xbox/Epic: sem capa vertical no disco; a arte quadrada sobre uma cópia desfocada dela mesma -->
+                                        <Grid Background="{DynamicResource SurfaceBrush}" IsHitTestVisible="False">
+                                            <Grid.Style>
+                                                <Style TargetType="Grid">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding PosterArt}" Value="{x:Null}">
+                                                            <Setter Property="Visibility" Value="Collapsed" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Grid.Style>
+                                        <Image Source="{Binding PosterArt}" Stretch="UniformToFill" Opacity="0.55"
+                                               RenderOptions.BitmapScalingMode="LowQuality" IsHitTestVisible="False">
+                                            <Image.Effect>
+                                                <BlurEffect Radius="22" KernelType="Gaussian" />
+                                            </Image.Effect>
+                                        </Image>
+                                        <Image Source="{Binding PosterArt}" Stretch="Uniform" Width="96" Height="96"
+                                               VerticalAlignment="Top" Margin="0,26,0,0"
+                                               RenderOptions.BitmapScalingMode="HighQuality" IsHitTestVisible="False" />
+                                        </Grid>
                                         <!-- Capa Vertical Oficial (library_capsule 300x450 / library_600x900) -->
                                         <Image Source="{Binding CoverImage}"
                                                Stretch="UniformToFill"
@@ -215,6 +236,15 @@
                                                Margin="7,0,7,7" />
                                 </Border>
 
+                                <!-- Selo da loja (só Xbox e Epic) -->
+                                <Border x:Name="SourceBadge" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="6,6,0,0"
+                                        Height="18" Padding="7,0" CornerRadius="{StaticResource RadiusPillSm}"
+                                        Background="{DynamicResource SurfaceOverlayBrush}" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1"
+                                        IsHitTestVisible="False" Visibility="Collapsed">
+                                    <TextBlock Text="{Binding Source}" FontSize="9" FontWeight="SemiBold" VerticalAlignment="Center"
+                                               Foreground="{DynamicResource TextPrimaryBrush}" />
+                                </Border>
+
                                 <!-- c) Botão central de Play (x:Name="PlayBadge") -->
                                 <Border x:Name="PlayBadge"
                                         Width="38"
@@ -233,6 +263,9 @@
                         </Border>
 
                         <ControlTemplate.Triggers>
+                            <DataTrigger Binding="{Binding IsSteam}" Value="False">
+                                <Setter TargetName="SourceBadge" Property="Visibility" Value="Visible" />
+                            </DataTrigger>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Trigger.EnterActions>
                                     <BeginStoryboard>
@@ -740,7 +773,8 @@
                     </Grid>
 
                     <!-- Installed Steam Games Carousel (Shelf / Vitrine de Posters 2:3) -->
-                    <ScrollViewer HorizontalScrollBarVisibility="Auto"
+                    <ScrollViewer x:Name="GamesScroller"
+                                  HorizontalScrollBarVisibility="Auto"
                                   VerticalScrollBarVisibility="Disabled"
                                   PreviewMouseWheel="SteamScrollViewer_PreviewMouseWheel"
                                   Height="195"

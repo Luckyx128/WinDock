@@ -5111,7 +5111,11 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
 
     private void ExecuteLaunchSteamGame(object? parameter)
     {
-        if (parameter is SteamGameInfo game && game.AppId > 0)
+        if (parameter is SteamGameInfo { IsSteam: false } other)
+        {
+            SafeInvoke(() => GameLibraryService.Launch(other));
+        }
+        else if (parameter is SteamGameInfo game && game.AppId > 0)
         {
             SafeInvoke(() => _steamIntegrationService.LaunchGame(game.AppId));
         }
@@ -5316,6 +5320,10 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
                 try { steam = _steamIntegrationService.GetStatus(); }
                 catch { steam = new SteamStatus(); }
 
+                IReadOnlyList<SteamGameInfo> otherGames;
+                try { otherGames = _gameLibrary.GetGames(); }
+                catch { otherGames = Array.Empty<SteamGameInfo>(); }
+
                 AiUsageSnapshot ai;
                 try { ai = _aiUsageService.GetUsageSnapshot(); }
                 catch { ai = new AiUsageSnapshot(); }
@@ -5336,7 +5344,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
                 try { weather = _weatherService.GetStatus(); }
                 catch { weather = new WeatherStatus(); }
 
-                return (hw, media, steam, ai, discord, tray, bin, weather);
+                return (hw, media, steam, otherGames, ai, discord, tray, bin, weather);
             });
 
             if (_isDisposed)
@@ -5346,7 +5354,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
 
             Hardware = snapshot.hw;
             CurrentMedia = snapshot.media;
-            UpdateSteamState(snapshot.steam);
+            UpdateSteamState(snapshot.steam, snapshot.otherGames);
             UpdateAiState(snapshot.ai);
             DiscordStatus = snapshot.discord;
             SystemTrayStatus = snapshot.tray;
@@ -5361,9 +5369,12 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         }
     }
 
-    private void UpdateSteamState(SteamStatus status)
+    /// <summary>Xbox and Epic games shown in the showcase after the Steam ones.</summary>
+    private readonly GameLibraryService _gameLibrary = new();
+
+    private void UpdateSteamState(SteamStatus status, IReadOnlyList<SteamGameInfo>? otherGames = null)
     {
-        var games = status.InstalledGames ?? Array.Empty<SteamGameInfo>();
+        var games = (status.InstalledGames ?? Array.Empty<SteamGameInfo>()).Concat(otherGames ?? Array.Empty<SteamGameInfo>()).ToList();
         bool gamesChanged = games.Count != InstalledGames.Count
                             || !games.Select(g => g.AppId).SequenceEqual(InstalledGames.Select(g => g.AppId));
 

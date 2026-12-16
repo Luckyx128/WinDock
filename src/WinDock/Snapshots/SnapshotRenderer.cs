@@ -88,6 +88,31 @@ public static class SnapshotRenderer
             vm.IsDesktopWidgetEditMode = false;
             Pump(1200);
             Save((FrameworkElement)widgetsHost.Content, Path.Combine(outputDir, "widgets.png"), wallpaper);
+            // Games showcase scrolled to the end, where the Xbox/Epic games follow the Steam ones.
+            if (widgets.FindName("GamesScroller") is System.Windows.Controls.ScrollViewer games &&
+                widgets.FindName("SteamCard") is FrameworkElement steamCard)
+            {
+                games.ScrollToRightEnd();
+                Pump(400);
+                Save(steamCard, Path.Combine(outputDir, "widgets-games.png"), null);
+                File.WriteAllLines(Path.Combine(outputDir, "games-test.txt"),
+                    vm.InstalledGames.Select(g => $"{g.Source}\t{g.Name}\t{g.LaunchUri}\tart={(g.CoverImage ?? g.PosterArt) != null}"));
+                games.ScrollToLeftEnd();
+                // Epic: sample manifests in a temp folder (a game and an app that must be skipped).
+                string epicDir = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), "windock-epic-" + Guid.NewGuid().ToString("N")[..8])).FullName;
+                try
+                {
+                    File.WriteAllText(Path.Combine(epicDir, "a.item"), "{\"DisplayName\":\"Jogo Teste\",\"AppName\":\"Fig\",\"CatalogNamespace\":\"ns1\",\"CatalogItemId\":\"id1\",\"InstallLocation\":\"C:\\\\Nada\",\"LaunchExecutable\":\"x.exe\",\"InstallSize\":2147483648,\"AppCategories\":[\"public\",\"games\"]}");
+                    File.WriteAllText(Path.Combine(epicDir, "b.item"), "{\"DisplayName\":\"Unreal Engine\",\"AppName\":\"UE_5\",\"AppCategories\":[\"engines\"]}");
+                    var epic = GameLibraryService.LoadEpicGames(epicDir);
+                    File.AppendAllLines(Path.Combine(outputDir, "games-test.txt"), new[]
+                    {
+                        $"epic-test count={epic.Count} (expect 1) name={epic.FirstOrDefault()?.Name} size={epic.FirstOrDefault()?.SizeFormatted}",
+                        $"epic-test uri={epic.FirstOrDefault()?.LaunchUri} (expect com.epicgames.launcher://apps/ns1%3Aid1%3AFig?action=launch&silent=true)",
+                    });
+                }
+                finally { try { Directory.Delete(epicDir, true); } catch { } }
+            }
             vm.IsDesktopWidgetEditMode = true;
             Pump(800);
             Save((FrameworkElement)widgetsHost.Content, Path.Combine(outputDir, "widgets-grid.png"), wallpaper);
