@@ -734,6 +734,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     private bool _autoGameMode = true;
     private bool _quickSearchEnabled = true;
     private bool _showGamePerfOverlay;
+    private bool _autoCheckUpdates = true;
     private bool _autoAccentFromWallpaper;
     private bool _nightThemeEnabled;
     private string _nightThemeId = "grafite";
@@ -1178,6 +1179,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         ToggleWidgetsCommand = new RelayCommand(ExecuteToggleWidgets);
         RefreshAllCommand = new RelayCommand(() => _ = RefreshTelemetryAsync());
         ExitAppCommand = new RelayCommand(ExecuteExitApp);
+        Updates = new UpdateViewModel(() => AutoCheckUpdates, () => IsFullscreenActive);
         OpenCustomizationCommand = new RelayCommand(() => OpenCustomizationRequested?.Invoke());
         OpenStartMenuCommand = new RelayCommand(ExecuteOpenStartMenu);
         OpenWinXMenuCommand = new RelayCommand(ExecuteOpenWinXMenu);
@@ -1900,6 +1902,8 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             OnPropertyChanged(nameof(QuickSearchEnabled));
             _showGamePerfOverlay = settings.ShowGamePerfOverlay;
             OnPropertyChanged(nameof(ShowGamePerfOverlay));
+            _autoCheckUpdates = settings.AutoCheckUpdates;
+            OnPropertyChanged(nameof(AutoCheckUpdates));
             _autoAccentFromWallpaper = settings.AutoAccentFromWallpaper;
             _nightThemeEnabled = settings.NightThemeEnabled;
             _nightThemeId = string.IsNullOrWhiteSpace(settings.NightThemeId) ? "grafite" : settings.NightThemeId;
@@ -2092,6 +2096,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             settings.AutoGameMode = AutoGameMode;
             settings.QuickSearchEnabled = QuickSearchEnabled;
             settings.ShowGamePerfOverlay = ShowGamePerfOverlay;
+            settings.AutoCheckUpdates = AutoCheckUpdates;
             settings.AutoAccentFromWallpaper = _autoAccentFromWallpaper;
             settings.NightThemeEnabled = _nightThemeEnabled;
             settings.NightThemeId = _nightThemeId;
@@ -2512,6 +2517,23 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             if (_quickSearchEnabled != value)
             {
                 _quickSearchEnabled = value;
+                OnPropertyChanged();
+                SaveAllCustomizationsToDisk();
+            }
+        }
+    }
+
+    /// <summary>Updates from the GitHub releases (settings › Comportamento); App starts the checks.</summary>
+    public UpdateViewModel Updates { get; }
+
+    public bool AutoCheckUpdates
+    {
+        get => _autoCheckUpdates;
+        set
+        {
+            if (_autoCheckUpdates != value)
+            {
+                _autoCheckUpdates = value;
                 OnPropertyChanged();
                 SaveAllCustomizationsToDisk();
             }

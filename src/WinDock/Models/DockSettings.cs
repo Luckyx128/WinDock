@@ -22,6 +22,8 @@ public sealed class DockSettings
     public bool QuickSearchEnabled { get; set; } = true;
     /// <summary>Small performance panel (CPU, GPU, VRAM) over fullscreen games.</summary>
     public bool ShowGamePerfOverlay { get; set; }
+    /// <summary>Checks the GitHub releases for a newer version at startup and every 12 hours.</summary>
+    public bool AutoCheckUpdates { get; set; } = true;
     /// <summary>Accent follows the wallpaper's dominant color.</summary>
     public bool AutoAccentFromWallpaper { get; set; }
     /// <summary>Between NightStartHour and DayStartHour the dock uses NightThemeId.</summary>

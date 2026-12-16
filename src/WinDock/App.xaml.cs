@@ -206,6 +206,8 @@ public partial class App : System.Windows.Application
         CreateCloseListener();
         SetupQuickSearch();
         SetupGamePerfOverlay(hardwareMonitor);
+        _mainViewModel.Updates.RestartRequested += () => Dispatcher.BeginInvoke(new Action(Shutdown));
+        _mainViewModel.Updates.Start();
         LogDiagnostic("[OnStartup] TaskbarWindow created.");
         _taskbarWindow.Show();
         LogDiagnostic("[OnStartup] TaskbarWindow.Show() called.");

@@ -4051,6 +4051,40 @@
                                             <CheckBox Grid.Column="1" Style="{StaticResource ModernToggleSwitchStyle}" IsChecked="{Binding QuickSearchEnabled}" VerticalAlignment="Center" />
                                         </Grid>
 
+                                        <!-- Atualizações (releases do GitHub) -->
+                                        <Grid Margin="0,4,0,6">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0">
+                                                <TextBlock Text="Atualizações automáticas" FontSize="11.5" FontWeight="Medium" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                                <TextBlock Text="Procura uma versão nova no GitHub ao abrir e a cada 12 horas. Nada é instalado sem você pedir."
+                                                           FontSize="10" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                            </StackPanel>
+                                            <CheckBox Grid.Column="1" Style="{StaticResource ModernToggleSwitchStyle}" IsChecked="{Binding AutoCheckUpdates}" VerticalAlignment="Center" />
+                                        </Grid>
+                                        <Border Background="{DynamicResource SurfaceRaisedBrush}" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1"
+                                                CornerRadius="{StaticResource RadiusMd}" Padding="10,8" Margin="0,0,0,10">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <controls:Icon Kind="download" Size="16" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                                                <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding Updates.CurrentVersionText}" FontSize="11" FontWeight="Medium" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                                    <TextBlock Text="{Binding Updates.StatusText}" FontSize="10" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                                </StackPanel>
+                                                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <Button Style="{StaticResource CardActionButtonStyle}" Command="{Binding Updates.CheckCommand}" Content="Procurar" />
+                                                    <Button Style="{StaticResource CardActionButtonStyle}" BorderBrush="{DynamicResource AccentColorBrush}" Foreground="{DynamicResource AccentColorBrush}" Command="{Binding Updates.InstallCommand}" Content="{Binding Updates.InstallText}" Margin="6,0,0,0"
+                                                            Visibility="{Binding Updates.IsUpdateAvailable, Converter={StaticResource BoolToVis}}" />
+                                                </StackPanel>
+                                            </Grid>
+                                        </Border>
+
                                     </StackPanel>
                                 </Border>
                             </StackPanel>
