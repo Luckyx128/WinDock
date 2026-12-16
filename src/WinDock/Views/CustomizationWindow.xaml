@@ -3410,8 +3410,12 @@
                                                 <CheckBox Style="{StaticResource ModernToggleSwitchStyle}" IsChecked="{Binding Invert}" Margin="0,0,12,4">
                                                     <TextBlock Text="Inverter" FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" />
                                                 </CheckBox>
-                                                <CheckBox Style="{StaticResource ModernToggleSwitchStyle}" IsChecked="{Binding Ripple}" Margin="0,0,0,4">
+                                                <CheckBox Style="{StaticResource ModernToggleSwitchStyle}" IsChecked="{Binding Ripple}" Margin="0,0,12,4">
                                                     <TextBlock Text="Ondulação" FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                                </CheckBox>
+                                                <CheckBox Style="{StaticResource ModernToggleSwitchStyle}" IsChecked="{Binding AudioReactive}" Margin="0,0,0,4"
+                                                          ToolTip="Os pontos pulsam com o som do computador; no silêncio, nada é redesenhado">
+                                                    <TextBlock Text="Música" FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" />
                                                 </CheckBox>
                                             </WrapPanel>
 

@@ -33,6 +33,8 @@ public sealed class HalftoneView : FrameworkElement
     public static readonly DependencyProperty SpeedProperty = Reg(nameof(Speed), typeof(double), 1.0, retime: true);
     public static readonly DependencyProperty RippleProperty = Reg(nameof(Ripple), typeof(bool), true, retime: true);
     public static readonly DependencyProperty IsPausedProperty = Reg(nameof(IsPaused), typeof(bool), false, retime: true);
+    /// <summary>Dots pulse with the system audio (Windows' output peak meter); nothing is redrawn in silence.</summary>
+    public static readonly DependencyProperty AudioReactiveProperty = Reg(nameof(AudioReactive), typeof(bool), false, retime: true);
     /// <summary>0..1, 0.5 = neutral; above adds an S-curve, below flattens.</summary>
     public static readonly DependencyProperty ContrastProperty = Reg(nameof(Contrast), typeof(double), 0.5, reload: true);
     /// <summary>0..1: unsharp mask plus Sobel edges, so face, hair and clothes keep their outline.</summary>
@@ -79,6 +81,13 @@ public sealed class HalftoneView : FrameworkElement
     public bool Ripple { get => (bool)GetValue(RippleProperty); set => SetValue(RippleProperty, value); }
     /// <summary>Host pause (e.g. a fullscreen game/app is active).</summary>
     public bool IsPaused { get => (bool)GetValue(IsPausedProperty); set => SetValue(IsPausedProperty, value); }
+    public bool AudioReactive { get => (bool)GetValue(AudioReactiveProperty); set => SetValue(AudioReactiveProperty, value); }
+
+    /// <summary>Smoothed audio level 0..1 (fast attack, slow release) and the level last drawn.</summary>
+    private double _level, _drawnLevel;
+
+    /// <summary>For the snapshot: draws as if the audio were at this level.</summary>
+    public void SetAudioLevelForTest(double level) { _level = level; InvalidateVisual(); }
     public double Contrast { get => (double)GetValue(ContrastProperty); set => SetValue(ContrastProperty, value); }
     public double Detail { get => (double)GetValue(DetailProperty); set => SetValue(DetailProperty, value); }
 
@@ -375,7 +384,7 @@ public sealed class HalftoneView : FrameworkElement
 
     private void UpdateClock()
     {
-        bool run = IsLoaded && IsVisible && !IsPaused && !_covered && (!IsStatic || Ripple);
+        bool run = IsLoaded && IsVisible && !IsPaused && !_covered && (!IsStatic || Ripple || AudioReactive);
         // Moving sources at ~30 fps; the ripple on a still image is slow, 20 fps is enough.
         _frameTimer.Interval = TimeSpan.FromMilliseconds(IsStatic ? 50 : 33);
         if (run && !_frameTimer.IsEnabled) { _lastTick = _clock.Elapsed.TotalMilliseconds; _frameTimer.Start(); }
@@ -409,6 +418,21 @@ public sealed class HalftoneView : FrameworkElement
         {
             SampleVideo();
         }
+
+        if (AudioReactive)
+        {
+            // Perceived loudness grows ~ with the square root of the peak; fast attack, ~0.4 s release.
+            // Below ~-50 dB is silence (the meter reports tiny non-zero values with nothing audible).
+            float raw = WinDock.Services.AudioLevelMeter.Peak();
+            double peak = raw < 0.003f ? 0 : Math.Sqrt(raw);
+            _level = peak > _level ? _level + (peak - _level) * 0.6 : _level * Math.Pow(0.2, dt / 400);
+            if (_level < 0.04) _level = 0;
+            MaxPeakSeen = Math.Max(MaxPeakSeen, raw);
+        }
+        else _level = 0;
+
+        // Still image, no ripple, silence and nothing left to fade: skip the redraw (the meter read is all it costs).
+        if (IsStatic && !Ripple && _level == 0 && _drawnLevel == 0) return;
 
         // Ease toward the new frame: the dots "breathe" instead of popping.
         for (int i = 0; i < _shown.Length; i++) _shown[i] += (_target[i] - _shown[i]) * 0.35f;
@@ -465,8 +489,13 @@ public sealed class HalftoneView : FrameworkElement
     /// Rasterizes the dots straight into a WriteableBitmap (anti-aliased coverage per pixel). Far cheaper than letting
     /// WPF tessellate ~1000 vector circles every frame: the compositor only uploads one small texture.
     /// </summary>
+    /// <summary>Frames drawn so far (snapshot check that silence draws nothing).</summary>
+    public int RenderCount { get; private set; }
+    public float MaxPeakSeen { get; private set; }
+
     protected override void OnRender(DrawingContext dc)
     {
+        RenderCount++;
         var bounds = new Rect(0, 0, ActualWidth, ActualHeight);
         if (_cols == 0 || _shown.Length != _cols * _rows || ActualWidth < 1 || ActualHeight < 1)
         {
@@ -495,6 +524,8 @@ public sealed class HalftoneView : FrameworkElement
         double t = _clock.Elapsed.TotalSeconds * Math.Clamp(Speed, 0.25, 3);
         double cx = _cols / 2.0, cy = _rows / 2.0;
         bool round = RoundDots;
+        double level = _level;
+        _drawnLevel = level;
         // Dot size follows the tone the dot color stands for: light dots on a dark background draw light areas
         // (positive image); dark dots on a light background draw dark areas. Invert flips it.
         bool invert = Invert ^ DotsAreLight();
@@ -509,6 +540,12 @@ public sealed class HalftoneView : FrameworkElement
                 {
                     double d = Math.Sqrt((gx - cx) * (gx - cx) + (gy - cy) * (gy - cy));
                     f += 0.16 * Math.Sin(d * 0.55 - t * 2.4);
+                }
+                if (level > 0)
+                {
+                    // Music: every dot swells with the level, plus a ring that pushes outward from the center on beats.
+                    double d = Math.Sqrt((gx - cx) * (gx - cx) + (gy - cy) * (gy - cy));
+                    f = f * (1 + 0.55 * level) + 0.22 * level * Math.Max(0, Math.Sin(d * 0.45 - t * 5));
                 }
                 // Dead zone: near-empty tones draw nothing (a pale wall disappears instead of turning into mid dots).
                 f = Math.Clamp((f - DeadZone) / (1 - DeadZone), 0, 1);

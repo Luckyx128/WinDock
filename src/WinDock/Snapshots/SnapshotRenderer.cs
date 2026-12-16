@@ -184,6 +184,28 @@ public static class SnapshotRenderer
         double idle = Measure(5000);
         File.WriteAllText(Path.Combine(outputDir, "halftone-cpu.txt"),
             $"animating={animating} running={running:F1}% idle={idle:F1}% halftone≈{running - idle:F1}% of one core (cores={Environment.ProcessorCount})");
+        // Music mode: frames at silence / loud (level forced, clock stopped), then the cost of the meter alone.
+        view.Visibility = Visibility.Visible;
+        view.Ripple = false;
+        view.AudioReactive = false;
+        Pump(300);
+        foreach (var (name, level) in new[] { ("quiet", 0.0), ("loud", 0.9) })
+        {
+            view.SetAudioLevelForTest(level);
+            Pump(200);
+            Save(view, Path.Combine(outputDir, $"halftone-audio-{name}.png"), null);
+        }
+        view.SetAudioLevelForTest(0);
+        view.Source = null; // still image (built-in gradient): with silence nothing should be redrawn
+        Pump(500);
+        view.AudioReactive = true;
+        Pump(300);
+        float peakNow = WinDock.Services.AudioLevelMeter.Peak();
+        int framesBefore = view.RenderCount;
+        Pump(3000);
+        int frames = view.RenderCount - framesBefore;
+        File.AppendAllText(Path.Combine(outputDir, "halftone-cpu.txt"),
+            $"{Environment.NewLine}music mode, still image, 3 s: frames drawn={frames} (system peak={peakNow:F4}, max={view.MaxPeakSeen:F4}; expect 0 in silence, ~60 with sound)");
         host.Close();
     }
 

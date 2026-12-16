@@ -25,6 +25,7 @@ public sealed class HalftoneWidgetViewModel : INotifyPropertyChanged
         ToggleShapeCommand = new RelayCommand(() => RoundDots = !RoundDots);
         ToggleInvertCommand = new RelayCommand(() => Invert = !Invert);
         ToggleRippleCommand = new RelayCommand(() => Ripple = !Ripple);
+        ToggleAudioCommand = new RelayCommand(() => AudioReactive = !AudioReactive);
         UseThemeColorsCommand = new RelayCommand(() => { DotColorHex = null; BackgroundColorHex = null; });
     }
 
@@ -35,6 +36,7 @@ public sealed class HalftoneWidgetViewModel : INotifyPropertyChanged
     public ICommand ToggleShapeCommand { get; }
     public ICommand ToggleInvertCommand { get; }
     public ICommand ToggleRippleCommand { get; }
+    public ICommand ToggleAudioCommand { get; }
     public ICommand UseThemeColorsCommand { get; }
 
     public void Load(HalftoneWidgetSettings? settings)
@@ -79,6 +81,7 @@ public sealed class HalftoneWidgetViewModel : INotifyPropertyChanged
     public bool Invert { get => _s.Invert; set => Set(_s.Invert, value, v => _s.Invert = v); }
     public double Speed { get => _s.Speed; set => Set(_s.Speed, Math.Clamp(Math.Round(value, 2), 0.25, 3), v => _s.Speed = v); }
     public bool Ripple { get => _s.Ripple; set => Set(_s.Ripple, value, v => _s.Ripple = v); }
+    public bool AudioReactive { get => _s.AudioReactive; set => Set(_s.AudioReactive, value, v => _s.AudioReactive = v); }
     public double Contrast { get => _s.Contrast; set => Set(_s.Contrast, Math.Clamp(Math.Round(value, 2), 0, 1), v => _s.Contrast = v); }
     public double Detail { get => _s.Detail; set => Set(_s.Detail, Math.Clamp(Math.Round(value, 2), 0, 1), v => _s.Detail = v); }
 
