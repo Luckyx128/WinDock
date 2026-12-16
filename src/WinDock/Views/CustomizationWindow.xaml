@@ -3368,7 +3368,7 @@
                                                 </Grid.ColumnDefinitions>
                                                 <Border Width="64" Height="64" CornerRadius="{StaticResource RadiusMd}" ClipToBounds="True" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1">
                                                     <controls:HalftoneView Source="{Binding SourcePath}" DotColor="{Binding DotColorHex}" BackgroundColor="{Binding BackgroundColorHex}"
-                                                                           CellSize="5" RoundDots="{Binding RoundDots}" Invert="{Binding Invert}" Speed="{Binding Speed}" Ripple="False" />
+                                                                           CellSize="5" Contrast="{Binding Contrast}" Detail="{Binding Detail}" RoundDots="{Binding RoundDots}" Invert="{Binding Invert}" Speed="{Binding Speed}" Ripple="False" />
                                                 </Border>
                                                 <StackPanel Grid.Column="1" Margin="10,0,0,0">
                                                     <DockPanel>
@@ -3387,12 +3387,18 @@
                                                         </Grid.ColumnDefinitions>
                                                         <Grid.RowDefinitions>
                                                             <RowDefinition Height="Auto" />
+                                                            <RowDefinition Height="Auto" />
+                                                            <RowDefinition Height="Auto" />
                                                             <RowDefinition Height="*" />
                                                         </Grid.RowDefinitions>
                                                         <TextBlock Text="Grade" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
                                                         <Slider Grid.Column="1" Minimum="4" Maximum="20" Value="{Binding CellSize}" IsSnapToTickEnabled="True" TickFrequency="1" />
                                                         <TextBlock Grid.Row="1" Text="Velocidade" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
                                                         <Slider Grid.Row="1" Grid.Column="1" Minimum="0.25" Maximum="3" Value="{Binding Speed}" />
+                                                        <TextBlock Grid.Row="2" Text="Contraste" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                                        <Slider Grid.Row="2" Grid.Column="1" Minimum="0" Maximum="1" Value="{Binding Contrast}" ToolTip="Mais contraste entre luz e sombra" />
+                                                        <TextBlock Grid.Row="3" Text="Detalhe" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                                        <Slider Grid.Row="3" Grid.Column="1" Minimum="0" Maximum="1" Value="{Binding Detail}" ToolTip="Realça contornos: rosto, cabelo, roupa" />
                                                     </Grid>
                                                 </StackPanel>
                                             </Grid>

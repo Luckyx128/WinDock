@@ -1234,6 +1234,8 @@
                                                Invert="{Binding Halftone.Invert}"
                                                Speed="{Binding Halftone.Speed}"
                                                Ripple="{Binding Halftone.Ripple}"
+                                               Contrast="{Binding Halftone.Contrast}"
+                                               Detail="{Binding Halftone.Detail}"
                                                IsPaused="{Binding IsFullscreenActive}" />
                     </Border>
 

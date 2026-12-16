@@ -112,4 +112,8 @@ public sealed class HalftoneWidgetSettings
     public bool Invert { get; set; } = false;
     public double Speed { get; set; } = 1.0;
     public bool Ripple { get; set; } = true;
+    /// <summary>0..1, 0.5 neutral.</summary>
+    public double Contrast { get; set; } = 0.5;
+    /// <summary>0..1: edge and outline emphasis.</summary>
+    public double Detail { get; set; } = 0.5;
 }
