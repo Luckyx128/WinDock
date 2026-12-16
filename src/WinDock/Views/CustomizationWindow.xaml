@@ -1959,12 +1959,12 @@
                         <ColumnDefinition Width="Auto" />
                         <!-- Title & Info -->
                         <ColumnDefinition Width="*" />
-                        <!-- Badges (Widget / App / Pinned / Open) -->
-                        <ColumnDefinition Width="Auto" />
+                        <!-- Badges (Widget / App / Pinned / Open): fixed width -->
+                        <ColumnDefinition Width="190" />
                         <!-- Reorder ◄ / ► (Mesmo motor para ambos!) -->
                         <ColumnDefinition Width="Auto" />
-                        <!-- Pin / Unpin 1-Click Action -->
-                        <ColumnDefinition Width="Auto" />
+                        <!-- Pin / Unpin 1-Click Action: fixed width, empty for widgets -->
+                        <ColumnDefinition Width="92" />
                     </Grid.ColumnDefinitions>
 
                     <!-- Icon Container -->
@@ -1978,17 +1978,17 @@
                     <!-- Title & Process / Status -->
                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="{Binding Title}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" MaxWidth="280" TextTrimming="CharacterEllipsis" />
+                            <TextBlock x:Name="NameTxt" Text="{Binding AppDisplayName}" ToolTip="{Binding Title}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" MaxWidth="280" TextTrimming="CharacterEllipsis" />
                             <!-- Focused Badge -->
                             <Border x:Name="FocusBadge" Background="{DynamicResource AccentSoftBrush}" CornerRadius="4" Padding="5,1" Margin="6,0,0,0" Visibility="Collapsed">
                                 <TextBlock Text="Foco" FontSize="8.5" FontWeight="Bold" Foreground="{DynamicResource AccentCyanBrush}" />
                             </Border>
                         </StackPanel>
-                        <TextBlock x:Name="SubInfoTxt" Text="{Binding ProcessName}" FontSize="9.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        
                     </StackPanel>
 
                     <!-- Badges -->
-                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0">
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="8,0">
                         <!-- Widget or App Tag Badge -->
                         <Border x:Name="TypeBadge" CornerRadius="4" Padding="6,2" Margin="0,0,4,0" Background="{DynamicResource SurfaceBrush}">
                             <TextBlock x:Name="TypeBadgeTxt" Text="App" FontSize="9" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
@@ -2033,6 +2033,7 @@
                             Command="{Binding TogglePinCommand}"
                             Padding="10,4"
                             Margin="6,0,0,0"
+                            HorizontalAlignment="Stretch"
                             VerticalAlignment="Center">
                         <Button.Style>
                             <Style TargetType="Button" BasedOn="{StaticResource CardActionButtonStyle}">
@@ -2040,8 +2041,6 @@
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding IsPinned}" Value="True">
                                         <Setter Property="Content" Value="Desafixar" />
-                                        <Setter Property="BorderBrush" Value="{DynamicResource AccentRedBrush}" />
-                                        <Setter Property="Foreground" Value="{DynamicResource AccentRedBrush}" />
                                     </DataTrigger>
                                 </Style.Triggers>
                             </Style>
@@ -2058,8 +2057,8 @@
                     <Setter TargetName="TypeBadge" Property="Background" Value="{DynamicResource StrokeBrush}" />
                     <Setter TargetName="TypeBadgeTxt" Property="Text" Value="Widget" />
                     <Setter TargetName="TypeBadgeTxt" Property="Foreground" Value="{DynamicResource AccentPurpleBrush}" />
-                    <Setter TargetName="SubInfoTxt" Property="Text" Value="Item Modular da Dock" />
-                    <Setter TargetName="PinActionBtn" Property="Visibility" Value="Collapsed" />
+                                        <Setter TargetName="PinActionBtn" Property="Visibility" Value="Hidden" />
+                    <Setter TargetName="NameTxt" Property="Text" Value="{Binding Title}" />
                 </DataTrigger>
                 <!-- If app is Pinned -->
                 <DataTrigger Binding="{Binding IsPinned}" Value="True">
@@ -3493,7 +3492,7 @@
                                 <Border Style="{StaticResource SettingsCardStyle}">
                                     <StackPanel>
                                         <TextBlock Text="Ordem da dock" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,4" />
-                                        <TextBlock Text="Esta é a ordem real e completa da barra da Dock. Widgets e aplicativos dividem a mesma linha e podem ser livremente intercalados na ordem que você desejar."
+                                        <TextBlock Text="Apps e widgets na ordem em que aparecem na dock. Use as setas para mover."
                                                    FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,0,0,10" />
 
                                         <!-- Unified Strip Items (falls back to DockApps if DockStripItems is loading) -->
@@ -3505,8 +3504,8 @@
                                 <!-- SECTION 2: 1-CLICK PIN OPEN WINDOWS -->
                                 <Border Style="{StaticResource SettingsCardStyle}">
                                     <StackPanel>
-                                        <TextBlock Text="Janelas Abertas no Momento (Fixar com 1 Clique)" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,4" />
-                                        <TextBlock Text="Clique no botão ao lado de qualquer janela aberta para fixá-la instantaneamente na Dock."
+                                        <TextBlock Text="Janelas abertas" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,4" />
+                                        <TextBlock Text="Fixe na dock um app que está aberto agora."
                                                    FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,10" />
 
                                         <ItemsControl ItemsSource="{Binding OpenAppsForPinning}">
@@ -3560,7 +3559,7 @@
                                 <!-- SECTION 3: PINNED SHORTCUTS LIST -->
                                 <Border Style="{StaticResource SettingsCardStyle}">
                                     <StackPanel>
-                                        <TextBlock Text="Atalhos Salvos nas Configurações da Dock" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,4" />
+                                        <TextBlock Text="Atalhos salvos" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,4" />
                                         <TextBlock Text="Gerencie, reordene ou remova atalhos salvos."
                                                    FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,10" />
 
@@ -3621,7 +3620,7 @@
                                 <!-- SECTION 4: MANUAL SHORTCUT ADDITION -->
                                 <Border Style="{StaticResource SettingsCardStyle}">
                                     <StackPanel>
-                                        <TextBlock Text="Adicionar Atalho Manualmente" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,4" />
+                                        <TextBlock Text="Adicionar atalho" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,4" />
                                         <TextBlock Text="Selecione um arquivo executável (.exe) ou atalho (.lnk) para fixar na Dock com seu ícone real."
                                                    FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,10" />
 
@@ -3679,7 +3678,7 @@
                                     <StackPanel>
                                         <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
                                             <controls:Icon Kind="palette" Size="16" Foreground="{DynamicResource AccentCyanBrush}" Margin="0,0,6,0" VerticalAlignment="Center" />
-                                            <TextBlock Text="Estilo &amp; Aparência da Barra Inferior" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                                            <TextBlock Text="Aparência da barra" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
                                         </StackPanel>
                                         <TextBlock Text="Aparência da barra da dock."
                                                    FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,10" />
@@ -3716,56 +3715,59 @@
                                     <StackPanel>
                                         <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
                                             <controls:Icon Kind="swatch-book" Size="16" Foreground="{DynamicResource AccentCyanBrush}" Margin="0,0,6,0" VerticalAlignment="Center" />
-                                            <TextBlock Text="Temas Pré-definidos" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                                            <TextBlock Text="Temas" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
                                         </StackPanel>
-                                        <TextBlock Text="Selecione um estilo visual para aplicar instantaneamente na Dock e janelas."
+                                        <TextBlock Text="Clique num tema para aplicar. O tema em uso fica marcado."
                                                    FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,10" />
 
+                                        <!-- Cards com prévia (fundo da janela, barra e destaque). Clicar aplica; o tema em uso fica marcado. -->
                                         <ItemsControl ItemsSource="{Binding AvailableThemes}">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <UniformGrid Columns="3" />
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate>
-                                                    <Border Background="{DynamicResource SurfaceRaisedBrush}"
-                                                            BorderBrush="{DynamicResource StrokeBrush}"
-                                                            BorderThickness="1"
-                                                            CornerRadius="{StaticResource RadiusMd}"
-                                                            Padding="12,10"
-                                                            Margin="0,0,0,8">
-                                                        <Grid>
-                                                            <Grid.ColumnDefinitions>
-                                                                <ColumnDefinition Width="Auto" />
-                                                                <ColumnDefinition Width="*" />
-                                                                <ColumnDefinition Width="Auto" />
-                                                            </Grid.ColumnDefinitions>
-
-                                                            <!-- Mini Preview Visual da Paleta do Tema -->
-                                                            <Border Grid.Column="0"
-                                                                    Width="22" Height="14"
-                                                                    CornerRadius="3"
-                                                                    Background="{Binding BarBackgroundBrush}"
-                                                                    BorderBrush="{Binding BarBorderBrush}"
-                                                                    BorderThickness="1"
-                                                                    Margin="0,0,10,0"
-                                                                    VerticalAlignment="Center">
-                                                                <Ellipse Width="6" Height="6"
-                                                                         Fill="{Binding DefaultAccentBrush}"
-                                                                         HorizontalAlignment="Center"
-                                                                         VerticalAlignment="Center" />
-                                                            </Border>
-
-                                                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,8,0">
-                                                                <TextBlock Text="{Binding Name}" FontWeight="Medium" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" />
-                                                                <TextBlock Text="{Binding Description}" FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,2,0,0" TextWrapping="Wrap" />
-                                                            </StackPanel>
-
-                                                            <Button Grid.Column="2"
-                                                                    Style="{StaticResource CardActionButtonStyle}"
-                                                                    Content="Aplicar Tema"
-                                                                    Command="{Binding DataContext.ApplyThemeCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                                    CommandParameter="{Binding}"
-                                                                    VerticalAlignment="Center"
-                                                                    Padding="12,6" />
-                                                        </Grid>
-                                                    </Border>
+                                                    <Button Command="{Binding DataContext.ApplyThemeCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                            CommandParameter="{Binding}" Cursor="Hand" Margin="0,0,8,8" ToolTip="{Binding Description}">
+                                                        <Button.Template>
+                                                            <ControlTemplate TargetType="Button">
+                                                                <Border x:Name="Card" Background="{DynamicResource SurfaceRaisedBrush}"
+                                                                        BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1.5"
+                                                                        CornerRadius="{StaticResource RadiusMd}" Padding="8">
+                                                                    <StackPanel>
+                                                                        <Border Height="54" CornerRadius="{StaticResource RadiusSm}" Background="{Binding WindowBackgroundBrush}"
+                                                                                BorderBrush="{Binding BarBorderBrush}" BorderThickness="1" ClipToBounds="True">
+                                                                            <Grid>
+                                                                                <Border Width="46" Height="26" CornerRadius="4" Margin="8,8,0,0"
+                                                                                        HorizontalAlignment="Left" VerticalAlignment="Top" Background="{Binding WindowCardBrush}" />
+                                                                                <Border Height="12" CornerRadius="4" Margin="8,0,8,6" VerticalAlignment="Bottom"
+                                                                                        Background="{Binding BarBackgroundBrush}" BorderBrush="{Binding BarBorderBrush}" BorderThickness="1">
+                                                                                    <Ellipse Width="5" Height="5" Fill="{Binding DefaultAccentBrush}" HorizontalAlignment="Center" />
+                                                                                </Border>
+                                                                            </Grid>
+                                                                        </Border>
+                                                                        <Grid Margin="2,8,0,0">
+                                                                            <TextBlock Text="{Binding Name}" FontSize="12" FontWeight="Medium"
+                                                                                       Foreground="{DynamicResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" Margin="0,0,18,0" />
+                                                                            <controls:Icon x:Name="Check" Kind="circle-check" Size="14" HorizontalAlignment="Right"
+                                                                                           Foreground="{DynamicResource AccentColorBrush}" Visibility="Collapsed" />
+                                                                        </Grid>
+                                                                    </StackPanel>
+                                                                </Border>
+                                                                <ControlTemplate.Triggers>
+                                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                                        <Setter TargetName="Card" Property="BorderBrush" Value="{DynamicResource StrokeStrongBrush}" />
+                                                                    </Trigger>
+                                                                    <DataTrigger Binding="{Binding IsActive}" Value="True">
+                                                                        <Setter TargetName="Card" Property="BorderBrush" Value="{DynamicResource AccentColorBrush}" />
+                                                                        <Setter TargetName="Check" Property="Visibility" Value="Visible" />
+                                                                    </DataTrigger>
+                                                                </ControlTemplate.Triggers>
+                                                            </ControlTemplate>
+                                                        </Button.Template>
+                                                    </Button>
                                                 </DataTemplate>
                                             </ItemsControl.ItemTemplate>
                                         </ItemsControl>
@@ -3776,7 +3778,7 @@
                                     <StackPanel>
                                         <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
                                             <controls:Icon Kind="palette" Size="16" Foreground="{DynamicResource AccentCyanBrush}" Margin="0,0,6,0" VerticalAlignment="Center" />
-                                            <TextBlock Text="Cor de Destaque (Accent)" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,4" />
+                                            <TextBlock Text="Cor de destaque" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,4" />
                                         </StackPanel>
                                         <TextBlock Text="Escolha o tom de destaque para os indicadores de foco, gauges e badges."
                                                    FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,10" />

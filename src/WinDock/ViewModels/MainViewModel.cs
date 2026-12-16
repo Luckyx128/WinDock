@@ -254,7 +254,46 @@ public sealed class DockAppItem : IDockOrderableItem, INotifyPropertyChanged
             {
                 _title = value;
                 OnPropertyChanged();
+                OnPropertyChanged(nameof(AppDisplayName));
             }
+        }
+    }
+
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, string> s_fileDescriptions = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// The app's name for lists (Settings): the window title is often a document or channel
+    /// ("#geral | Casa - Discord"), so the exe's description is preferred; Store apps and browser PWAs keep the title.
+    /// </summary>
+    public string AppDisplayName
+    {
+        get
+        {
+            string title = _title ?? string.Empty;
+            bool looksLikeDocument = title.Contains(" - ") || title.Contains(" | ") || title.Contains(" — ");
+            string? path = _executablePath;
+            // Browsers host PWAs, whose window title is the app name: keep the title for them.
+            string exe = string.IsNullOrEmpty(path) ? string.Empty : Path.GetFileName(path);
+            bool isBrowser = exe.Equals("chrome.exe", StringComparison.OrdinalIgnoreCase) || exe.Equals("msedge.exe", StringComparison.OrdinalIgnoreCase);
+            if (isBrowser && !looksLikeDocument && title.Length > 0) return title;
+            if (!string.IsNullOrEmpty(path)
+                && path.IndexOf("ApplicationFrameHost", StringComparison.OrdinalIgnoreCase) < 0
+                && path.IndexOf("\\WindowsApps\\", StringComparison.OrdinalIgnoreCase) < 0)
+            {
+                string desc = s_fileDescriptions.GetOrAdd(path, p =>
+                {
+                    try { return System.Diagnostics.FileVersionInfo.GetVersionInfo(p).FileDescription?.Trim() ?? string.Empty; }
+                    catch { return string.Empty; }
+                });
+                if (desc.Length > 0) return desc;
+            }
+            if (!looksLikeDocument && title.Length > 0) return title;
+            if (looksLikeDocument)
+            {
+                var parts = title.Split(new[] { " - ", " | ", " — " }, StringSplitOptions.RemoveEmptyEntries);
+                if (parts.Length > 0) return parts[^1].Trim();
+            }
+            return title.Length > 0 ? title : _processName;
         }
     }
 
@@ -267,6 +306,7 @@ public sealed class DockAppItem : IDockOrderableItem, INotifyPropertyChanged
             {
                 _executablePath = value;
                 OnPropertyChanged();
+                OnPropertyChanged(nameof(AppDisplayName));
             }
         }
     }
@@ -577,8 +617,12 @@ public sealed class OpenAppPinItem : INotifyPropertyChanged
     }
 }
 
-public sealed class ThemePreset
+public sealed class ThemePreset : System.ComponentModel.INotifyPropertyChanged
 {
+    private bool _isActive;
+    public event System.ComponentModel.PropertyChangedEventHandler? PropertyChanged;
+    /// <summary>True for the theme in use; the settings page marks it.</summary>
+    public bool IsActive { get => _isActive; set { if (_isActive != value) { _isActive = value; PropertyChanged?.Invoke(this, new(nameof(IsActive))); } } }
     public required string Id { get; init; }
     public required string Name { get; init; }
     public required string Description { get; init; }
@@ -1148,6 +1192,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         // Initialize Themes & Accents
         InitializeThemesAndAccents();
         _currentTheme = AvailableThemes[0];
+        MarkActiveTheme();
         _currentAccent = AvailableAccents.FirstOrDefault(a => a.Color == _currentTheme.DefaultAccent) ?? AvailableAccents[0];
 
         // Clean Dock initialization: no fake emoji shortcuts & all dock widgets IsVisible = false by default!
@@ -1875,6 +1920,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
                 if (matchedTheme != null)
                 {
                     _currentTheme = matchedTheme;
+                    MarkActiveTheme();
                 }
             }
 
@@ -3253,6 +3299,11 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     public string PomodoroAccentColorHex => PomodoroIsBreak ? "#10B981" : "#FF6B4A";
     public string PomodoroBadgeBgHex => PomodoroIsBreak ? "#2A10B981" : "#2AFF6B4A";
 
+    private void MarkActiveTheme()
+    {
+        foreach (var t in AvailableThemes) t.IsActive = ReferenceEquals(t, _currentTheme);
+    }
+
     public ThemePreset CurrentTheme
     {
         get => _currentTheme;
@@ -3261,6 +3312,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             if (_currentTheme != value && value != null)
             {
                 _currentTheme = value;
+                MarkActiveTheme();
                 OnPropertyChanged();
                 ApplyTheme(value, _currentAccent?.Color);
                 SaveAllCustomizationsToDisk();
