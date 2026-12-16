@@ -73,13 +73,18 @@ public static class SnapshotRenderer
                 Pump(500);
                 Save((FrameworkElement)settingsHost.Content, Path.Combine(outputDir, $"settings-{i}.png"), null);
             }
+            Stage(outputDir, "settings done");
             settingsHost.Close();
+            Stage(outputDir, "settings closed");
 
             // Desktop widgets over the real wallpaper, normal and edit (grid) mode.
             var area = SystemParameters.WorkArea;
             var widgets = new DesktopWidgetsWindow(vm, new AppBarService());
+            Stage(outputDir, "widgets created");
             var widgetsHost = HostOffscreen(widgets, area.Width, area.Height);
+            Stage(outputDir, "widgets hosted");
             var wallpaper = LoadWallpaper();
+            Stage(outputDir, "wallpaper loaded");
             vm.IsDesktopWidgetEditMode = false;
             Pump(1200);
             Save((FrameworkElement)widgetsHost.Content, Path.Combine(outputDir, "widgets.png"), wallpaper);
@@ -112,6 +117,28 @@ public static class SnapshotRenderer
             var dockHost = HostOffscreen(dock, SystemParameters.PrimaryScreenWidth, vm.BarHeightDip);
             Pump(1200);
             Save((FrameworkElement)dockHost.Content, Path.Combine(outputDir, "dock.png"), null);
+
+            // Transparent bar over a stand-in wallpaper (dark → light gradient): the strip's text must stay readable.
+            bool wasTransparent = vm.IsBarTransparent;
+            vm.IsBarTransparent = true;
+            dock.ApplyDockTextPalette();
+            foreach (System.Collections.DictionaryEntry kv in dock.Resources) dockHost.Resources[kv.Key] = kv.Value;
+            var wall = new LinearGradientBrush(Color.FromRgb(24, 40, 70), Color.FromRgb(230, 200, 150), 0);
+            dockHost.Background = wall;
+            Pump(600);
+            Save((FrameworkElement)dockHost.Content, Path.Combine(outputDir, "dock-transparent.png"), new DrawingImage(new GeometryDrawing(wall, null, new RectangleGeometry(new Rect(0, 0, 1920, 80)))));
+            vm.IsBarTransparent = false;
+            dock.ApplyDockTextPalette();
+            foreach (var k in new[] { "TextPrimaryBrush", "TextSecondaryBrush", "TextMutedBrush", "StrokeBrush", "StrokeStrongBrush", "PillBackgroundBrush", "PillHoverBrush", "PillActiveBrush", "SurfaceBrush", "SurfaceRaisedBrush", "SurfaceSunkenBrush" })
+                if (!dock.Resources.Contains(k)) dockHost.Resources.Remove(k);
+            dockHost.Background = null;
+            Pump(600);
+            Save((FrameworkElement)dockHost.Content, Path.Combine(outputDir, "dock-solid.png"), null);
+            vm.IsBarTransparent = wasTransparent;
+            dock.ApplyDockTextPalette();
+            foreach (var k in new[] { "TextPrimaryBrush", "TextSecondaryBrush", "TextMutedBrush", "StrokeBrush", "StrokeStrongBrush", "PillBackgroundBrush", "PillHoverBrush", "PillActiveBrush", "SurfaceBrush", "SurfaceRaisedBrush", "SurfaceSunkenBrush" })
+                if (!dock.Resources.Contains(k)) dockHost.Resources.Remove(k);
+            Pump(300);
 
             // Drop highlight: first app icon and Downloads as if a file were dragged over them.
             var dropItem = vm.DockStripItems.OfType<DockAppItem>().FirstOrDefault();
@@ -180,8 +207,11 @@ public static class SnapshotRenderer
             WindowStyle = WindowStyle.None, ShowInTaskbar = false, ShowActivated = false,
             Left = -32000, Top = -32000, Width = 300, Height = 300, Content = view,
         };
+        Stage(outputDir, "halftone: show");
         host.Show();
+        Stage(outputDir, "halftone: shown");
         Pump(1000);
+        Stage(outputDir, "halftone: pumped");
         for (int i = 0; i < 24; i++)
         {
             Pump(66);
@@ -197,7 +227,9 @@ public static class SnapshotRenderer
             proc.Refresh();
             return (proc.TotalProcessorTime - before).TotalMilliseconds / ms * 100.0;
         }
+        Stage(outputDir, "halftone: frames saved");
         double running = Measure(5000);
+        Stage(outputDir, "halftone: measured");
         bool animating = view.IsAnimating;
         view.Visibility = Visibility.Collapsed;
         Pump(300);
@@ -215,6 +247,7 @@ public static class SnapshotRenderer
             Pump(200);
             Save(view, Path.Combine(outputDir, $"halftone-audio-{name}.png"), null);
         }
+        Stage(outputDir, "halftone: audio frames");
         view.SetAudioLevelForTest(0);
         view.Ascii = true;
         Pump(300);
@@ -227,7 +260,9 @@ public static class SnapshotRenderer
         Pump(500);
         view.AudioReactive = true;
         Pump(300);
+        Stage(outputDir, "halftone: before meter");
         float peakNow = WinDock.Services.AudioLevelMeter.Peak();
+        Stage(outputDir, "halftone: after meter");
         int framesBefore = view.RenderCount;
         Pump(3000);
         int frames = view.RenderCount - framesBefore;
@@ -390,6 +425,10 @@ public static class SnapshotRenderer
         return double.NaN;
     }
 
+    /// <summary>Progress marker (progress.txt), to see where a stuck run stopped.</summary>
+    private static void Stage(string outputDir, string what) =>
+        File.AppendAllText(Path.Combine(outputDir, "progress.txt"), $"{DateTime.Now:HH:mm:ss.fff} {what}{Environment.NewLine}");
+
     private static Window HostOffscreen(Window source, double width, double height)
     {
         var content = (FrameworkElement)source.Content;
@@ -512,7 +551,8 @@ public static class SnapshotRenderer
     private static void Pump(int milliseconds)
     {
         var frame = new DispatcherFrame();
-        var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(milliseconds) };
+        // Normal priority: above the halftone's Render-priority frame timer, so a busy animation cannot starve the wait.
+        var timer = new DispatcherTimer(DispatcherPriority.Normal) { Interval = TimeSpan.FromMilliseconds(milliseconds) };
         timer.Tick += (_, _) => { timer.Stop(); frame.Continue = false; };
         timer.Start();
         Dispatcher.PushFrame(frame);

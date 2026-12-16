@@ -833,7 +833,7 @@
                         <TextBlock Text="{Binding MultiWindowBadge}"
                                    FontSize="8"
                                    FontWeight="Bold"
-                                   Foreground="White"
+                                   Foreground="{DynamicResource TextOnAccentBrush}"
                                    HorizontalAlignment="Center"
                                    VerticalAlignment="Center" />
                     </Border>
@@ -2249,7 +2249,7 @@
                                             </Style>
                                         </Border.Style>
                                         <TextBlock Text="{Binding DataContext.DiscordMentionBadgeText, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                   FontSize="7" FontWeight="Bold" Foreground="White" />
+                                                   FontSize="7" FontWeight="Bold" Foreground="{DynamicResource TextOnAccentBrush}" />
                                     </Border>
                                 </Grid>
                             </Button>
@@ -2291,7 +2291,7 @@
                                             </Style>
                                         </Border.Style>
                                         <TextBlock Text="{Binding DataContext.DiscordMentionBadgeText, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                   FontSize="7.5" FontWeight="Bold" Foreground="White" />
+                                                   FontSize="7.5" FontWeight="Bold" Foreground="{DynamicResource TextOnAccentBrush}" />
                                     </Border>
                                 </Grid>
                             </Button>
@@ -2323,7 +2323,7 @@
                                     </StackPanel>
                                     <Border Grid.Column="2" Background="{DynamicResource DangerBrush}" CornerRadius="8" Padding="6,2" VerticalAlignment="Center">
                                         <TextBlock Text="{Binding DataContext.DiscordMentionBadgeText, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                   FontSize="8.5" FontWeight="Bold" Foreground="White" />
+                                                   FontSize="8.5" FontWeight="Bold" Foreground="{DynamicResource TextOnAccentBrush}" />
                                     </Border>
                                 </Grid>
                             </Button>
@@ -2340,7 +2340,7 @@
                                     Width="36" Height="34">
                                 <Border Width="26" Height="26" CornerRadius="13" Background="{DynamicResource BrandDiscordBrush}">
                                     <TextBlock Text="{Binding DataContext.DiscordServerInitials, RelativeSource={RelativeSource AncestorType=Window}}"
-                                               FontSize="9.5" FontWeight="Bold" Foreground="White"
+                                               FontSize="9.5" FontWeight="Bold" Foreground="{DynamicResource TextOnAccentBrush}"
                                                HorizontalAlignment="Center" VerticalAlignment="Center" />
                                 </Border>
                             </Button>
@@ -2359,7 +2359,7 @@
                                     </Grid.ColumnDefinitions>
                                     <Border Grid.Column="0" Width="22" Height="22" CornerRadius="11" Background="{DynamicResource BrandDiscordBrush}" Margin="0,0,5,0">
                                         <TextBlock Text="{Binding DataContext.DiscordServerInitials, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                   FontSize="8.5" FontWeight="Bold" Foreground="White"
+                                                   FontSize="8.5" FontWeight="Bold" Foreground="{DynamicResource TextOnAccentBrush}"
                                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
                                     </Border>
                                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
@@ -2387,7 +2387,7 @@
                                     </Grid.ColumnDefinitions>
                                     <Border Grid.Column="0" Width="24" Height="24" CornerRadius="12" Background="{DynamicResource BrandDiscordBrush}" Margin="0,0,6,0">
                                         <TextBlock Text="{Binding DataContext.DiscordServerInitials, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                   FontSize="9.5" FontWeight="Bold" Foreground="White"
+                                                   FontSize="9.5" FontWeight="Bold" Foreground="{DynamicResource TextOnAccentBrush}"
                                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
                                     </Border>
                                     <StackPanel Grid.Column="1" VerticalAlignment="Center">

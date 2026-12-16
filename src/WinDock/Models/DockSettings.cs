@@ -22,7 +22,7 @@ public sealed class DockSettings
     public bool AutoAccentFromWallpaper { get; set; }
     /// <summary>Between NightStartHour and DayStartHour the dock uses NightThemeId.</summary>
     public bool NightThemeEnabled { get; set; }
-    public string NightThemeId { get; set; } = "oled_pure";
+    public string NightThemeId { get; set; } = "grafite";
     public int NightStartHour { get; set; } = 19;
     public int DayStartHour { get; set; } = 7;
     public DockTheme Theme { get; set; } = new();

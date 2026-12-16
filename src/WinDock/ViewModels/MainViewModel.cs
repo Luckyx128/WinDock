@@ -665,6 +665,8 @@ public sealed class ThemePreset : System.ComponentModel.INotifyPropertyChanged
     public required Color WindowCardColor { get; init; }
     public required Color WindowBorderColor { get; init; }
     public required Color DefaultAccent { get; init; }
+    /// <summary>Light theme: dark text, black-alpha strokes, and an accent darkened to AA contrast on white.</summary>
+    public bool IsLight { get; init; }
 
     public SolidColorBrush BarBackgroundBrush => new(BarBackgroundColor);
     public SolidColorBrush BarBorderBrush => new(BarBorderColor);
@@ -732,7 +734,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     private bool _autoGameMode = true;
     private bool _autoAccentFromWallpaper;
     private bool _nightThemeEnabled;
-    private string _nightThemeId = "oled_pure";
+    private string _nightThemeId = "grafite";
     private int _nightStartHour = 19, _dayStartHour = 7;
     private DispatcherTimer? _autoThemeTimer;
     private string? _wallpaperKey;
@@ -1329,6 +1331,23 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
 
         AvailableThemes.Add(new ThemePreset
         {
+            Id = "grafite_claro",
+            Name = "Grafite Claro",
+            Description = "Off-white e cinza claro, contornos finos e destaque azul (para o dia)",
+            IsLight = true,
+            BarBackgroundColor = (Color)ColorConverter.ConvertFromString("#F4F4F5"),
+            BarBorderColor = (Color)ColorConverter.ConvertFromString("#E4E4E7"),
+            PillBackgroundColor = (Color)ColorConverter.ConvertFromString("#EBEBED"),
+            PillHoverColor = (Color)ColorConverter.ConvertFromString("#E4E4E7"),
+            PillActiveColor = (Color)ColorConverter.ConvertFromString("#DADADF"),
+            WindowBackgroundColor = (Color)ColorConverter.ConvertFromString("#F4F4F5"),
+            WindowCardColor = (Color)ColorConverter.ConvertFromString("#FFFFFF"),
+            WindowBorderColor = (Color)ColorConverter.ConvertFromString("#E4E4E7"),
+            DefaultAccent = (Color)ColorConverter.ConvertFromString("#2563EB")
+        });
+
+        AvailableThemes.Add(new ThemePreset
+        {
             Id = "dark_glass",
             Name = "Dark Glass",
             Description = "Fundo escuro profundo com blur e reflexos sutis",
@@ -1877,7 +1896,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             AutoGameMode = settings.AutoGameMode;
             _autoAccentFromWallpaper = settings.AutoAccentFromWallpaper;
             _nightThemeEnabled = settings.NightThemeEnabled;
-            _nightThemeId = string.IsNullOrWhiteSpace(settings.NightThemeId) ? "oled_pure" : settings.NightThemeId;
+            _nightThemeId = string.IsNullOrWhiteSpace(settings.NightThemeId) ? "grafite" : settings.NightThemeId;
             _nightStartHour = Math.Clamp(settings.NightStartHour, 0, 23);
             _dayStartHour = Math.Clamp(settings.DayStartHour, 0, 23);
             OnPropertyChanged(nameof(AutoAccentFromWallpaper));
@@ -2395,7 +2414,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     }
 
     private ThemePreset? NightTheme => AvailableThemes.FirstOrDefault(t => t.Id == _nightThemeId);
-    public string NightThemeName => NightTheme?.Name ?? "OLED Blackout";
+    public string NightThemeName => NightTheme?.Name ?? "Grafite";
     public string NightHoursText => $"{_nightStartHour}h às {_dayStartHour}h";
 
     /// <summary>Settings button: cycles the night theme through the theme list.</summary>
@@ -3565,6 +3584,54 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         }
     }
 
+    private bool _isLightTheme;
+    /// <summary>The theme in use is light (dark text). The dock uses it to keep text light over the wallpaper when transparent.</summary>
+    public bool IsLightTheme
+    {
+        get => _isLightTheme;
+        private set { if (_isLightTheme != value) { _isLightTheme = value; OnPropertyChanged(); } }
+    }
+
+    /// <summary>
+    /// Text, stroke, dot-grid and scrollbar tokens: light-on-dark for dark themes (the Tokens.xaml values), dark-on-light
+    /// for light ones. Text on accent/badges and text over images (scrims) stay as they are in both.
+    /// </summary>
+    private static void ApplyTextPalette(ResourceDictionary res, bool light)
+    {
+        static Color C(string hex) => (Color)ColorConverter.ConvertFromString(hex);
+        var p = light
+            ? new (string key, string hex)[]
+            {
+                ("TextPrimary", "#18181B"), ("TextSecondary", "#52525B"), ("TextMuted", "#6B6B74"),
+                ("Stroke", "#1A000000"), ("StrokeStrong", "#2E000000"),
+                ("ScrollThumb", "#33000000"), ("ScrollThumbHover", "#55000000"), ("ScrollThumbActive", "#80000000"),
+            }
+            : new (string key, string hex)[]
+            {
+                ("TextPrimary", "#EDEDEF"), ("TextSecondary", "#A1A1AA"), ("TextMuted", "#71717A"),
+                ("Stroke", "#17FFFFFF"), ("StrokeStrong", "#2BFFFFFF"),
+                ("ScrollThumb", "#33FFFFFF"), ("ScrollThumbHover", "#66FFFFFF"), ("ScrollThumbActive", "#99FFFFFF"),
+            };
+        foreach (var (key, hex) in p)
+        {
+            res[key + "Brush"] = new SolidColorBrush(C(hex));
+            if (key.StartsWith("Text")) res[key + "Color"] = C(hex);
+        }
+    }
+
+    /// <summary>Darkens a color until its contrast against white reaches <paramref name="ratio"/> (WCAG AA = 4.5).</summary>
+    public static Color EnsureContrastOnWhite(Color c, double ratio)
+    {
+        static double Lin(byte v) { double s = v / 255.0; return s <= 0.03928 ? s / 12.92 : Math.Pow((s + 0.055) / 1.055, 2.4); }
+        for (int i = 0; i < 40; i++)
+        {
+            double l = 0.2126 * Lin(c.R) + 0.7152 * Lin(c.G) + 0.0722 * Lin(c.B);
+            if (1.05 / (l + 0.05) >= ratio) break;
+            c = Color.FromRgb((byte)(c.R * 0.94), (byte)(c.G * 0.94), (byte)(c.B * 0.94));
+        }
+        return c;
+    }
+
     public void ApplyTheme(ThemePreset theme, Color? customAccent = null)
     {
         try
@@ -3573,13 +3640,16 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             if (res == null) return;
 
             // Automatic theme: only overrides the user's own choice (the current theme), never a preview of another.
-            if (ReferenceEquals(theme, _currentTheme))
+            if (ReferenceEquals(theme, _currentTheme) && !App.IsSnapshotMode)
             {
                 if (_nightThemeEnabled && IsNightNow && NightTheme is { } night) theme = night;
                 if (_autoAccentFromWallpaper && _wallpaperAccent is Color wall) customAccent = wall;
             }
 
             Color accent = customAccent ?? theme.DefaultAccent;
+            if (theme.IsLight) accent = EnsureContrastOnWhite(accent, 4.5);
+            ApplyTextPalette(res, theme.IsLight);
+            IsLightTheme = theme.IsLight;
 
             res["BarBackgroundBrush"] = new SolidColorBrush(theme.BarBackgroundColor);
             res["BarBorderBrush"] = new SolidColorBrush(theme.BarBorderColor);
@@ -3599,7 +3669,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             res["AccentColor"] = accent;
             res["AccentSoftBrush"] = new SolidColorBrush(Color.FromArgb(0x26, accent.R, accent.G, accent.B));
             res["SurfaceBrush"] = new SolidColorBrush(theme.WindowCardColor);
-            res["SurfaceRaisedBrush"] = new SolidColorBrush(Blend(theme.WindowCardColor, Colors.White, 0.05));
+            res["SurfaceRaisedBrush"] = new SolidColorBrush(theme.IsLight ? Blend(theme.WindowCardColor, Colors.Black, 0.04) : Blend(theme.WindowCardColor, Colors.White, 0.05));
             res["SurfaceSunkenBrush"] = new SolidColorBrush(Blend(theme.WindowBackgroundColor, theme.WindowCardColor, 0.35));
             res["SurfaceOverlayBrush"] = new SolidColorBrush(Color.FromArgb(0xE6, theme.WindowCardColor.R, theme.WindowCardColor.G, theme.WindowCardColor.B));
 

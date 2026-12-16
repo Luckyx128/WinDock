@@ -125,6 +125,7 @@ public partial class TaskbarWindow : Window
         _viewModel.ExcludeWindowHandle = handle;
 
         ApplySurfaceMode();
+        ApplyDockTextPalette();
 
         RegisterOrUpdateBar();
     }
@@ -199,6 +200,33 @@ public partial class TaskbarWindow : Window
         if (e.PropertyName == nameof(MainViewModel.IsBarTransparent))
         {
             ApplySurfaceMode();
+        }
+        if (e.PropertyName is nameof(MainViewModel.IsBarTransparent) or nameof(MainViewModel.IsLightTheme))
+        {
+            ApplyDockTextPalette();
+        }
+    }
+
+    /// <summary>
+    /// Light theme + transparent bar: the strip's text sits on the wallpaper, not on the light bar, so the dock keeps the
+    /// light-on-dark text (with the transparent mode's shadow) through window-local overrides. Solid bar: the app's
+    /// palette (dark text on the light bar, ClearType).
+    /// </summary>
+    internal void ApplyDockTextPalette()
+    {
+        string[] keys = { "TextPrimaryBrush", "TextSecondaryBrush", "TextMutedBrush", "StrokeBrush", "StrokeStrongBrush",
+                          "PillBackgroundBrush", "PillHoverBrush", "PillActiveBrush", "SurfaceBrush", "SurfaceRaisedBrush", "SurfaceSunkenBrush" };
+        if (_viewModel.IsLightTheme && _viewModel.IsBarTransparent)
+        {
+            // Floating pills and tiles follow the text: the dark Grafite surfaces, so light text never lands on a light tile.
+            string[] dark = { "#EDEDEF", "#C4C4CC", "#A1A1AA", "#17FFFFFF", "#2BFFFFFF",
+                              "#1F1F23", "#2A2A2F", "#323238", "#1C1C1F", "#26262A", "#161618" };
+            for (int i = 0; i < keys.Length; i++)
+                Resources[keys[i]] = new SolidColorBrush((System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(dark[i]));
+        }
+        else
+        {
+            foreach (var k in keys) Resources.Remove(k);
         }
     }
 
