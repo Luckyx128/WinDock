@@ -762,6 +762,41 @@
 
                 <!-- Real App Icon slot with Multi-Window Badge -->
                 <Grid Width="26" Height="26" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <Grid.RenderTransform>
+                        <TranslateTransform />
+                    </Grid.RenderTransform>
+                    <Grid.Style>
+                        <Style TargetType="Grid">
+                            <Style.Triggers>
+                                <!-- Opening: the icon bounces until the app's window shows (not with "reduce animations"). -->
+                                <MultiDataTrigger>
+                                    <MultiDataTrigger.Conditions>
+                                        <Condition Binding="{Binding IsLaunching}" Value="True" />
+                                        <Condition Binding="{Binding DataContext.AnimationsEnabled, RelativeSource={RelativeSource AncestorType=Window}}" Value="True" />
+                                    </MultiDataTrigger.Conditions>
+                                    <MultiDataTrigger.EnterActions>
+                                        <BeginStoryboard x:Name="LaunchBounceSb">
+                                            <Storyboard RepeatBehavior="Forever">
+                                                <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)">
+                                                    <EasingDoubleKeyFrame KeyTime="0:0:0" Value="0" />
+                                                    <EasingDoubleKeyFrame KeyTime="0:0:0.28" Value="-7">
+                                                        <EasingDoubleKeyFrame.EasingFunction><QuadraticEase EasingMode="EaseOut" /></EasingDoubleKeyFrame.EasingFunction>
+                                                    </EasingDoubleKeyFrame>
+                                                    <EasingDoubleKeyFrame KeyTime="0:0:0.56" Value="0">
+                                                        <EasingDoubleKeyFrame.EasingFunction><QuadraticEase EasingMode="EaseIn" /></EasingDoubleKeyFrame.EasingFunction>
+                                                    </EasingDoubleKeyFrame>
+                                                    <EasingDoubleKeyFrame KeyTime="0:0:0.75" Value="0" />
+                                                </DoubleAnimationUsingKeyFrames>
+                                            </Storyboard>
+                                        </BeginStoryboard>
+                                    </MultiDataTrigger.EnterActions>
+                                    <MultiDataTrigger.ExitActions>
+                                        <StopStoryboard BeginStoryboardName="LaunchBounceSb" />
+                                    </MultiDataTrigger.ExitActions>
+                                </MultiDataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Grid.Style>
                     <!-- Glass fallback tile ONLY while the icon is loading or null. It used to stay visible behind every
                          icon: a 20x20 square glued to the icon edges, showing at the corners of round logos (e.g. Xbox).
                          AGENTS.md §6: no static background/border behind dock icons at rest. -->
@@ -3028,7 +3063,7 @@
 
                 <!-- Requirement (Sprint 6): UNIFIED INTERLEAVED DOCK STRIP (Apps + Widgets freely mixed!) -->
                 <!-- Combines open apps, pinned apps, and modular dock widgets in one freely reorderable horizontal strip -->
-                <ItemsControl x:Name="UnifiedDockItemsControl" ItemsSource="{Binding DockStripItems}" ClipToBounds="False">
+                <ItemsControl x:Name="UnifiedDockItemsControl" ItemsSource="{Binding DockStripItems}" ClipToBounds="False" LayoutUpdated="UnifiedDockItems_LayoutUpdated">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center" ClipToBounds="False" />

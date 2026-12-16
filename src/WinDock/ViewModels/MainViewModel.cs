@@ -348,6 +348,7 @@ public sealed class DockAppItem : IDockOrderableItem, INotifyPropertyChanged
                 _isOpen = value;
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(HasOpenWindow));
+                if (value) IsLaunching = false;
             }
         }
     }
@@ -425,6 +426,27 @@ public sealed class DockAppItem : IDockOrderableItem, INotifyPropertyChanged
     }
 
     public bool HasIcon => Icon != null;
+
+    private bool _isLaunching;
+    private System.Windows.Threading.DispatcherTimer? _launchTimeout;
+    /// <summary>Clicked to open and no window yet: the icon bounces (until a window appears, 8 s at most).</summary>
+    public bool IsLaunching
+    {
+        get => _isLaunching;
+        set
+        {
+            if (_isLaunching == value) return;
+            _isLaunching = value;
+            OnPropertyChanged();
+            _launchTimeout?.Stop();
+            if (value)
+            {
+                _launchTimeout = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(8) };
+                _launchTimeout.Tick += (_, _) => IsLaunching = false;
+                _launchTimeout.Start();
+            }
+        }
+    }
 
     private bool _isDropTarget;
     /// <summary>A file drag is over this icon and the icon can take it (highlight).</summary>
@@ -2341,6 +2363,9 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     }
 
     /// <summary>Settings switch: game mode starts by itself when an app goes fullscreen.</summary>
+    /// <summary>Windows' "Animation effects" setting (reduce animations off): the dock's bounces and slides follow it.</summary>
+    public bool AnimationsEnabled => SystemParameters.ClientAreaAnimation;
+
     // ---------- Automatic theme (wallpaper accent, night theme) ----------
 
     public bool AutoAccentFromWallpaper
@@ -4569,6 +4594,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             }
             _lastLaunchedPath = item.ExecutablePath;
             _lastLaunchTicks = nowLaunch;
+            if (!item.IsOpen) item.IsLaunching = true;
 
             try
             {

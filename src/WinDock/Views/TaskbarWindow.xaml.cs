@@ -723,6 +723,67 @@ public partial class TaskbarWindow : Window
         e.Handled = true;
     }
 
+    // ---------- Reorder / pin animations (FLIP) ----------
+
+    private readonly Dictionary<object, double> _itemOffsets = new();
+    private bool _itemOffsetsReady;
+
+    /// <summary>
+    /// After each layout pass, items that moved slide from their old place (pin, unpin, reorder, apps opening or
+    /// closing), and new items appear with a short zoom. Offsets come from the layout (GetOffset), not the render
+    /// transform, so a running slide doesn't feed back. Off with Windows' "reduce animations".
+    /// </summary>
+    private void UnifiedDockItems_LayoutUpdated(object? sender, EventArgs e)
+    {
+        var gen = UnifiedDockItemsControl.ItemContainerGenerator;
+        bool animate = _itemOffsetsReady && _viewModel.AnimationsEnabled && !_isDraggingDockItem;
+        var seen = new HashSet<object>();
+        foreach (var item in UnifiedDockItemsControl.Items)
+        {
+            if (gen.ContainerFromItem(item) is not FrameworkElement c || !c.IsLoaded) continue;
+            seen.Add(item);
+            double x = VisualTreeHelper.GetOffset(c).X;
+            if (_itemOffsets.TryGetValue(item, out double old))
+            {
+                double dx = old - x;
+                if (animate && Math.Abs(dx) > 2.5) Slide(c, dx);
+            }
+            else if (animate)
+            {
+                Appear(c);
+            }
+            _itemOffsets[item] = x;
+        }
+        foreach (var gone in _itemOffsets.Keys.Where(k => !seen.Contains(k)).ToList()) _itemOffsets.Remove(gone);
+        if (seen.Count > 0) _itemOffsetsReady = true;
+    }
+
+    private static void Slide(FrameworkElement c, double dx)
+    {
+        if (c.RenderTransform is not TranslateTransform t || t.IsFrozen) c.RenderTransform = t = new TranslateTransform();
+        double from = t.X + dx; // continue smoothly if a slide was already running
+        t.BeginAnimation(TranslateTransform.XProperty, new System.Windows.Media.Animation.DoubleAnimation(from, 0, TimeSpan.FromMilliseconds(220))
+        {
+            EasingFunction = new System.Windows.Media.Animation.CubicEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut }
+        });
+    }
+
+    private static void Appear(FrameworkElement c)
+    {
+        c.RenderTransformOrigin = new Point(0.5, 0.5);
+        var group = new TransformGroup();
+        var scale = new ScaleTransform(0.6, 0.6);
+        group.Children.Add(scale);
+        group.Children.Add(new TranslateTransform());
+        c.RenderTransform = group;
+        var ease = new System.Windows.Media.Animation.BackEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut, Amplitude = 0.3 };
+        var grow = new System.Windows.Media.Animation.DoubleAnimation(0.6, 1, TimeSpan.FromMilliseconds(240)) { EasingFunction = ease };
+        grow.Completed += (_, _) => c.RenderTransform = new TranslateTransform();
+        scale.BeginAnimation(ScaleTransform.ScaleXProperty, grow);
+        scale.BeginAnimation(ScaleTransform.ScaleYProperty, grow.Clone());
+        c.BeginAnimation(OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(180)));
+    }
+
     // ---------- Folder stacks ----------
 
     private FolderStackWindow? _folderStack;

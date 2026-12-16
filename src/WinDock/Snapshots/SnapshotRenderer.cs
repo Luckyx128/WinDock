@@ -120,6 +120,25 @@ public static class SnapshotRenderer
             Pump(400);
             Save((FrameworkElement)dockHost.Content, Path.Combine(outputDir, "dock-drop.png"), null);
             if (dropItem != null) dropItem.IsDropTarget = false;
+
+            // Launch bounce: frames 0.14 s apart while an icon is "opening" (the icon must leave its rest position).
+            var launchItem = vm.DockStripItems.OfType<DockAppItem>().FirstOrDefault(a => !a.IsOpen) ?? vm.DockStripItems.OfType<DockAppItem>().FirstOrDefault();
+            if (launchItem != null)
+            {
+                var launchLog = new System.Text.StringBuilder();
+                bool was = launchItem.IsOpen;
+                launchItem.IsOpen = false;
+                launchItem.IsLaunching = true;
+                for (int f = 0; f < 4; f++)
+                {
+                    Pump(140);
+                    Save((FrameworkElement)dockHost.Content, Path.Combine(outputDir, $"dock-launch-{f}.png"), null);
+                    launchLog.AppendLine($"frame {f}: {launchItem.Title} launching={launchItem.IsLaunching} anim={vm.AnimationsEnabled} y={FindLaunchY(dockHost, launchItem)}");
+                }
+                launchItem.IsLaunching = false;
+                launchItem.IsOpen = was;
+                File.WriteAllText(Path.Combine(outputDir, "launch-test.txt"), launchLog.ToString());
+            }
             RunDropSelfTest(outputDir);
             RunGameModeSelfTest(vm, outputDir);
             RenderFolderStack(outputDir);
@@ -351,6 +370,20 @@ public static class SnapshotRenderer
         catch (Exception ex) { log.AppendLine("ERROR " + ex); }
         finally { try { Directory.Delete(dir, true); } catch { } }
         File.WriteAllText(Path.Combine(outputDir, "auto-theme-test.txt"), log.ToString());
+    }
+
+    /// <summary>Y offset of the bouncing icon grid (26x26) of a dock item, or NaN if not found.</summary>
+    private static double FindLaunchY(DependencyObject root, object item)
+    {
+        int n = VisualTreeHelper.GetChildrenCount(root);
+        for (int i = 0; i < n; i++)
+        {
+            var c = VisualTreeHelper.GetChild(root, i);
+            if (c is Grid g && g.Width == 26 && g.DataContext == item && g.RenderTransform is TranslateTransform t) return t.Y;
+            double r = FindLaunchY(c, item);
+            if (!double.IsNaN(r)) return r;
+        }
+        return double.NaN;
     }
 
     private static Window HostOffscreen(Window source, double width, double height)
