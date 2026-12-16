@@ -707,6 +707,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     private bool _showRecycleBin = true;
     private bool _showDownloads = true;
     private bool _showShelf = true;
+    private bool _autoGameMode = true;
     private SystemTrayStatus _systemTrayStatus = new();
     private RecycleBinStatus _recycleBinStatus = new();
     private WeatherStatus _weatherStatus = new();
@@ -1842,6 +1843,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             OnPropertyChanged(nameof(ShowDownloads));
             _showShelf = settings.ShowShelf;
             OnPropertyChanged(nameof(ShowShelf));
+            AutoGameMode = settings.AutoGameMode;
 
             _showDesktopHardwareWidget = settings.ShowDesktopHardwareWidget;
             OnPropertyChanged(nameof(ShowDesktopHardwareWidget));
@@ -2023,6 +2025,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             settings.ShowRecycleBin = ShowRecycleBin;
             settings.ShowDownloads = ShowDownloads;
             settings.ShowShelf = ShowShelf;
+            settings.AutoGameMode = AutoGameMode;
             settings.ShowDesktopHardwareWidget = ShowDesktopHardwareWidget;
             settings.ShowDesktopMediaWidget = ShowDesktopMediaWidget;
             settings.ShowDesktopSteamWidget = ShowDesktopSteamWidget;
@@ -2235,6 +2238,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
                 _isFullscreenActive = value;
                 OnPropertyChanged();
                 FullscreenStateChanged?.Invoke(this, value);
+                ApplyGameMode();
             }
         }
     }
@@ -2311,6 +2315,48 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
                 OnPropertyChanged();
                 SaveAllCustomizationsToDisk();
             }
+        }
+    }
+
+    /// <summary>Settings switch: game mode starts by itself when an app goes fullscreen.</summary>
+    public bool AutoGameMode
+    {
+        get => _autoGameMode;
+        set
+        {
+            if (_autoGameMode != value)
+            {
+                _autoGameMode = value;
+                OnPropertyChanged();
+                ApplyGameMode();
+                SaveAllCustomizationsToDisk();
+            }
+        }
+    }
+
+    /// <summary>
+    /// A fullscreen app (game, video) is in front and game mode is on: telemetry and background queries stop, the
+    /// halftone and the dock's focus pulse stop animating, and the dock shows no popups. All of it comes back on exit.
+    /// </summary>
+    public bool IsGameModeActive => _autoGameMode && _isFullscreenActive;
+
+    private bool _gameModeApplied;
+
+    private void ApplyGameMode()
+    {
+        bool active = IsGameModeActive;
+        if (active == _gameModeApplied) return;
+        _gameModeApplied = active;
+        OnPropertyChanged(nameof(IsGameModeActive));
+        if (_telemetryTimer == null) return;
+        if (active)
+        {
+            _telemetryTimer.Stop();
+        }
+        else
+        {
+            _telemetryTimer.Start();
+            _ = RefreshTelemetryAsync(); // catch up right away instead of waiting a tick
         }
     }
 

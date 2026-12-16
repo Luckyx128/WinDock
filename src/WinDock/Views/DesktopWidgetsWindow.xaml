@@ -1236,7 +1236,7 @@
                                                Ripple="{Binding Halftone.Ripple}"
                                                Contrast="{Binding Halftone.Contrast}"
                                                Detail="{Binding Halftone.Detail}"
-                                               IsPaused="{Binding IsFullscreenActive}" />
+                                               IsPaused="{Binding IsGameModeActive}" />
                     </Border>
 
                     <!-- Floating controls: on hover or in edit mode -->

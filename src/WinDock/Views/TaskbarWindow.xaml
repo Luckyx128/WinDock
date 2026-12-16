@@ -514,7 +514,19 @@
                             </DataTrigger>
                             <!-- If Focused, glowing accent bar and pill highlight + Subtle Pulse Animation! -->
                             <DataTrigger Binding="{Binding IsFocused}" Value="True">
-                                <DataTrigger.EnterActions>
+                                <Setter TargetName="CardBorder" Property="Background" Value="{DynamicResource PillActiveBrush}" />
+                                <Setter TargetName="CardBorder" Property="BorderBrush" Value="{DynamicResource AccentColorBrush}" />
+                                <Setter TargetName="FocusBar" Property="Background" Value="{DynamicResource AccentColorBrush}" />
+                                <Setter TargetName="FocusBar" Property="Width" Value="22" />
+                                <Setter TargetName="FocusBar" Property="Opacity" Value="1.0" />
+                            </DataTrigger>
+                            <!-- Pulso do app em foco: só fora do modo jogo (num jogo, o app em foco é o próprio jogo e o pulso rodaria sem parar). -->
+                            <MultiDataTrigger>
+                                <MultiDataTrigger.Conditions>
+                                    <Condition Binding="{Binding IsFocused}" Value="True" />
+                                    <Condition Binding="{Binding DataContext.IsGameModeActive, RelativeSource={RelativeSource AncestorType=Window}}" Value="False" />
+                                </MultiDataTrigger.Conditions>
+                                <MultiDataTrigger.EnterActions>
                                     <BeginStoryboard x:Name="FocusPulseSb">
                                         <Storyboard RepeatBehavior="Forever" AutoReverse="True">
                                             <DoubleAnimation Storyboard.TargetName="FocusBar"
@@ -535,16 +547,11 @@
                                             </DoubleAnimation>
                                         </Storyboard>
                                     </BeginStoryboard>
-                                </DataTrigger.EnterActions>
-                                <DataTrigger.ExitActions>
+                                </MultiDataTrigger.EnterActions>
+                                <MultiDataTrigger.ExitActions>
                                     <StopStoryboard BeginStoryboardName="FocusPulseSb" />
-                                </DataTrigger.ExitActions>
-                                <Setter TargetName="CardBorder" Property="Background" Value="{DynamicResource PillActiveBrush}" />
-                                <Setter TargetName="CardBorder" Property="BorderBrush" Value="{DynamicResource AccentColorBrush}" />
-                                <Setter TargetName="FocusBar" Property="Background" Value="{DynamicResource AccentColorBrush}" />
-                                <Setter TargetName="FocusBar" Property="Width" Value="22" />
-                                <Setter TargetName="FocusBar" Property="Opacity" Value="1.0" />
-                            </DataTrigger>
+                                </MultiDataTrigger.ExitActions>
+                            </MultiDataTrigger>
                             <!-- If Minimized, subtle dimmed look -->
                             <DataTrigger Binding="{Binding IsMinimized}" Value="True">
                                 <Setter TargetName="CardBorder" Property="Opacity" Value="0.60" />

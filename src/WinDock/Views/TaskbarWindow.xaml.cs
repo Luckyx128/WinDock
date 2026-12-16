@@ -562,6 +562,8 @@ public partial class TaskbarWindow : Window
     {
         _openPreviewTimer.Stop();
 
+        if (_viewModel.IsGameModeActive) return; // game mode: no popups from the dock
+
         if (_hoveredAppItem == null || _hoveredElement == null)
         {
             return;

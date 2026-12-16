@@ -121,6 +121,7 @@ public static class SnapshotRenderer
             Save((FrameworkElement)dockHost.Content, Path.Combine(outputDir, "dock-drop.png"), null);
             if (dropItem != null) dropItem.IsDropTarget = false;
             RunDropSelfTest(outputDir);
+            RunGameModeSelfTest(vm, outputDir);
             dockHost.Close();
 
             vm.Dispose();
@@ -206,6 +207,32 @@ public static class SnapshotRenderer
         catch (Exception ex) { log.AppendLine("ERROR " + ex); }
         finally { try { Directory.Delete(root, true); } catch { } }
         File.WriteAllText(Path.Combine(outputDir, "drop-test.txt"), log.ToString());
+    }
+
+    /// <summary>Game mode by code: simulates a fullscreen app and checks that telemetry stops and comes back.</summary>
+    private static void RunGameModeSelfTest(MainViewModel vm, string outputDir)
+    {
+        var log = new System.Text.StringBuilder();
+        try
+        {
+            var fullscreen = typeof(MainViewModel).GetProperty(nameof(MainViewModel.IsFullscreenActive))!;
+            var timerField = typeof(MainViewModel).GetField("_telemetryTimer", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
+            bool TimerOn() => ((DispatcherTimer)timerField.GetValue(vm)!).IsEnabled;
+            bool saved = vm.AutoGameMode;
+
+            vm.AutoGameMode = true;
+            fullscreen.SetValue(vm, true);
+            log.AppendLine($"fullscreen+auto: gameMode={vm.IsGameModeActive} (expect True) telemetry={TimerOn()} (expect False)");
+            fullscreen.SetValue(vm, false);
+            log.AppendLine($"exit fullscreen: gameMode={vm.IsGameModeActive} (expect False) telemetry={TimerOn()} (expect True)");
+            vm.AutoGameMode = false;
+            fullscreen.SetValue(vm, true);
+            log.AppendLine($"fullscreen, option off: gameMode={vm.IsGameModeActive} (expect False) telemetry={TimerOn()} (expect True)");
+            fullscreen.SetValue(vm, false);
+            vm.AutoGameMode = saved;
+        }
+        catch (Exception ex) { log.AppendLine("ERROR " + ex); }
+        File.WriteAllText(Path.Combine(outputDir, "game-mode-test.txt"), log.ToString());
     }
 
     private static Window HostOffscreen(Window source, double width, double height)

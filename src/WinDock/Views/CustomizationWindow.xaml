@@ -3959,6 +3959,19 @@
                                             <CheckBox Grid.Column="1" Style="{StaticResource ModernToggleSwitchStyle}" IsChecked="{Binding ShowShelf}" VerticalAlignment="Center" />
                                         </Grid>
 
+                                        <Grid Margin="0,4,0,10">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0">
+                                                <TextBlock Text="Modo jogo automático" FontSize="11.5" FontWeight="Medium" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                                <TextBlock Text="Com um jogo ou vídeo em tela cheia, pausa as animações, os widgets e as consultas em segundo plano. Tudo volta ao sair."
+                                                           FontSize="10" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                            </StackPanel>
+                                            <CheckBox Grid.Column="1" Style="{StaticResource ModernToggleSwitchStyle}" IsChecked="{Binding AutoGameMode}" VerticalAlignment="Center" />
+                                        </Grid>
+
                                     </StackPanel>
                                 </Border>
                             </StackPanel>
