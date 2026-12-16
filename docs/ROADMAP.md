@@ -20,7 +20,7 @@ Regras para todos os itens:
 6. [-] **Widget do Maestri e avisos de agente:** Pulado: o Maestri não tem uma fonte estável do estado dos agentes fora dos terminais conectados (a CLI só funciona dentro do canvas e `~/.maestri` guarda estado interno, versionado e sem documentação). Retomar se o Maestri publicar uma API ou eventos. primeiro descubra se há uma forma estável de ler o estado dos agentes (o CLI `maestri`, arquivos locais em `~/.maestri`). Se houver, crie um widget com os agentes trabalhando, aguardando ou terminados, e um selo no ícone do Maestri quando algum precisar de resposta. Se não houver, registre aqui e pule o item.
 7. [x] **Visualizador de música:** Feito em `c866373` (medidor de pico do Windows em vez de captura de loopback: mais leve, sem dependência). um widget e/ou um efeito no meio-tom que pulsa com o áudio do sistema (captura de loopback via WASAPI). Precisa ser leve e pausar no silêncio.
 8. [x] **Modo ASCII no widget decorativo:** Feito em `a01adf7`. a imagem desenhada com caracteres, como alternativa aos pontos.
-9. [ ] **Tema automático:** a cor de destaque segue a cor dominante do papel de parede (opcional) e há troca de dia e de noite.
+9. [x] **Tema automático:** Feito em `7c9abe6` (tema da noite entre temas escuros: ainda não há tema claro). a cor de destaque segue a cor dominante do papel de parede (opcional) e há troca de dia e de noite.
 10. [ ] **Animações:** os ícones quicam ao abrir um app, há transição suave ao reordenar e ao fixar ou desafixar. Respeite a opção do Windows de reduzir animações.
 11. [ ] **Busca rápida:** um atalho global abre uma barra que busca apps, arquivos recentes e opções das Configurações.
 12. [ ] **Biblioteca de jogos unificada:** Xbox e Epic além da Steam, na vitrine.
