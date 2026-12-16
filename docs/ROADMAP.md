@@ -12,7 +12,7 @@ Regras para todos os itens:
 
 ## Fila
 
-1. [ ] **Prateleira (shelf), como o Yoink/Dropover do Mac.** É uma área temporária onde se solta arquivos, textos ou imagens arrastados de qualquer janela e de onde se arrasta de volta para qualquer outra tela ou app. Ela aparece como um painel flutuante quando um arraste chega perto da borda ou da dock, e também como um item fixo na dock. Os itens ficam guardados até serem retirados: arrastar para fora move ou copia, e há botões para limpar e para abrir no Explorador. Funciona com vários monitores.
+1. [x] **Prateleira (shelf), como o Yoink/Dropover do Mac.** Feito em `3332e99`. É uma área temporária onde se solta arquivos, textos ou imagens arrastados de qualquer janela e de onde se arrasta de volta para qualquer outra tela ou app. Ela aparece como um painel flutuante quando um arraste chega perto da borda ou da dock, e também como um item fixo na dock. Os itens ficam guardados até serem retirados: arrastar para fora move ou copia, e há botões para limpar e para abrir no Explorador. Funciona com vários monitores.
 2. [ ] **Soltar arquivo num ícone da dock:** soltar no Chrome abre o arquivo nele; soltar numa pasta move o arquivo (com Ctrl, copia). Mostre um destaque no ícone durante o arraste.
 3. [ ] **Modo jogo automático:** com um app em tela cheia exclusiva ou sem borda (jogo), pausa as animações, os widgets e as consultas em segundo plano, e esconde as notificações da dock. Tudo volta ao sair do jogo. Opção nas Configurações.
 4. [ ] **Pilhas de pastas:** um clique em Downloads (ou em outra pasta fixada) abre um leque ou uma grade com os arquivos recentes. Dá para arrastar os arquivos para fora e há o botão "Abrir no Explorador".
