@@ -3368,7 +3368,7 @@
                                                 </Grid.ColumnDefinitions>
                                                 <Border Width="64" Height="64" CornerRadius="{StaticResource RadiusMd}" ClipToBounds="True" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1">
                                                     <controls:HalftoneView Source="{Binding SourcePath}" DotColor="{Binding DotColorHex}" BackgroundColor="{Binding BackgroundColorHex}"
-                                                                           CellSize="5" Contrast="{Binding Contrast}" Detail="{Binding Detail}" RoundDots="{Binding RoundDots}" Invert="{Binding Invert}" Speed="{Binding Speed}" Ripple="False" />
+                                                                           CellSize="5" Contrast="{Binding Contrast}" Detail="{Binding Detail}" RoundDots="{Binding RoundDots}" Invert="{Binding Invert}" Ascii="{Binding Ascii}" Speed="{Binding Speed}" Ripple="False" />
                                                 </Border>
                                                 <StackPanel Grid.Column="1" Margin="10,0,0,0">
                                                     <DockPanel>
@@ -3412,6 +3412,10 @@
                                                 </CheckBox>
                                                 <CheckBox Style="{StaticResource ModernToggleSwitchStyle}" IsChecked="{Binding Ripple}" Margin="0,0,12,4">
                                                     <TextBlock Text="Ondulação" FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                                </CheckBox>
+                                                <CheckBox Style="{StaticResource ModernToggleSwitchStyle}" IsChecked="{Binding Ascii}" Margin="0,0,12,4"
+                                                          ToolTip="Desenha a imagem com caracteres em vez de pontos">
+                                                    <TextBlock Text="ASCII" FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" />
                                                 </CheckBox>
                                                 <CheckBox Style="{StaticResource ModernToggleSwitchStyle}" IsChecked="{Binding AudioReactive}" Margin="0,0,0,4"
                                                           ToolTip="Os pontos pulsam com o som do computador; no silêncio, nada é redesenhado">

@@ -117,6 +117,7 @@ public sealed class HalftoneWidgetSettings
     public double Speed { get; set; } = 1.0;
     public bool Ripple { get; set; } = true;
     public bool AudioReactive { get; set; }
+    public bool Ascii { get; set; }
     /// <summary>0..1, 0.5 neutral.</summary>
     public double Contrast { get; set; } = 0.5;
     /// <summary>0..1: edge and outline emphasis.</summary>

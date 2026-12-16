@@ -196,6 +196,13 @@ public static class SnapshotRenderer
             Save(view, Path.Combine(outputDir, $"halftone-audio-{name}.png"), null);
         }
         view.SetAudioLevelForTest(0);
+        view.Ascii = true;
+        Pump(300);
+        Save(view, Path.Combine(outputDir, "halftone-ascii.png"), null);
+        view.CellSize = 10;
+        Pump(500);
+        Save(view, Path.Combine(outputDir, "halftone-ascii-10.png"), null);
+        view.Ascii = false;
         view.Source = null; // still image (built-in gradient): with silence nothing should be redrawn
         Pump(500);
         view.AudioReactive = true;

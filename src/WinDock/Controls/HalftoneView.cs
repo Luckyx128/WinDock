@@ -29,6 +29,8 @@ public sealed class HalftoneView : FrameworkElement
     public static readonly DependencyProperty BackgroundBrushProperty = Reg(nameof(BackgroundBrush), typeof(Brush), Brushes.Black);
     public static readonly DependencyProperty CellSizeProperty = Reg(nameof(CellSize), typeof(double), 9.0, reload: true);
     public static readonly DependencyProperty RoundDotsProperty = Reg(nameof(RoundDots), typeof(bool), true);
+    /// <summary>Draws each cell as a character from a density ramp instead of a dot.</summary>
+    public static readonly DependencyProperty AsciiProperty = Reg(nameof(Ascii), typeof(bool), false, reload: true);
     public static readonly DependencyProperty InvertProperty = Reg(nameof(Invert), typeof(bool), false);
     public static readonly DependencyProperty SpeedProperty = Reg(nameof(Speed), typeof(double), 1.0, retime: true);
     public static readonly DependencyProperty RippleProperty = Reg(nameof(Ripple), typeof(bool), true, retime: true);
@@ -82,6 +84,38 @@ public sealed class HalftoneView : FrameworkElement
     /// <summary>Host pause (e.g. a fullscreen game/app is active).</summary>
     public bool IsPaused { get => (bool)GetValue(IsPausedProperty); set => SetValue(IsPausedProperty, value); }
     public bool AudioReactive { get => (bool)GetValue(AudioReactiveProperty); set => SetValue(AudioReactiveProperty, value); }
+    public bool Ascii { get => (bool)GetValue(AsciiProperty); set => SetValue(AsciiProperty, value); }
+
+    /// <summary>Grid cell in DIPs; characters need at least 9 px to read as letters rather than texture.</summary>
+    private double EffectiveCell => Ascii ? Math.Max(9, CellSize) : Math.Max(4, CellSize);
+
+    // ASCII mode: density ramp (empty → full) rasterized once per cell size into alpha masks, then stamped per cell,
+    // so it costs about the same as the dots.
+    private const string AsciiRamp = " .:-=+*#%@";
+    private byte[][]? _glyphs;
+    private int _glyphSize;
+
+    private byte[][] Glyphs(int size)
+    {
+        if (_glyphs != null && _glyphSize == size) return _glyphs;
+        var face = new Typeface(new System.Windows.Media.FontFamily("Cascadia Mono, Consolas"), FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal);
+        var masks = new byte[AsciiRamp.Length][];
+        for (int i = 0; i < AsciiRamp.Length; i++)
+        {
+            var text = new FormattedText(AsciiRamp[i].ToString(), System.Globalization.CultureInfo.InvariantCulture,
+                System.Windows.FlowDirection.LeftToRight, face, size * 1.15, Brushes.White, 1.0);
+            var visual = new DrawingVisual();
+            using (var g = visual.RenderOpen())
+                g.DrawText(text, new Point((size - text.WidthIncludingTrailingWhitespace) / 2, (size - text.Height) / 2));
+            var rtb = new RenderTargetBitmap(size, size, 96, 96, PixelFormats.Pbgra32);
+            rtb.Render(visual);
+            var px = new int[size * size];
+            rtb.CopyPixels(px, size * 4, 0);
+            masks[i] = px.Select(p => (byte)((p >> 24) & 0xFF)).ToArray();
+        }
+        _glyphSize = size;
+        return _glyphs = masks;
+    }
 
     /// <summary>Smoothed audio level 0..1 (fast attack, slow release) and the level last drawn.</summary>
     private double _level, _drawnLevel;
@@ -143,7 +177,7 @@ public sealed class HalftoneView : FrameworkElement
         CloseVideo();
         _still = null; _gif = null; _gifFrames = null; _gifDelays = null; _gifIndex = 0; _gifElapsed = 0;
 
-        double cell = Math.Max(4, CellSize);
+        double cell = EffectiveCell;
         _cols = Math.Max(1, (int)(ActualWidth / cell));
         _rows = Math.Max(1, (int)(ActualHeight / cell));
         _target = new float[_cols * _rows];
@@ -518,12 +552,15 @@ public sealed class HalftoneView : FrameworkElement
         Array.Fill(_pixels!, bgPx);
 
         double scale = dpi.DpiScaleX;
-        double cell = Math.Max(4, CellSize) * scale;
+        double cell = EffectiveCell * scale;
         double ox = (pw - _cols * cell) / 2, oy = (ph - _rows * cell) / 2;
         bool ripple = Ripple && IsStatic;
         double t = _clock.Elapsed.TotalSeconds * Math.Clamp(Speed, 0.25, 3);
         double cx = _cols / 2.0, cy = _rows / 2.0;
         bool round = RoundDots;
+        bool ascii = Ascii;
+        int gsz = Math.Max(3, (int)Math.Round(cell));
+        byte[][]? glyphs = ascii ? Glyphs(gsz) : null;
         double level = _level;
         _drawnLevel = level;
         // Dot size follows the tone the dot color stands for: light dots on a dark background draw light areas
@@ -550,6 +587,28 @@ public sealed class HalftoneView : FrameworkElement
                 // Dead zone: near-empty tones draw nothing (a pale wall disappears instead of turning into mid dots).
                 f = Math.Clamp((f - DeadZone) / (1 - DeadZone), 0, 1);
                 if (f <= 0) continue;
+                if (glyphs != null)
+                {
+                    // Square grid (characters don't interleave well); denser character for a stronger tone.
+                    int gi = (int)Math.Round(f * (AsciiRamp.Length - 1));
+                    if (gi <= 0) continue;
+                    var mask = glyphs[gi];
+                    int gx0 = (int)(ox + gx * cell), gy0 = (int)(oy + gy * cell);
+                    for (int y = 0; y < gsz; y++)
+                    {
+                        int sy = gy0 + y;
+                        if (sy < 0 || sy >= ph) continue;
+                        int row = sy * pw, mrow = y * gsz;
+                        for (int x = 0; x < gsz; x++)
+                        {
+                            int sx = gx0 + x;
+                            byte m = mask[mrow + x];
+                            if (m == 0 || sx < 0 || sx >= pw) continue;
+                            _pixels![row + sx] = Blend(bg, fg, m / 255.0 * fgA / 255.0);
+                        }
+                    }
+                    continue;
+                }
                 // Radius ∝ √f, so the dot's area (not its width) follows the tone.
                 double r = cell * 0.5 * Math.Sqrt(f) * 0.98;
                 if (r < 0.35) continue;

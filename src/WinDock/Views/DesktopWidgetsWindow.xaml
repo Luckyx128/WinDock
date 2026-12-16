@@ -1235,6 +1235,7 @@
                                                Speed="{Binding Halftone.Speed}"
                                                Ripple="{Binding Halftone.Ripple}"
                                                AudioReactive="{Binding Halftone.AudioReactive}"
+                                               Ascii="{Binding Halftone.Ascii}"
                                                Contrast="{Binding Halftone.Contrast}"
                                                Detail="{Binding Halftone.Detail}"
                                                IsPaused="{Binding IsGameModeActive}" />
@@ -1290,6 +1291,21 @@
                                             <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
                                             <Style.Triggers>
                                                 <DataTrigger Binding="{Binding Halftone.Ripple}" Value="True">
+                                                    <Setter Property="Foreground" Value="{DynamicResource AccentColorBrush}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </controls:Icon.Style>
+                                </controls:Icon>
+                            </Button>
+                            <Button Style="{StaticResource WidgetPillButtonStyle}" Background="Transparent" BorderBrush="Transparent"
+                                    Height="28" Padding="8,0" Command="{Binding Halftone.ToggleAsciiCommand}" ToolTip="Desenhar com caracteres (ASCII)">
+                                <controls:Icon Kind="type" Size="15">
+                                    <controls:Icon.Style>
+                                        <Style TargetType="controls:Icon">
+                                            <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Halftone.Ascii}" Value="True">
                                                     <Setter Property="Foreground" Value="{DynamicResource AccentColorBrush}" />
                                                 </DataTrigger>
                                             </Style.Triggers>
