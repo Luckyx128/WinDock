@@ -250,18 +250,25 @@ public sealed class HalftoneView : FrameworkElement
         }
     }
 
+    /// <summary>Supersampling factor: each cell is rendered as SS×SS pixels and averaged (area sampling, not one point).</summary>
+    private const int SS = 4;
+
     /// <summary>Scales the source to the grid (UniformToFill) and returns per-cell luminance 0 (dark) … 1 (light).</summary>
     private float[] Sample(object source, double srcW, double srcH)
     {
-        var rtb = new RenderTargetBitmap(_cols, _rows, 96, 96, PixelFormats.Pbgra32);
+        int w0 = _cols * SS, h0 = _rows * SS;
+        var rtb = new RenderTargetBitmap(w0, h0, 96, 96, PixelFormats.Pbgra32);
         var dv = new DrawingVisual();
+        RenderOptions.SetBitmapScalingMode(dv, BitmapScalingMode.HighQuality);
         using (var dc = dv.RenderOpen())
         {
+            dc.PushTransform(new ScaleTransform(SS, SS));
             double scale = Math.Max(_cols / Math.Max(1, srcW), _rows / Math.Max(1, srcH));
             double w = srcW * scale, h = srcH * scale;
             dc.DrawRectangle(Brushes.White, null, new Rect(0, 0, _cols, _rows));
             if (source is Drawing drawing) dc.DrawDrawing(drawing);
             else if (source is ImageSource image) dc.DrawImage(image, new Rect((_cols - w) / 2, (_rows - h) / 2, w, h));
+            dc.Pop();
         }
         rtb.Render(dv);
         return Luminance(rtb);
@@ -269,24 +276,43 @@ public sealed class HalftoneView : FrameworkElement
 
     private float[] Luminance(BitmapSource bmp)
     {
-        var px = new byte[_cols * _rows * 4];
-        bmp.CopyPixels(px, _cols * 4, 0);
+        int w0 = _cols * SS;
+        var px = new byte[w0 * _rows * SS * 4];
+        bmp.CopyPixels(px, w0 * 4, 0);
         var result = new float[_cols * _rows];
-        for (int i = 0; i < result.Length; i++)
+        const float inv = 1f / (SS * SS * 255f);
+        for (int gy = 0; gy < _rows; gy++)
         {
-            int o = i * 4;
-            result[i] = (0.0722f * px[o] + 0.7152f * px[o + 1] + 0.2126f * px[o + 2]) / 255f;
+            for (int gx = 0; gx < _cols; gx++)
+            {
+                float sum = 0;
+                for (int sy = 0; sy < SS; sy++)
+                {
+                    int o = ((gy * SS + sy) * w0 + gx * SS) * 4;
+                    for (int sx = 0; sx < SS; sx++, o += 4)
+                        sum += 0.0722f * px[o] + 0.7152f * px[o + 1] + 0.2126f * px[o + 2];
+                }
+                result[gy * _cols + gx] = sum * inv;
+            }
         }
-
-        // Auto-levels: stretch the frame's range to 0..1 so pale or low-contrast sources still read as halftone.
-        float min = 1, max = 0;
-        foreach (float v in result) { if (v < min) min = v; if (v > max) max = v; }
-        if (max - min > 0.04f)
-        {
-            float k = 1f / (max - min);
-            for (int i = 0; i < result.Length; i++) result[i] = (result[i] - min) * k;
-        }
+        Tone(result);
         return result;
+    }
+
+    /// <summary>
+    /// Levels: stretch the 2nd–98th percentile to 0..1 (a few specks don't flatten the range), then a gamma that
+    /// opens the midtones so faces and hair keep separate tones instead of merging into one dark mass.
+    /// </summary>
+    private static void Tone(float[] v)
+    {
+        if (v.Length < 4) return;
+        var sorted = (float[])v.Clone();
+        Array.Sort(sorted);
+        float lo = sorted[(int)(sorted.Length * 0.02)], hi = sorted[(int)(sorted.Length * 0.98)];
+        if (hi - lo < 0.04f) return;
+        float k = 1f / (hi - lo);
+        for (int i = 0; i < v.Length; i++)
+            v[i] = MathF.Pow(Math.Clamp((v[i] - lo) * k, 0f, 1f), 0.8f);
     }
 
     private void SampleVideo()
