@@ -12,6 +12,7 @@ public sealed class DockSettings
     public bool AutoHideOnFullscreen { get; set; } = true;
     public bool ShowStartButton { get; set; } = true;
     public bool ShowSystemTrayCluster { get; set; } = true;
+    public bool ShowTrayClock { get; set; } = true;
     public bool ShowRecycleBin { get; set; } = true;
     public bool ShowDownloads { get; set; } = true;
     /// <summary>Shelf (temporary drop area) item on the dock.</summary>

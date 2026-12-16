@@ -728,6 +728,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     private bool _isFullscreenActive = false;
     private bool _showStartButton = true;
     private bool _showSystemTrayCluster = true;
+    private bool _showTrayClock = true;
     private bool _showRecycleBin = true;
     private bool _showDownloads = true;
     private bool _showShelf = true;
@@ -1891,6 +1892,8 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             OnPropertyChanged(nameof(ShowStartButton));
             _showSystemTrayCluster = settings.ShowSystemTrayCluster;
             OnPropertyChanged(nameof(ShowSystemTrayCluster));
+            _showTrayClock = settings.ShowTrayClock;
+            OnPropertyChanged(nameof(ShowTrayClock));
             _showRecycleBin = settings.ShowRecycleBin;
             OnPropertyChanged(nameof(ShowRecycleBin));
             _showDownloads = settings.ShowDownloads;
@@ -2090,6 +2093,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             settings.IsDockWidgetsGalleryView = IsDockWidgetsGalleryView;
             settings.ShowStartButton = ShowStartButton;
             settings.ShowSystemTrayCluster = ShowSystemTrayCluster;
+            settings.ShowTrayClock = ShowTrayClock;
             settings.ShowRecycleBin = ShowRecycleBin;
             settings.ShowDownloads = ShowDownloads;
             settings.ShowShelf = ShowShelf;
@@ -2345,6 +2349,21 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             if (_showSystemTrayCluster != value)
             {
                 _showSystemTrayCluster = value;
+                OnPropertyChanged();
+                SaveAllCustomizationsToDisk();
+            }
+        }
+    }
+
+    /// <summary>Time under the network and volume icons of the tray cluster (independent of the clock widget).</summary>
+    public bool ShowTrayClock
+    {
+        get => _showTrayClock;
+        set
+        {
+            if (_showTrayClock != value)
+            {
+                _showTrayClock = value;
                 OnPropertyChanged();
                 SaveAllCustomizationsToDisk();
             }

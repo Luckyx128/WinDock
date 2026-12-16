@@ -106,6 +106,7 @@ public sealed class QuickSearchService
         ("Prateleira na dock", 4, "shelf arrastar"),
         ("Modo jogo automático", 4, "tela cheia game"),
         ("Busca rápida", 4, "atalho alt espaco pesquisa"),
+        ("Hora na barra", 4, "relogio horario data bandeja"),
         ("Desempenho em jogo", 4, "fps gpu temperatura vram overlay"),
     };
 

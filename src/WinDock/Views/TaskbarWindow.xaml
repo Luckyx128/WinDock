@@ -3229,7 +3229,9 @@
                         </Style>
                     </Button.Style>
 
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" IsHitTestVisible="False">
+                    <!-- Ícones (Win + A) e, embaixo, a hora (Win + N). Altura total 14 + 12 cabe no botão de 34. -->
+                    <StackPanel Orientation="Vertical" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center" IsHitTestVisible="False">
                         <!-- 1. Bateria (Status de Carga / AC) - Oculto em computadores desktop sem bateria -->
                         <Grid Margin="3,0" Visibility="{Binding HasBattery, Converter={StaticResource BoolToVis}}">
                             <controls:Icon Kind="battery-medium" Size="14" Foreground="{DynamicResource TextSecondaryBrush}" Style="{StaticResource SilhouetteIconStyle}" HorizontalAlignment="Center" VerticalAlignment="Center" />
@@ -3250,6 +3252,18 @@
                             <!-- Alto-falante Mutado -->
                             <controls:Icon Kind="volume-x" Size="16" Foreground="{DynamicResource AccentRedBrush}" Style="{StaticResource SilhouetteIconStyle}" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{Binding IsMasterMuted, Converter={StaticResource BoolToVis}}" />
                         </Grid>
+                    </StackPanel>
+                    <!-- Hora sempre visível (opção "Hora na barra"); clique abre calendário e notificações -->
+                    <Border Background="Transparent" Cursor="Hand" HorizontalAlignment="Stretch" Margin="0,1,0,0"
+                            ToolTip="{Binding CurrentDateText, StringFormat='{}{0} · calendário e notificações (Win + N)'}"
+                            Visibility="{Binding ShowTrayClock, Converter={StaticResource BoolToVis}}">
+                        <Border.InputBindings>
+                            <MouseBinding Gesture="LeftClick" Command="{Binding OpenNotificationsCommand}" />
+                        </Border.InputBindings>
+                        <TextBlock Text="{Binding CurrentTimeText}" FontSize="10" FontWeight="SemiBold"
+                                   LineHeight="12" LineStackingStrategy="BlockLineHeight"
+                                   Foreground="{DynamicResource TextPrimaryBrush}" HorizontalAlignment="Center" />
+                    </Border>
                     </StackPanel>
                 </Button>
             </StackPanel>
