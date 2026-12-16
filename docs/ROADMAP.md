@@ -21,11 +21,12 @@ Regras para todos os itens:
 7. [x] **Visualizador de música:** Feito em `c866373` (medidor de pico do Windows em vez de captura de loopback: mais leve, sem dependência). um widget e/ou um efeito no meio-tom que pulsa com o áudio do sistema (captura de loopback via WASAPI). Precisa ser leve e pausar no silêncio.
 8. [x] **Modo ASCII no widget decorativo:** Feito em `a01adf7`. a imagem desenhada com caracteres, como alternativa aos pontos.
 9. [x] **Tema automático:** Feito em `7c9abe6` (tema da noite entre temas escuros: ainda não há tema claro). a cor de destaque segue a cor dominante do papel de parede (opcional) e há troca de dia e de noite.
-10. [ ] **Animações:** os ícones quicam ao abrir um app, há transição suave ao reordenar e ao fixar ou desafixar. Respeite a opção do Windows de reduzir animações.
+10. [x] **Animações:** Feito em `3f75eef`. os ícones quicam ao abrir um app, há transição suave ao reordenar e ao fixar ou desafixar. Respeite a opção do Windows de reduzir animações.
 11. [ ] **Busca rápida:** um atalho global abre uma barra que busca apps, arquivos recentes e opções das Configurações.
 12. [ ] **Biblioteca de jogos unificada:** Xbox e Epic além da Steam, na vitrine.
 13. [ ] **Widget de desempenho em jogo:** temperatura e uso de GPU e CPU (e FPS, se houver um caminho viável sem driver extra). Investigue antes e pergunte sobre as dependências.
 14. [ ] **Bastidores:** um projeto de testes básico para os serviços (ícones, uso de IA, meio-tom), um instalador ou script de publicação e a atualização automática a partir das releases do GitHub (pergunte antes de criar releases).
+9b. [ ] **Tema claro (dia):** um tema claro no estilo Grafite (superfícies off-white/cinza muito claro, contornos finos, destaque azul com contraste AA), com tokens próprios. Conferir todas as telas com `--render-snapshots` (dock sólida e transparente, widgets, grade, Configurações, menus, prateleira, pilhas, prévias), porque cores fixas e textos brancos vão aparecer. Nitidez: ClearType no fundo claro da barra sólida; na barra transparente o texto precisa continuar legível sobre o papel de parede. O "Tema da noite" passa a ser dia = claro e noite = escuro (padrões ajustados, opções continuam desligadas).
 
 ## Ideias novas
 (O orquestrador acrescenta ideias aqui.)
