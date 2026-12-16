@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -410,7 +411,12 @@ public partial class TaskbarWindow : Window
             ResetDockItemDrag();
             if (sender is FrameworkElement fe)
             {
-                if (fe.DataContext is DockAppItem app)
+                if (fe.DataContext is DockAppItem folderItem && Directory.Exists(folderItem.ExecutablePath))
+                {
+                    // Pinned folder: open its stack (recent files) instead of an Explorer window.
+                    ShowFolderStack(folderItem.ExecutablePath!, fe);
+                }
+                else if (fe.DataContext is DockAppItem app)
                 {
                     App.LogDiagnostic($"[PreviewMouseUp] Executing ClickCommand for app: {app.Title}");
                     app.ClickCommand?.Execute(null);
@@ -693,6 +699,28 @@ public partial class TaskbarWindow : Window
         try { WinDock.Services.DockDropService.Execute(WinDock.Services.DockDropService.DownloadsFolder, DroppedFiles(e), CtrlHeld(e)); }
         catch (Exception ex) { System.Diagnostics.Debug.WriteLine("[DockDrop] " + ex.Message); }
         e.Handled = true;
+    }
+
+    // ---------- Folder stacks ----------
+
+    private FolderStackWindow? _folderStack;
+
+    /// <summary>Shows a folder's recent files above (or below) the dock element that was clicked.</summary>
+    private void ShowFolderStack(string folder, FrameworkElement anchor)
+    {
+        if (!Directory.Exists(folder)) return;
+        _folderStack ??= new FolderStackWindow();
+        if (_folderStack.IsVisible) { _folderStack.Hide(); return; }
+        bool atBottom = _viewModel.IsAtBottom;
+        var p = anchor.PointToScreen(new Point(anchor.ActualWidth / 2, atBottom ? -6 : anchor.ActualHeight + 6));
+        _folderStack.ShowFolder(folder, new System.Drawing.Point((int)p.X, (int)p.Y));
+    }
+
+    private void DownloadsButton_Click(object sender, RoutedEventArgs e)
+    {
+        string? downloads = WinDock.Services.DockDropService.DownloadsFolder;
+        if (downloads != null) ShowFolderStack(downloads, DownloadsButton);
+        else _viewModel.OpenDownloadsCommand?.Execute(null);
     }
 
     // ---------- Shelf ----------

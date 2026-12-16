@@ -122,6 +122,7 @@ public static class SnapshotRenderer
             if (dropItem != null) dropItem.IsDropTarget = false;
             RunDropSelfTest(outputDir);
             RunGameModeSelfTest(vm, outputDir);
+            RenderFolderStack(outputDir);
             dockHost.Close();
 
             vm.Dispose();
@@ -233,6 +234,45 @@ public static class SnapshotRenderer
         }
         catch (Exception ex) { log.AppendLine("ERROR " + ex); }
         File.WriteAllText(Path.Combine(outputDir, "game-mode-test.txt"), log.ToString());
+    }
+
+    /// <summary>Folder stack over a temp folder of sample files (not the user's Downloads): stack.png + ordering check.</summary>
+    private static void RenderFolderStack(string outputDir)
+    {
+        string root = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), "windock-stack-" + Guid.NewGuid().ToString("N")[..8])).FullName;
+        var log = new System.Text.StringBuilder();
+        try
+        {
+            string[] names = { "relatorio.pdf", "foto.png", "planilha.xlsx", "notas.txt", "instalador.exe", "musica.mp3", "video.mp4" };
+            for (int i = 0; i < names.Length; i++)
+            {
+                string f = Path.Combine(root, names[i]);
+                File.WriteAllText(f, "x");
+                File.SetLastWriteTimeUtc(f, DateTime.UtcNow.AddMinutes(-i)); // first name = newest
+            }
+            Directory.CreateDirectory(Path.Combine(root, "projeto"));
+            Directory.SetLastWriteTimeUtc(Path.Combine(root, "projeto"), DateTime.UtcNow.AddHours(-1));
+            File.WriteAllText(Path.Combine(root, "desktop.ini"), "x");
+            File.SetAttributes(Path.Combine(root, "desktop.ini"), FileAttributes.Hidden | FileAttributes.System);
+
+            var entries = FolderStackWindow.RecentEntries(root);
+            log.AppendLine($"count={entries.Count} (expect 8, hidden skipped)");
+            log.AppendLine($"first={entries.FirstOrDefault()?.Name} (expect relatorio.pdf) last={entries.LastOrDefault()?.Name} (expect projeto)");
+
+            var stack = new FolderStackWindow();
+            var host = HostOffscreen(stack, 432, 420);
+            var items = stack.FindName("ItemsList") as System.Windows.Controls.ItemsControl;
+            if (items != null) items.ItemsSource = entries;
+            if (stack.FindName("FolderTitle") is System.Windows.Controls.TextBlock title) title.Text = "Downloads";
+            if (stack.FindName("EmptyHint") is UIElement hint) hint.Visibility = Visibility.Collapsed;
+            if (stack.FindName("CountText") is System.Windows.Controls.TextBlock count) count.Text = $"{entries.Count} itens";
+            Pump(500);
+            Save((FrameworkElement)host.Content, Path.Combine(outputDir, "stack.png"), null);
+            host.Close();
+        }
+        catch (Exception ex) { log.AppendLine("ERROR " + ex); }
+        finally { try { Directory.Delete(root, true); } catch { } }
+        File.WriteAllText(Path.Combine(outputDir, "stack-test.txt"), log.ToString());
     }
 
     private static Window HostOffscreen(Window source, double width, double height)

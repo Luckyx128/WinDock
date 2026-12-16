@@ -3080,8 +3080,8 @@
                         DragOver="DownloadsButton_DragOver"
                         DragLeave="DownloadsButton_DragLeave"
                         Drop="DownloadsButton_Drop"
-                        Command="{Binding OpenDownloadsCommand}"
-                        ToolTip="Downloads"
+                        Click="DownloadsButton_Click"
+                        ToolTip="Downloads: arquivos recentes"
                         Visibility="{Binding ShowDownloads, Converter={StaticResource BoolToVis}}"
                         ClipToBounds="False">
                     <controls:Icon Kind="download" Size="19" Foreground="{DynamicResource TextSecondaryBrush}" Style="{StaticResource SilhouetteIconStyle}" HorizontalAlignment="Center" VerticalAlignment="Center" />

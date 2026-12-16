@@ -66,28 +66,7 @@ public partial class ShelfWindow : Window
     public void ShowNear(System.Drawing.Point anchorPx, bool rightEdge)
     {
         if (!IsVisible) Show();
-        UpdateLayout();
-        var hwnd = new WindowInteropHelper(this).Handle;
-        var dpi = VisualTreeHelper.GetDpi(this);
-        int w = (int)Math.Ceiling(ActualWidth * dpi.DpiScaleX), h = (int)Math.Ceiling(ActualHeight * dpi.DpiScaleY);
-        var area = System.Windows.Forms.Screen.FromPoint(anchorPx).WorkingArea;
-
-        int x, y;
-        if (rightEdge)
-        {
-            x = area.Right - w;
-            y = anchorPx.Y - h / 2;
-        }
-        else
-        {
-            x = anchorPx.X - w / 2;
-            bool below = anchorPx.Y < area.Top + area.Height / 2;
-            y = below ? anchorPx.Y : anchorPx.Y - h;
-        }
-        x = Math.Clamp(x, area.Left, Math.Max(area.Left, area.Right - w));
-        y = Math.Clamp(y, area.Top, Math.Max(area.Top, area.Bottom - h));
-        Win32Interop.SetWindowPos(hwnd, Win32Interop.HWND_TOPMOST, x, y, 0, 0,
-            Win32Interop.SWP_NOSIZE | Win32Interop.SWP_NOACTIVATE);
+        ScreenPlacement.PlaceNear(this, anchorPx, rightEdge, activate: false);
     }
 
     /// <summary>The mouse button was released anywhere: a drag that brought the panel up has ended.</summary>
