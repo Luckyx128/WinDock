@@ -179,6 +179,52 @@
             </Setter>
         </Style>
 
+        <!-- Slider: thin track, accent fill, round thumb (tokens). -->
+        <Style TargetType="Slider">
+            <Setter Property="Height" Value="20" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Slider">
+                        <Grid VerticalAlignment="Center">
+                            <Border Height="4" CornerRadius="2" Background="{DynamicResource StrokeStrongBrush}" />
+                            <Track x:Name="PART_Track">
+                                <Track.DecreaseRepeatButton>
+                                    <RepeatButton Command="Slider.DecreaseLarge" Focusable="False" IsTabStop="False">
+                                        <RepeatButton.Template>
+                                            <ControlTemplate TargetType="RepeatButton">
+                                                <Border Height="4" CornerRadius="2" Background="{DynamicResource AccentColorBrush}" />
+                                            </ControlTemplate>
+                                        </RepeatButton.Template>
+                                    </RepeatButton>
+                                </Track.DecreaseRepeatButton>
+                                <Track.IncreaseRepeatButton>
+                                    <RepeatButton Command="Slider.IncreaseLarge" Focusable="False" IsTabStop="False">
+                                        <RepeatButton.Template>
+                                            <ControlTemplate TargetType="RepeatButton">
+                                                <Border Background="Transparent" />
+                                            </ControlTemplate>
+                                        </RepeatButton.Template>
+                                    </RepeatButton>
+                                </Track.IncreaseRepeatButton>
+                                <Track.Thumb>
+                                    <Thumb Focusable="False">
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="Thumb">
+                                                <Ellipse Width="14" Height="14" Fill="{DynamicResource TextPrimaryBrush}"
+                                                         Stroke="{DynamicResource AccentColorBrush}" StrokeThickness="2" />
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                            </Track>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <!-- Settings Card Container Style -->
         <Style x:Key="SettingsCardStyle" TargetType="Border">
             <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
@@ -2298,8 +2344,8 @@
                             </Grid>
                         </ListBoxItem>
 
-                        <!-- Item 5: Ver Tudo -->
-                        <ListBoxItem>
+                        <!-- Item 5: resultados da busca (sem entrada na barra lateral; a busca abre esta página) -->
+                        <ListBoxItem Visibility="Collapsed">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="28" />
@@ -2352,7 +2398,7 @@
                     <!-- ================= TAB 0: WIDGETS DA DOCK (MINIMALIST 52PX ROWS) ================= -->
                     <TabItem>
                         <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                            <StackPanel>
+                            <StackPanel MaxWidth="820" Margin="0,0,14,24">
                                 <Border Style="{StaticResource SettingsCardStyle}" Padding="12,10" Margin="0,0,0,8">
                                     <Grid>
                                         <Grid.ColumnDefinitions>
@@ -2607,7 +2653,7 @@
                     <!-- ================= TAB 1: WIDGETS DA ÁREA DE TRABALHO (DESKTOP LAYER) ================= -->
                     <TabItem>
                         <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                            <StackPanel>
+                            <StackPanel MaxWidth="820" Margin="0,0,14,24">
                                 <!-- Master Card: Ativar/Desativar Widgets no Desktop -->
                                 <Border Style="{StaticResource SettingsCardStyle}">
                                     <StackPanel>
@@ -2617,16 +2663,11 @@
                                                 <ColumnDefinition Width="Auto" />
                                             </Grid.ColumnDefinitions>
                                             <StackPanel Grid.Column="0">
-                                                <TextBlock Text="Camada de Widgets no Desktop (Wallpaper)" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
-                                                <TextBlock Text="Painel estendido com telemetria, mídia, vitrine de jogos Steam e IA afixado diretamente no papel de parede."
+                                                <TextBlock Text="Widgets na área de trabalho" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                                <TextBlock Text="Mostra os widgets sobre o papel de parede."
                                                            FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,2,0,0" />
                                             </StackPanel>
-                                            <Button Grid.Column="1"
-                                                    Style="{StaticResource CardActionButtonStyle}"
-                                                    Command="{Binding ToggleWidgetsCommand}"
-                                                    VerticalAlignment="Center">
-                                                <TextBlock Text="{Binding WidgetsToggleText}" FontSize="11" />
-                                            </Button>
+                                            <CheckBox Grid.Column="1" Style="{StaticResource ModernToggleSwitchStyle}" VerticalAlignment="Center" IsChecked="{Binding AreWidgetsVisible}" />
                                         </Grid>
                                     </StackPanel>
                                 </Border>
@@ -2640,19 +2681,11 @@
                                                 <ColumnDefinition Width="Auto" />
                                             </Grid.ColumnDefinitions>
                                             <StackPanel Grid.Column="0">
-                                                <TextBlock Text="Modo de Grade e Limites Visuais" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
-                                                <TextBlock Text="Ativa as marcações pontilhadas, guias de arrasto e a borda esquerda de redimensionamento na área de trabalho."
+                                                <TextBlock Text="Modo de edição dos widgets" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                                <TextBlock Text="Mostra a grade e permite arrastar os widgets."
                                                            FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,2,0,0" />
                                             </StackPanel>
-                                            <Button Grid.Column="1"
-                                                    Style="{StaticResource CardActionButtonStyle}"
-                                                    Command="{Binding ToggleDesktopWidgetEditModeCommand}"
-                                                    VerticalAlignment="Center">
-                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                    <controls:Icon Kind="grid-3x3" Size="14" Foreground="{DynamicResource AccentCyanBrush}" Margin="0,0,6,0" VerticalAlignment="Center" />
-                                                    <TextBlock Text="Alternar Modo de Grade e Limites" FontSize="11" FontWeight="Medium" />
-                                                </StackPanel>
-                                            </Button>
+                                            <CheckBox Grid.Column="1" Style="{StaticResource ModernToggleSwitchStyle}" VerticalAlignment="Center" IsChecked="{Binding IsDesktopWidgetEditMode}" />
                                         </Grid>
                                     </StackPanel>
                                 </Border>
@@ -3454,12 +3487,12 @@
                     <!-- ================= TAB 2: APPS & ORDEM DA DOCK (UNIFIED MOTOR) ================= -->
                     <TabItem>
                         <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                            <StackPanel>
+                            <StackPanel MaxWidth="820" Margin="0,0,14,24">
 
                                 <!-- SECTION 1: UNIFIED DOCK STRIP ITEMS (ÍCONES + WIDGETS JUNTOS NA ORDEM REAL) -->
                                 <Border Style="{StaticResource SettingsCardStyle}">
                                     <StackPanel>
-                                        <TextBlock Text="Faixa Unificada da Barra da Dock (Ícones + Widgets Juntos)" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,4" />
+                                        <TextBlock Text="Ordem da dock" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,4" />
                                         <TextBlock Text="Esta é a ordem real e completa da barra da Dock. Widgets e aplicativos dividem a mesma linha e podem ser livremente intercalados na ordem que você desejar."
                                                    FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,0,0,10" />
 
@@ -3640,7 +3673,7 @@
                     <!-- ================= TAB 3: TEMAS & CORES ================= -->
                     <TabItem>
                         <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                            <StackPanel>
+                            <StackPanel MaxWidth="820" Margin="0,0,14,24">
                                 <!-- Estilo & Aparência da Barra Inferior -->
                                 <Border Style="{StaticResource SettingsCardStyle}" Margin="0,0,0,10">
                                     <StackPanel>
@@ -3648,7 +3681,7 @@
                                             <controls:Icon Kind="palette" Size="16" Foreground="{DynamicResource AccentCyanBrush}" Margin="0,0,6,0" VerticalAlignment="Center" />
                                             <TextBlock Text="Estilo &amp; Aparência da Barra Inferior" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
                                         </StackPanel>
-                                        <TextBlock Text="Personalize a concha estrutural da WinDock e o acabamento visual da barra."
+                                        <TextBlock Text="Aparência da barra da dock."
                                                    FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,10" />
 
                                         <Border Background="{DynamicResource SurfaceRaisedBrush}"
@@ -3663,7 +3696,7 @@
                                                 </Grid.ColumnDefinitions>
 
                                                 <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,12,0">
-                                                    <TextBlock Text="Modo Barra Transparente (Somente Ícones &amp; Widgets)"
+                                                    <TextBlock Text="Barra transparente"
                                                                FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
                                                     <TextBlock Text="Remove a faixa de fundo e a borda da barra inferior, deixando apenas os ícones e widgets flutuando sobre o papel de parede."
                                                                FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}"
@@ -3778,7 +3811,7 @@
                     <!-- ================= TAB 4: COMPORTAMENTO & SISTEMA ================= -->
                     <TabItem>
                         <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                            <StackPanel>
+                            <StackPanel MaxWidth="820" Margin="0,0,14,24">
                                 <Border Style="{StaticResource SettingsCardStyle}">
                                     <StackPanel>
                                         <TextBlock Text="Posicionamento &amp; Integração com Windows" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,4" />
@@ -3793,62 +3826,28 @@
                                             </Grid.ColumnDefinitions>
 
                                             <StackPanel Grid.Column="0">
-                                                <TextBlock Text="Posição da Dock na Tela" FontSize="11.5" FontWeight="Medium" Foreground="{DynamicResource TextPrimaryBrush}" />
-                                                <TextBlock Text="A WinDock substitui a barra nativa ficando posicionada na Base ou no Topo."
+                                                <TextBlock Text="Dock no topo da tela" FontSize="11.5" FontWeight="Medium" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                                <TextBlock Text="Desligado: a dock fica na base da tela."
                                                            FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" />
                                             </StackPanel>
 
-                                            <Button Grid.Column="1"
-                                                    Style="{StaticResource CardActionButtonStyle}"
-                                                    Command="{Binding ToggleBarEdgeCommand}"
-                                                    VerticalAlignment="Center">
-                                                <StackPanel Orientation="Horizontal">
-                                                    <TextBlock Text="Posição Atual: " FontSize="11" />
-                                                    <TextBlock Text="{Binding EdgeLabel}" FontWeight="Bold" Foreground="{DynamicResource AccentColorBrush}" FontSize="11" />
-                                                </StackPanel>
-                                            </Button>
+                                            <CheckBox Grid.Column="1" Style="{StaticResource ModernToggleSwitchStyle}" VerticalAlignment="Center" IsChecked="{Binding IsTopEdge}" />
                                         </Grid>
 
                                         <!-- Native Taskbar Toggle -->
-                                        <Grid Margin="0,0,0,10">
+                                        <Grid Margin="0,4,0,10">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="*" />
                                                 <ColumnDefinition Width="Auto" />
                                             </Grid.ColumnDefinitions>
 
                                             <StackPanel Grid.Column="0">
-                                                <TextBlock Text="Barra de Tarefas Nativa do Windows" FontSize="11.5" FontWeight="Medium" Foreground="{DynamicResource TextPrimaryBrush}" />
-                                                <TextBlock Text="Oculte a barra padrão do Windows para que o WinDock ocupe exatamente seu espaço."
+                                                <TextBlock Text="Esconder a barra do Windows" FontSize="11.5" FontWeight="Medium" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                                <TextBlock Text="A dock ocupa o lugar da barra do Windows."
                                                            FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" />
                                             </StackPanel>
 
-                                            <Button Grid.Column="1"
-                                                    Style="{StaticResource CardActionButtonStyle}"
-                                                    Command="{Binding ToggleNativeTaskbarCommand}"
-                                                    VerticalAlignment="Center">
-                                                <TextBlock Text="{Binding NativeTaskbarStatusText}" FontSize="11" />
-                                            </Button>
-                                        </Grid>
-
-                                        <!-- Desktop Widgets Toggle -->
-                                        <Grid Margin="0,0,0,6">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="Auto" />
-                                            </Grid.ColumnDefinitions>
-
-                                            <StackPanel Grid.Column="0">
-                                                <TextBlock Text="Widgets no Desktop (Wallpaper Layer)" FontSize="11.5" FontWeight="Medium" Foreground="{DynamicResource TextPrimaryBrush}" />
-                                                <TextBlock Text="Painel estendido com telemetria e atalhos afixado diretamente no papel de parede."
-                                                           FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" />
-                                            </StackPanel>
-
-                                            <Button Grid.Column="1"
-                                                    Style="{StaticResource CardActionButtonStyle}"
-                                                    Command="{Binding ToggleWidgetsCommand}"
-                                                    VerticalAlignment="Center">
-                                                <TextBlock Text="{Binding WidgetsToggleText}" FontSize="11" />
-                                            </Button>
+                                            <CheckBox Grid.Column="1" Style="{StaticResource ModernToggleSwitchStyle}" VerticalAlignment="Center" IsChecked="{Binding IsNativeTaskbarHidden, Mode=OneWay}" Command="{Binding ToggleNativeTaskbarCommand}" />
                                         </Grid>
 
                                         <!-- Windows 11 Start Button Toggle -->
@@ -3859,7 +3858,7 @@
                                             </Grid.ColumnDefinitions>
 
                                             <StackPanel Grid.Column="0">
-                                                <TextBlock Text="Botão Iniciar do Windows 11" FontSize="11.5" FontWeight="Medium" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                                <TextBlock Text="Botão Iniciar" FontSize="11.5" FontWeight="Medium" Foreground="{DynamicResource TextPrimaryBrush}" />
                                                 <TextBlock Text="Exibe o botão de início com logotipo clássico/fluente na extrema esquerda da Dock."
                                                            FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" />
                                             </StackPanel>
@@ -3878,7 +3877,7 @@
                                             </Grid.ColumnDefinitions>
 
                                             <StackPanel Grid.Column="0">
-                                                <TextBlock Text="Cluster Quick Settings (Bandeja do Sistema)" FontSize="11.5" FontWeight="Medium" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                                <TextBlock Text="Atalhos do sistema (bateria, rede, som)" FontSize="11.5" FontWeight="Medium" Foreground="{DynamicResource TextPrimaryBrush}" />
                                                 <TextBlock Text="Exibe ícones rápidos de Bateria, Conexão de Rede e Som na extrema direita da barra."
                                                            FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" />
                                             </StackPanel>
@@ -3897,7 +3896,7 @@
                                             </Grid.ColumnDefinitions>
 
                                             <StackPanel Grid.Column="0">
-                                                <TextBlock Text="Mostrar Lixeira na Barra" FontSize="11.5" FontWeight="Medium" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                                <TextBlock Text="Lixeira na dock" FontSize="11.5" FontWeight="Medium" Foreground="{DynamicResource TextPrimaryBrush}" />
                                                 <TextBlock Text="Exibe o atalho interativo da lixeira com status dinâmico (vazia/cheia) e opção de esvaziamento."
                                                            FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" />
                                             </StackPanel>
@@ -3936,7 +3935,7 @@
                     <!-- ================= TAB 5: VER TUDO (SEARCH & ALL SECTIONS) ================= -->
                     <TabItem>
                         <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                            <StackPanel>
+                            <StackPanel MaxWidth="820" Margin="0,0,14,24">
 
                                 <!-- GROUP 1: WIDGETS DA DOCK -->
                                 <StackPanel x:Name="WidgetsGroup">
@@ -3955,7 +3954,7 @@
                                 <StackPanel x:Name="DesktopWidgetsGroup" Margin="0,8,0,0">
                                     <Border Style="{StaticResource SettingsCardStyle}">
                                         <StackPanel>
-                                            <TextBlock Text="Widgets da Área de Trabalho (Wallpaper)" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,4" />
+                                            <TextBlock Text="Widgets na área de trabalho" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,4" />
                                             <TextBlock Text="Controles de visibilidade dos painéis, grade e largura dos widgets fixados no papel de parede."
                                                        FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,10" />
 
@@ -3964,10 +3963,8 @@
                                                     <ColumnDefinition Width="*" />
                                                     <ColumnDefinition Width="Auto" />
                                                 </Grid.ColumnDefinitions>
-                                                <TextBlock Text="Camada de Widgets no Desktop" FontSize="11.5" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
-                                                <Button Grid.Column="1" Style="{StaticResource CardActionButtonStyle}" Command="{Binding ToggleWidgetsCommand}">
-                                                    <TextBlock Text="{Binding WidgetsToggleText}" FontSize="11" />
-                                                </Button>
+                                                <TextBlock Text="Widgets na área de trabalho" FontSize="11.5" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                                                <CheckBox Grid.Column="1" Style="{StaticResource ModernToggleSwitchStyle}" VerticalAlignment="Center" IsChecked="{Binding AreWidgetsVisible}" />
                                             </Grid>
 
                                             <Grid Margin="0,0,0,10">
@@ -3975,10 +3972,8 @@
                                                     <ColumnDefinition Width="*" />
                                                     <ColumnDefinition Width="Auto" />
                                                 </Grid.ColumnDefinitions>
-                                                <TextBlock Text="Modo de Grade e Limites Visuais" FontSize="11.5" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
-                                                <Button Grid.Column="1" Style="{StaticResource CardActionButtonStyle}" Command="{Binding ToggleDesktopWidgetEditModeCommand}">
-                                                    <TextBlock Text="Alternar Grade e Limites" FontSize="11" />
-                                                </Button>
+                                                <TextBlock Text="Modo de edição dos widgets" FontSize="11.5" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                                                <CheckBox Grid.Column="1" Style="{StaticResource ModernToggleSwitchStyle}" VerticalAlignment="Center" IsChecked="{Binding IsDesktopWidgetEditMode}" />
                                             </Grid>
 
                                             <Grid Margin="0,0,0,10">
@@ -3986,7 +3981,7 @@
                                                     <ColumnDefinition Width="*" />
                                                     <ColumnDefinition Width="Auto" />
                                                 </Grid.ColumnDefinitions>
-                                                <TextBlock Text="Posicionamento Padrão dos Widgets" FontSize="11.5" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                                                <TextBlock Text="Posição padrão dos widgets" FontSize="11.5" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
                                                 <Button Grid.Column="1" Style="{StaticResource CardActionButtonStyle}" Command="{Binding ResetDesktopWidgetsLayoutCommand}">
                                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                                         <controls:Icon Kind="rotate-cw" Size="12" Margin="0,0,5,0" VerticalAlignment="Center" />
@@ -4091,7 +4086,7 @@
                                         <StackPanel>
                                             <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
                                                 <controls:Icon Kind="layout-template" Size="16" Foreground="{DynamicResource AccentCyanBrush}" Margin="0,0,6,0" VerticalAlignment="Center" />
-                                                <TextBlock Text="Faixa Unificada da Barra da Dock (Ícones + Widgets)" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                                                <TextBlock Text="Ordem da dock" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
                                             </StackPanel>
                                             <TextBlock Text="Reordene com os botões de seta qualquer item (widget ou app) misturado na barra."
                                                        FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,8" />
@@ -4167,7 +4162,7 @@
                                                     </Grid.ColumnDefinitions>
 
                                                     <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,12,0">
-                                                        <TextBlock Text="Modo Barra Transparente (Somente Ícones &amp; Widgets)"
+                                                        <TextBlock Text="Barra transparente"
                                                                    FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
                                                         <TextBlock Text="Remove a faixa de fundo e a borda da barra inferior, deixando apenas os ícones e widgets flutuando sobre o papel de parede."
                                                                    FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}"
@@ -4281,10 +4276,8 @@
                                                     <ColumnDefinition Width="*" />
                                                     <ColumnDefinition Width="Auto" />
                                                 </Grid.ColumnDefinitions>
-                                                <TextBlock Text="Posição da Dock na Tela" FontSize="11.5" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
-                                                <Button Grid.Column="1" Style="{StaticResource CardActionButtonStyle}" Command="{Binding ToggleBarEdgeCommand}">
-                                                    <TextBlock Text="{Binding EdgeLabel}" FontWeight="Bold" Foreground="{DynamicResource AccentColorBrush}" FontSize="11" />
-                                                </Button>
+                                                <TextBlock Text="Dock no topo da tela" FontSize="11.5" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                                                <CheckBox Grid.Column="1" Style="{StaticResource ModernToggleSwitchStyle}" VerticalAlignment="Center" IsChecked="{Binding IsTopEdge}" />
                                             </Grid>
 
                                             <!-- Tamanho da Barra & Escala dos Ícones -->
@@ -4329,10 +4322,8 @@
                                                     <ColumnDefinition Width="*" />
                                                     <ColumnDefinition Width="Auto" />
                                                 </Grid.ColumnDefinitions>
-                                                <TextBlock Text="Barra de Tarefas Nativa do Windows" FontSize="11.5" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
-                                                <Button Grid.Column="1" Style="{StaticResource CardActionButtonStyle}" Command="{Binding ToggleNativeTaskbarCommand}">
-                                                    <TextBlock Text="{Binding NativeTaskbarStatusText}" FontSize="11" />
-                                                </Button>
+                                                <TextBlock Text="Esconder a barra do Windows" FontSize="11.5" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                                                <CheckBox Grid.Column="1" Style="{StaticResource ModernToggleSwitchStyle}" VerticalAlignment="Center" IsChecked="{Binding IsNativeTaskbarHidden, Mode=OneWay}" Command="{Binding ToggleNativeTaskbarCommand}" />
                                             </Grid>
 
                                             <Grid>
@@ -4341,9 +4332,7 @@
                                                     <ColumnDefinition Width="Auto" />
                                                 </Grid.ColumnDefinitions>
                                                 <TextBlock Text="Widgets no Desktop (Wallpaper)" FontSize="11.5" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
-                                                <Button Grid.Column="1" Style="{StaticResource CardActionButtonStyle}" Command="{Binding ToggleWidgetsCommand}">
-                                                    <TextBlock Text="{Binding WidgetsToggleText}" FontSize="11" />
-                                                </Button>
+                                                <CheckBox Grid.Column="1" Style="{StaticResource ModernToggleSwitchStyle}" VerticalAlignment="Center" IsChecked="{Binding AreWidgetsVisible}" />
                                             </Grid>
                                         </StackPanel>
                                     </Border>

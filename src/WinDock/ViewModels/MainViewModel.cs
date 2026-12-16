@@ -2095,6 +2095,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(EdgeLabel));
                 OnPropertyChanged(nameof(IsAtBottom));
+                OnPropertyChanged(nameof(IsTopEdge));
                 UpdateBarTransparencyResources();
                 EdgeChanged?.Invoke(this, EventArgs.Empty);
                 SaveAllCustomizationsToDisk();
@@ -2103,6 +2104,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     }
 
     public bool IsAtBottom => CurrentEdge == BarEdge.Bottom;
+    public bool IsTopEdge { get => CurrentEdge == BarEdge.Top; set => CurrentEdge = value ? BarEdge.Top : BarEdge.Bottom; }
     public string EdgeLabel => CurrentEdge == BarEdge.Top ? "Topo" : "Base";
 
     public double BarHeightDip
