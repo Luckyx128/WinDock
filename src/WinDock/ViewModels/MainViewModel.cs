@@ -4041,6 +4041,19 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         var candidates = new List<DockAppItem>();
         var matchedWindowHandles = new HashSet<IntPtr>();
 
+        // A Store update moves packaged apps (Xbox, Dia) to a new versioned folder: follow it and keep the new path.
+        bool pinnedPathsRepaired = false;
+        foreach (var pinned in pinnedShortcuts)
+        {
+            string? moved = PackagedAppInterop.ResolveMovedPackagedExecutable(pinned.TargetPath);
+            if (moved != null)
+            {
+                pinned.TargetPath = moved;
+                pinnedPathsRepaired = true;
+            }
+        }
+        if (pinnedPathsRepaired) _dockSettingsService.SaveSettings();
+
         // 1. Process all pinned shortcuts in order
         foreach (var pinned in pinnedShortcuts)
         {

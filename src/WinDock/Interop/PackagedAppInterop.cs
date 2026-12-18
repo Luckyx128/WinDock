@@ -85,6 +85,88 @@ public static class PackagedAppInterop
         }
     }
 
+    /// <summary>
+    /// A Store update installs the package in a new versioned folder ("Microsoft.GamingApp_2702.1002.25.0_x64__8wekyb3d8bbwe")
+    /// and removes the old one, so a pinned path saved before the update points nowhere: no icon, no launch.
+    /// Returns the same executable inside the installed version of that package family, or null when the path still
+    /// exists, is not a packaged executable or the package is gone.
+    /// </summary>
+    public static string? ResolveMovedPackagedExecutable(string? exePath)
+    {
+        if (!IsPackagedExecutable(exePath) || File.Exists(exePath)) return null;
+
+        const string marker = @"\WindowsApps\";
+        int start = exePath!.IndexOf(marker, StringComparison.OrdinalIgnoreCase) + marker.Length;
+        int end = exePath.IndexOf('\\', start);
+        if (end <= start) return null;
+
+        // Package full name: Name_Version_Arch_ResourceId_PublisherId; family name: Name_PublisherId.
+        string folder = exePath.Substring(start, end - start);
+        int firstSep = folder.IndexOf('_');
+        int lastSep = folder.LastIndexOf('_');
+        if (firstSep <= 0 || lastSep <= firstSep || lastSep == folder.Length - 1) return null;
+        string family = folder.Substring(0, firstSep) + "_" + folder.Substring(lastSep + 1);
+        string relativeExe = exePath.Substring(end + 1);
+
+        try
+        {
+            foreach (string fullName in GetPackageFullNames(family))
+            {
+                string? root = GetPackageInstallPath(fullName);
+                if (root == null) continue;
+                string candidate = Path.Combine(root, relativeExe);
+                if (File.Exists(candidate)) return candidate;
+            }
+        }
+        catch
+        {
+            // Package APIs unavailable: keep the saved path.
+        }
+        return null;
+    }
+
+    private static IEnumerable<string> GetPackageFullNames(string familyName)
+    {
+        uint count = 0, bufferLength = 0;
+        int rc = GetPackagesByPackageFamily(familyName, ref count, null, ref bufferLength, IntPtr.Zero);
+        if (rc != ERROR_INSUFFICIENT_BUFFER || count == 0) return Array.Empty<string>();
+
+        var pointers = new IntPtr[count];
+        IntPtr buffer = Marshal.AllocHGlobal((int)bufferLength * sizeof(char));
+        try
+        {
+            if (GetPackagesByPackageFamily(familyName, ref count, pointers, ref bufferLength, buffer) != 0) return Array.Empty<string>();
+            var names = new List<string>((int)count);
+            for (int i = 0; i < count; i++)
+            {
+                string? name = Marshal.PtrToStringUni(pointers[i]);
+                if (!string.IsNullOrEmpty(name)) names.Add(name);
+            }
+            return names;
+        }
+        finally
+        {
+            Marshal.FreeHGlobal(buffer);
+        }
+    }
+
+    private static string? GetPackageInstallPath(string fullName)
+    {
+        uint length = 0;
+        if (GetPackagePathByFullName(fullName, ref length, null) != ERROR_INSUFFICIENT_BUFFER) return null;
+        var sb = new StringBuilder((int)length);
+        return GetPackagePathByFullName(fullName, ref length, sb) == 0 ? sb.ToString() : null;
+    }
+
+    private const int ERROR_INSUFFICIENT_BUFFER = 122;
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
+    private static extern int GetPackagesByPackageFamily(string packageFamilyName, ref uint count,
+        [Out] IntPtr[]? packageFullNames, ref uint bufferLength, IntPtr buffer);
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
+    private static extern int GetPackagePathByFullName(string packageFullName, ref uint pathLength, StringBuilder? path);
+
     private static readonly Dictionary<string, ImageSource?> PackageLogoCache = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>

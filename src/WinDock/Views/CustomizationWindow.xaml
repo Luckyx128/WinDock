@@ -4044,7 +4044,7 @@
                                             </Grid.ColumnDefinitions>
                                             <StackPanel Grid.Column="0">
                                                 <TextBlock Text="Desempenho em jogo" FontSize="11.5" FontWeight="Medium" Foreground="{DynamicResource TextPrimaryBrush}" />
-                                                <TextBlock Text="Num jogo em tela cheia, mostra no canto da tela o uso da CPU, o uso e a temperatura da GPU e a memória de vídeo. Não recebe cliques."
+                                                <TextBlock Text="Num jogo em tela cheia, mostra no canto da tela o uso da CPU, o uso e a temperatura da GPU e a memória de vídeo. Não recebe cliques. Dentro do jogo, Ctrl+Alt+F mostra ou oculta o painel."
                                                            FontSize="10" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}" />
                                                 <TextBlock Text="{Binding FpsStatusText}" Margin="0,4,0,0"
                                                            FontSize="10" TextWrapping="Wrap" Foreground="{DynamicResource TextMutedBrush}" />

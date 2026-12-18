@@ -43,6 +43,10 @@ public partial class TaskbarWindow : Window
     private WindowPreviewFlyout? _previewFlyout;
     private readonly DispatcherTimer _openPreviewTimer;
     private readonly DispatcherTimer _closePreviewTimer;
+    private readonly DispatcherTimer _fullscreenEdgeTimer;
+    private bool _revealedOverFullscreen;
+    private long _edgeEnteredAt;
+    private long _leftDockAt;
     private DockAppItem? _hoveredAppItem;
     private FrameworkElement? _hoveredElement;
 
@@ -62,6 +66,9 @@ public partial class TaskbarWindow : Window
 
         _closePreviewTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
         _closePreviewTimer.Tick += ClosePreviewTimer_Tick;
+
+        _fullscreenEdgeTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(100) };
+        _fullscreenEdgeTimer.Tick += FullscreenEdgeTimer_Tick;
 
         DataContext = _viewModel;
 
@@ -144,24 +151,20 @@ public partial class TaskbarWindow : Window
     /// </summary>
     private void OnFullscreenStateChanged(object? sender, bool isFullscreen)
     {
-        var helper = new WindowInteropHelper(this);
-        IntPtr hwnd = helper.Handle != IntPtr.Zero ? helper.Handle : helper.EnsureHandle();
+        _revealedOverFullscreen = false;
+        _edgeEnteredAt = 0;
+        _leftDockAt = 0;
 
         if (isFullscreen)
         {
-            Topmost = false;
-            if (hwnd != IntPtr.Zero)
-            {
-                Win32Interop.SetWindowPos(
-                    hwnd,
-                    Win32Interop.HWND_BOTTOM,
-                    0, 0, 0, 0,
-                    Win32Interop.SWP_NOMOVE | Win32Interop.SWP_NOSIZE | Win32Interop.SWP_NOACTIVATE);
-            }
+            LowerBehindFullscreen();
+            _fullscreenEdgeTimer.Start();
         }
         else
         {
+            _fullscreenEdgeTimer.Stop();
             Topmost = true;
+            IntPtr hwnd = GetOrCreateHandle();
             if (hwnd != IntPtr.Zero)
             {
                 Win32Interop.SetWindowPos(
@@ -172,6 +175,92 @@ public partial class TaskbarWindow : Window
             }
             RegisterOrUpdateBar();
         }
+    }
+
+    private IntPtr GetOrCreateHandle()
+    {
+        var helper = new WindowInteropHelper(this);
+        return helper.Handle != IntPtr.Zero ? helper.Handle : helper.EnsureHandle();
+    }
+
+    private void LowerBehindFullscreen()
+    {
+        Topmost = false;
+        IntPtr hwnd = GetOrCreateHandle();
+        if (hwnd == IntPtr.Zero) return;
+        Win32Interop.SetWindowPos(
+            hwnd,
+            Win32Interop.HWND_BOTTOM,
+            0, 0, 0, 0,
+            Win32Interop.SWP_NOMOVE | Win32Interop.SWP_NOSIZE | Win32Interop.SWP_NOACTIVATE);
+    }
+
+    private const long EdgeRevealDelayMs = 350;
+    private const long LeaveHideDelayMs = 600;
+
+    /// <summary>
+    /// While a fullscreen app (video, borderless game) is in front, the dock waits behind it. Resting the cursor on the
+    /// dock's screen edge for a moment brings it over the app, without taking focus; moving away puts it back behind.
+    /// Games that lock the cursor never reach the edge, so they are not disturbed.
+    /// </summary>
+    private void FullscreenEdgeTimer_Tick(object? sender, EventArgs e)
+    {
+        IntPtr hwnd = new WindowInteropHelper(this).Handle;
+        if (hwnd == IntPtr.Zero || !_viewModel.IsFullscreenActive
+            || !Win32Interop.GetCursorPos(out var cursor) || !Win32Interop.GetWindowRect(hwnd, out var bar))
+        {
+            return;
+        }
+
+        long now = Environment.TickCount64;
+        bool withinBarSpan = cursor.X >= bar.left && cursor.X < bar.right;
+
+        if (!_revealedOverFullscreen)
+        {
+            var screen = System.Windows.Forms.Screen.FromHandle(hwnd).Bounds;
+            bool atEdge = withinBarSpan && (_viewModel.CurrentEdge == BarEdge.Top
+                ? cursor.Y <= screen.Top + 1
+                : cursor.Y >= screen.Bottom - 2);
+
+            if (!atEdge)
+            {
+                _edgeEnteredAt = 0;
+                return;
+            }
+            if (_edgeEnteredAt == 0) _edgeEnteredAt = now;
+            if (now - _edgeEnteredAt < EdgeRevealDelayMs) return;
+
+            _revealedOverFullscreen = true;
+            _leftDockAt = 0;
+            Topmost = true;
+            Win32Interop.SetWindowPos(
+                hwnd,
+                Win32Interop.HWND_TOPMOST,
+                0, 0, 0, 0,
+                Win32Interop.SWP_NOMOVE | Win32Interop.SWP_NOSIZE | Win32Interop.SWP_NOACTIVATE | Win32Interop.SWP_SHOWWINDOW);
+            return;
+        }
+
+        // Revealed: stay while the cursor is on the dock or on one of its popups (window previews, menus).
+        bool overDock = withinBarSpan && cursor.Y >= bar.top && cursor.Y < bar.bottom;
+        if (!overDock)
+        {
+            IntPtr root = Win32Interop.GetAncestor(Win32Interop.WindowFromPoint(cursor), Win32Interop.GA_ROOT);
+            Win32Interop.GetWindowThreadProcessId(root, out uint pid);
+            overDock = pid == (uint)Environment.ProcessId;
+        }
+
+        if (overDock)
+        {
+            _leftDockAt = 0;
+            return;
+        }
+        if (_leftDockAt == 0) _leftDockAt = now;
+        if (now - _leftDockAt < LeaveHideDelayMs) return;
+
+        _revealedOverFullscreen = false;
+        _edgeEnteredAt = 0;
+        LowerBehindFullscreen();
     }
 
     /// <summary>
@@ -897,6 +986,7 @@ public partial class TaskbarWindow : Window
         _viewModel.BarHeightChanged -= OnBarHeightChanged;
         _viewModel.WidgetsVisibilityChanged -= OnWidgetsVisibilityChanged;
         _viewModel.FullscreenStateChanged -= OnFullscreenStateChanged;
+        _fullscreenEdgeTimer.Stop();
         _viewModel.PropertyChanged -= OnViewModelPropertyChanged;
         _viewModel.DesktopActivated -= OnDesktopActivated;
         _viewModel.DesktopDeactivated -= OnDesktopDeactivated;

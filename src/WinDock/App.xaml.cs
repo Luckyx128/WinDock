@@ -205,6 +205,7 @@ public partial class App : System.Windows.Application
         _taskbarWindow.Closed += (_, _) => { if (!_exitStarted) Shutdown(); };
         CreateCloseListener();
         SetupQuickSearch();
+        SetupPerfOverlayHotkey();
         SetupGamePerfOverlay(hardwareMonitor);
         _mainViewModel.Updates.RestartRequested += () => Dispatcher.BeginInvoke(new Action(Shutdown));
         _mainViewModel.Updates.Start();
@@ -275,6 +276,12 @@ public partial class App : System.Windows.Application
         _closeListener.AddHook((IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled) =>
         {
             const int WM_CLOSE = 0x0010, WM_ENDSESSION = 0x0016;
+            if (msg == Win32Interop.WM_HOTKEY && wParam.ToInt32() == PerfOverlayHotkeyId)
+            {
+                handled = true;
+                if (_mainViewModel != null) _mainViewModel.ShowGamePerfOverlay = !_mainViewModel.ShowGamePerfOverlay;
+                return IntPtr.Zero;
+            }
             if (msg == Win32Interop.WM_HOTKEY && wParam.ToInt32() == QuickSearchHotkeyId)
             {
                 handled = true;
@@ -325,6 +332,44 @@ public partial class App : System.Windows.Application
             if (args.PropertyName is nameof(MainViewModel.ShowGamePerfOverlay) or nameof(MainViewModel.IsFullscreenActive))
                 Dispatcher.BeginInvoke(new Action(Update));
         };
+    }
+
+    private const int PerfOverlayHotkeyId = 0x5150;
+    private const uint VK_F = 0x46;
+    private bool _perfOverlayHotkeyRegistered;
+
+    /// <summary>
+    /// Ctrl+Alt+F shows or hides the in-game performance panel (same setting as the switch in Settings). Held only while
+    /// a fullscreen app is in front, so the keys stay free for other apps on the desktop.
+    /// </summary>
+    private void SetupPerfOverlayHotkey()
+    {
+        if (_mainViewModel == null) return;
+        _mainViewModel.PropertyChanged += (_, args) =>
+        {
+            if (args.PropertyName == nameof(MainViewModel.IsFullscreenActive))
+                Dispatcher.BeginInvoke(new Action(UpdatePerfOverlayHotkey));
+        };
+        UpdatePerfOverlayHotkey();
+    }
+
+    private void UpdatePerfOverlayHotkey()
+    {
+        if (_closeListener == null || _mainViewModel == null) return;
+        IntPtr hwnd = _closeListener.Handle;
+        bool want = _mainViewModel.IsFullscreenActive;
+        if (want == _perfOverlayHotkeyRegistered) return;
+        if (want)
+        {
+            _perfOverlayHotkeyRegistered = Win32Interop.RegisterHotKey(hwnd, PerfOverlayHotkeyId,
+                Win32Interop.MOD_CONTROL | Win32Interop.MOD_ALT | Win32Interop.MOD_NOREPEAT, VK_F);
+            LogDiagnostic($"[PerfOverlay] hotkey Ctrl+Alt+F registered={_perfOverlayHotkeyRegistered}");
+        }
+        else
+        {
+            Win32Interop.UnregisterHotKey(hwnd, PerfOverlayHotkeyId);
+            _perfOverlayHotkeyRegistered = false;
+        }
     }
 
     private const int QuickSearchHotkeyId = 0x5157;
