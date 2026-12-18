@@ -139,4 +139,15 @@
     <sys:Double x:Key="IconSizeSm">14</sys:Double>
     <sys:Double x:Key="IconSizeMd">16</sys:Double>
     <sys:Double x:Key="IconSizeLg">20</sys:Double>
+
+    <!-- ===================== Motion tokens =====================
+         Everything that appears, changes page or collapses animates: fade + short slide (6-8 px) or height collapse.
+         Fast = menus, hovers, popups; Medium = page/panel changes; Slow = large surfaces (window open). Ease-out to enter,
+         ease-in to leave. Never animate continuously while a fullscreen app is in front (game mode). -->
+    <Duration x:Key="MotionFast">0:0:0.14</Duration>
+    <Duration x:Key="MotionMedium">0:0:0.22</Duration>
+    <Duration x:Key="MotionSlow">0:0:0.32</Duration>
+    <CubicEase x:Key="EaseOutCubic" EasingMode="EaseOut" />
+    <CubicEase x:Key="EaseInCubic" EasingMode="EaseIn" />
+    <sys:Double x:Key="MotionSlideDistance">8</sys:Double>
 </ResourceDictionary>

@@ -143,6 +143,19 @@ public static class SnapshotRenderer
             Pump(1200);
             Save((FrameworkElement)dockHost.Content, Path.Combine(outputDir, "dock.png"), null);
 
+            // The dock's right-click menu, opened off-screen (a ContextMenu only renders inside its own popup).
+            if (dockHost.Content is FrameworkElement dockRoot && dockRoot.ContextMenu is System.Windows.Controls.ContextMenu dockMenu)
+            {
+                dockMenu.PlacementTarget = dockRoot;
+                dockMenu.Placement = System.Windows.Controls.Primitives.PlacementMode.Absolute;
+                dockMenu.HorizontalOffset = -32000;
+                dockMenu.VerticalOffset = -32000;
+                dockMenu.IsOpen = true;
+                Pump(500);
+                Save(dockMenu, Path.Combine(outputDir, "dock-menu.png"), null);
+                dockMenu.IsOpen = false;
+            }
+
             // Transparent bar over a stand-in wallpaper (dark → light gradient): the strip's text must stay readable.
             bool wasTransparent = vm.IsBarTransparent;
             vm.IsBarTransparent = true;

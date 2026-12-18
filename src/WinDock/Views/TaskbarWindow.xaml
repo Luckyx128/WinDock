@@ -80,56 +80,121 @@
         </Style>
 
         <!-- Modern Dark Glassmorphic ContextMenu Style -->
+        <!-- Menus da dock: superfície de janela, raio 10, folga 4. Abre com fade + deslize curto (140 ms). -->
         <Style x:Key="DarkContextMenuStyle" TargetType="ContextMenu">
             <Setter Property="Background" Value="{DynamicResource WindowCardBrush}" />
             <Setter Property="BorderBrush" Value="{DynamicResource WindowBorderBrush}" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
             <Setter Property="Padding" Value="4" />
+            <Setter Property="MinWidth" Value="210" />
             <Setter Property="FontFamily" Value="Segoe UI Variable Text, Segoe UI, sans-serif" />
             <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="HasDropShadow" Value="False" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ContextMenu">
-                        <Border Background="{TemplateBinding Background}"
+                        <Border x:Name="MenuRoot"
+                                Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="8"
-                                Padding="{TemplateBinding Padding}">
+                                CornerRadius="10"
+                                Padding="{TemplateBinding Padding}"
+                                RenderTransformOrigin="0.5,1">
+                            <Border.RenderTransform>
+                                <TranslateTransform x:Name="MenuShift" Y="0" />
+                            </Border.RenderTransform>
                             <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle" />
                         </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsOpen" Value="True">
+                                <Trigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="MenuRoot" Storyboard.TargetProperty="Opacity"
+                                                             From="0" To="1" Duration="{StaticResource MotionFast}" EasingFunction="{StaticResource EaseOutCubic}" />
+                                            <DoubleAnimation Storyboard.TargetName="MenuShift" Storyboard.TargetProperty="Y"
+                                                             From="6" To="0" Duration="{StaticResource MotionFast}" EasingFunction="{StaticResource EaseOutCubic}" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.EnterActions>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
         </Style>
 
-        <!-- Dark MenuItem Style -->
+        <!-- Item de menu: ícone Lucide monocromático (coluna de 20), texto, e à direita o atalho, a marca de ligado (IsChecked)
+             ou a seta de submenu. Altura 30, raio 6. O submenu usa a mesma superfície do menu. -->
         <Style x:Key="DarkMenuItemStyle" TargetType="MenuItem">
             <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
             <Setter Property="Background" Value="Transparent" />
-            <Setter Property="Padding" Value="8,5" />
+            <Setter Property="Padding" Value="8,0" />
+            <Setter Property="MinHeight" Value="30" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="MenuItem">
-                        <Border x:Name="MenuItemBorder"
-                                Background="{TemplateBinding Background}"
-                                CornerRadius="5"
-                                Padding="{TemplateBinding Padding}">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="20" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <ContentPresenter Grid.Column="0" ContentSource="Icon" VerticalAlignment="Center" HorizontalAlignment="Center" />
-                                <ContentPresenter Grid.Column="1" ContentSource="Header" VerticalAlignment="Center" Margin="6,0,8,0" />
-                            </Grid>
-                        </Border>
+                        <Grid>
+                            <Border x:Name="MenuItemBorder"
+                                    Background="{TemplateBinding Background}"
+                                    CornerRadius="6"
+                                    MinHeight="{TemplateBinding MinHeight}"
+                                    Padding="{TemplateBinding Padding}">
+                                <Grid VerticalAlignment="Center">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="20" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <ContentPresenter Grid.Column="0" ContentSource="Icon" VerticalAlignment="Center" HorizontalAlignment="Center"
+                                                      TextElement.Foreground="{DynamicResource TextSecondaryBrush}" />
+                                    <ContentPresenter Grid.Column="1" ContentSource="Header" RecognizesAccessKey="True" VerticalAlignment="Center" Margin="8,0,16,0" />
+                                    <TextBlock x:Name="GestureText" Grid.Column="2" Text="{TemplateBinding InputGestureText}" VerticalAlignment="Center"
+                                               FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" />
+                                    <controls:Icon x:Name="CheckMark" Grid.Column="2" Kind="check" Size="13" VerticalAlignment="Center"
+                                                   Foreground="{DynamicResource TextPrimaryBrush}" Visibility="Collapsed" />
+                                    <controls:Icon x:Name="SubmenuArrow" Grid.Column="2" Kind="chevron-right" Size="12" VerticalAlignment="Center"
+                                                   Foreground="{DynamicResource TextMutedBrush}" Visibility="Collapsed" />
+                                </Grid>
+                            </Border>
+                            <Popup x:Name="PART_Popup" Placement="Right" HorizontalOffset="6" VerticalOffset="-5"
+                                   IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}"
+                                   AllowsTransparency="True" Focusable="False" PopupAnimation="Fade">
+                                <Border Background="{DynamicResource WindowCardBrush}" BorderBrush="{DynamicResource WindowBorderBrush}"
+                                        BorderThickness="1" CornerRadius="10" Padding="4" MinWidth="170">
+                                    <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle" />
+                                </Border>
+                            </Popup>
+                        </Grid>
                         <ControlTemplate.Triggers>
+                            <Trigger Property="Role" Value="SubmenuHeader">
+                                <Setter TargetName="SubmenuArrow" Property="Visibility" Value="Visible" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="CheckMark" Property="Visibility" Value="Visible" />
+                            </Trigger>
                             <Trigger Property="IsHighlighted" Value="True">
                                 <Setter TargetName="MenuItemBorder" Property="Background" Value="{DynamicResource PillHoverBrush}" />
                             </Trigger>
+                            <Trigger Property="IsSubmenuOpen" Value="True">
+                                <Setter TargetName="MenuItemBorder" Property="Background" Value="{DynamicResource PillHoverBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.45" />
+                            </Trigger>
                         </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="DarkMenuSeparatorStyle" TargetType="Separator">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Separator">
+                        <Border Height="1" Margin="8,4" Background="{DynamicResource StrokeBrush}" />
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
@@ -463,9 +528,9 @@
             </Setter>
         </Style>
 
-        <!-- Unified 1x1 Dock App Slot Style (40x40) with real icon, smooth 120ms hover scale, and pulse focus indicator -->
+        <!-- Slot quadrado (38x38): a moldura do app em foco tem a mesma folga nos quatro lados do ícone. -->
         <Style x:Key="UnifiedDockAppSlotStyle" TargetType="Button">
-            <Setter Property="Width" Value="40" />
+            <Setter Property="Width" Value="38" />
             <Setter Property="Height" Value="38" />
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
@@ -474,7 +539,7 @@
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="FocusVisualStyle" Value="{x:Null}" />
             <Setter Property="ClipToBounds" Value="False" />
-            <Setter Property="Margin" Value="3,2" />
+            <Setter Property="Margin" Value="4,2" />
             <Setter Property="Padding" Value="2" />
             <Setter Property="Template">
                 <Setter.Value>
@@ -707,29 +772,29 @@
                                   Command="{Binding LaunchNewInstanceCommand}"
                                   Style="{StaticResource DarkMenuItemStyle}">
                             <MenuItem.Icon>
-                                <controls:Icon Kind="plus" Size="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <controls:Icon Kind="plus" Size="14" Foreground="{DynamicResource TextSecondaryBrush}" />
                             </MenuItem.Icon>
                         </MenuItem>
                         <MenuItem Header="{Binding PinMenuText}"
                                   Command="{Binding TogglePinCommand}"
                                   Style="{StaticResource DarkMenuItemStyle}">
                             <MenuItem.Icon>
-                                <controls:Icon Kind="pin" Size="13" Foreground="{DynamicResource AccentColorBrush}" />
+                                <controls:Icon Kind="pin" Size="14" Foreground="{DynamicResource TextSecondaryBrush}" />
                             </MenuItem.Icon>
                         </MenuItem>
-                        <Separator Background="{DynamicResource StrokeBrush}" Margin="2,3" />
+                        <Separator Style="{StaticResource DarkMenuSeparatorStyle}" />
                         <MenuItem Header="Mover para a Esquerda"
                                   Command="{Binding MoveLeftCommand}"
                                   Style="{StaticResource DarkMenuItemStyle}">
                             <MenuItem.Icon>
-                                <controls:Icon Kind="chevron-left" Size="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <controls:Icon Kind="chevron-left" Size="14" Foreground="{DynamicResource TextSecondaryBrush}" />
                             </MenuItem.Icon>
                         </MenuItem>
                         <MenuItem Header="Mover para a Direita"
                                   Command="{Binding MoveRightCommand}"
                                   Style="{StaticResource DarkMenuItemStyle}">
                             <MenuItem.Icon>
-                                <controls:Icon Kind="chevron-right" Size="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <controls:Icon Kind="chevron-right" Size="14" Foreground="{DynamicResource TextSecondaryBrush}" />
                             </MenuItem.Icon>
                         </MenuItem>
                         <Separator Background="{DynamicResource StrokeBrush}" Margin="2,3" Visibility="{Binding HasOpenWindow, Converter={StaticResource BoolToVis}}" />
@@ -738,7 +803,7 @@
                                   Visibility="{Binding HasMultipleWindows, Converter={StaticResource BoolToVis}}"
                                   Style="{StaticResource DarkMenuItemStyle}">
                             <MenuItem.Icon>
-                                <controls:Icon Kind="minimize-2" Size="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <controls:Icon Kind="minimize-2" Size="14" Foreground="{DynamicResource TextSecondaryBrush}" />
                             </MenuItem.Icon>
                         </MenuItem>
                         <MenuItem Header="Fechar todas as janelas"
@@ -746,7 +811,7 @@
                                   Visibility="{Binding HasMultipleWindows, Converter={StaticResource BoolToVis}}"
                                   Style="{StaticResource DarkMenuItemStyle}">
                             <MenuItem.Icon>
-                                <controls:Icon Kind="x" Size="12" Foreground="{DynamicResource AccentRedBrush}" />
+                                <controls:Icon Kind="x" Size="14" Foreground="{DynamicResource TextSecondaryBrush}" />
                             </MenuItem.Icon>
                         </MenuItem>
                         <MenuItem Header="Fechar janela"
@@ -754,7 +819,7 @@
                                   Visibility="{Binding HasSingleWindow, Converter={StaticResource BoolToVis}}"
                                   Style="{StaticResource DarkMenuItemStyle}">
                             <MenuItem.Icon>
-                                <controls:Icon Kind="x" Size="12" Foreground="{DynamicResource AccentRedBrush}" />
+                                <controls:Icon Kind="x" Size="14" Foreground="{DynamicResource TextSecondaryBrush}" />
                             </MenuItem.Icon>
                         </MenuItem>
                     </ContextMenu>
@@ -862,14 +927,14 @@
                                   Command="{Binding MoveLeftCommand}"
                                   Style="{StaticResource DarkMenuItemStyle}">
                             <MenuItem.Icon>
-                                <controls:Icon Kind="chevron-left" Size="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <controls:Icon Kind="chevron-left" Size="14" Foreground="{DynamicResource TextSecondaryBrush}" />
                             </MenuItem.Icon>
                         </MenuItem>
                         <MenuItem Header="Mover para a Direita"
                                   Command="{Binding MoveRightCommand}"
                                   Style="{StaticResource DarkMenuItemStyle}">
                             <MenuItem.Icon>
-                                <controls:Icon Kind="chevron-right" Size="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <controls:Icon Kind="chevron-right" Size="14" Foreground="{DynamicResource TextSecondaryBrush}" />
                             </MenuItem.Icon>
                         </MenuItem>
                         <Separator Background="{DynamicResource BarBorderBrush}" Margin="2,3" />
@@ -877,7 +942,7 @@
                                   Command="{Binding DataContext.OpenCustomizationCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                   Style="{StaticResource DarkMenuItemStyle}">
                             <MenuItem.Icon>
-                                <controls:Icon Kind="settings" Size="13" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <controls:Icon Kind="settings" Size="14" Foreground="{DynamicResource TextSecondaryBrush}" />
                             </MenuItem.Icon>
                         </MenuItem>
                     </ContextMenu>
@@ -1465,23 +1530,12 @@
                                     <Border CornerRadius="9.5">
                                         <Border.Background>
                                             <ImageBrush ImageSource="{Binding DataContext.LastPlayedGameHeader, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                       Stretch="UniformToFill" Opacity="0.32"
+                                                       Stretch="UniformToFill" Opacity="0.2"
                                                        RenderOptions.BitmapScalingMode="HighQuality" />
                                         </Border.Background>
                                     </Border>
                                     <Border CornerRadius="9.5" Background="{DynamicResource ScrimBrush}" />
-                                    <Grid Margin="6,0" VerticalAlignment="Center">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-                                        <Border Grid.Column="0" CornerRadius="4" Width="24" Height="24" Margin="0,0,5,0">
-                                            <Border.Background>
-                                                <ImageBrush ImageSource="{Binding DataContext.LastPlayedGameIcon, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                           Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality" />
-                                            </Border.Background>
-                                        </Border>
-                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <StackPanel Margin="10,0" VerticalAlignment="Center">
                                             <TextBlock Text="{Binding DataContext.LastPlayedGameTitle, RelativeSource={RelativeSource AncestorType=Window}}"
                                                        FontFamily="{DynamicResource CompactFontFamily}"
                                                        FontSize="8.0" FontWeight="SemiBold"
@@ -1493,7 +1547,6 @@
                                                        Foreground="{DynamicResource AccentCyanBrush}"
                                                        TextTrimming="CharacterEllipsis" />
                                         </StackPanel>
-                                    </Grid>
                                 </Grid>
                             </Button>
                         </Grid>
@@ -1508,23 +1561,12 @@
                                     <Border CornerRadius="9.5">
                                         <Border.Background>
                                             <ImageBrush ImageSource="{Binding DataContext.LastPlayedGameHeader, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                       Stretch="UniformToFill" Opacity="0.35"
+                                                       Stretch="UniformToFill" Opacity="0.2"
                                                        RenderOptions.BitmapScalingMode="HighQuality" />
                                         </Border.Background>
                                     </Border>
                                     <Border CornerRadius="9.5" Background="{DynamicResource ScrimBrush}" />
-                                    <Grid Margin="6,0" VerticalAlignment="Center">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-                                        <Border Grid.Column="0" CornerRadius="5" Width="26" Height="26" Margin="0,0,6,0">
-                                            <Border.Background>
-                                                <ImageBrush ImageSource="{Binding DataContext.LastPlayedGameIcon, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                           Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality" />
-                                            </Border.Background>
-                                        </Border>
-                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <StackPanel Margin="10,0" VerticalAlignment="Center">
                                             <TextBlock Text="{Binding DataContext.LastPlayedGameTitle, RelativeSource={RelativeSource AncestorType=Window}}"
                                                        FontFamily="{DynamicResource CompactFontFamily}"
                                                        FontSize="8.5" FontWeight="SemiBold"
@@ -1536,7 +1578,6 @@
                                                        Foreground="{DynamicResource AccentCyanBrush}"
                                                        TextTrimming="CharacterEllipsis" />
                                         </StackPanel>
-                                    </Grid>
                                 </Grid>
                             </Button>
                         </Grid>
@@ -2950,53 +2991,49 @@
             BorderThickness="{DynamicResource EffectiveBarBorderThickness}"
             ClipToBounds="False">
         <Border.ContextMenu>
+            <!-- Abre para cima: o que se usa mais fica embaixo, junto do cursor (Configurações); Sair fica no topo, longe,
+                 e pede confirmação. Estados ligados aparecem com a marca à direita, em vez de "Alternar ...". -->
             <ContextMenu Style="{StaticResource DarkContextMenuStyle}">
-                <!-- Sair fica no topo: o menu abre para cima, então este é o item mais longe do cursor. Pede confirmação. -->
-                <MenuItem Header="Sair do WinDock…"
-                          Command="{Binding ExitAppCommand}"
-                          Style="{StaticResource DarkMenuItemStyle}"
-                          Foreground="{DynamicResource DangerBrush}">
+                <MenuItem Header="Sair do WinDock…" Command="{Binding ExitAppCommand}" Style="{StaticResource DarkMenuItemStyle}">
                     <MenuItem.Icon>
-                        <controls:Icon Kind="power" Size="12" Foreground="{DynamicResource DangerBrush}" />
+                        <controls:Icon Kind="power" Size="14" Foreground="{DynamicResource TextSecondaryBrush}" />
                     </MenuItem.Icon>
                 </MenuItem>
-                <Separator Background="{DynamicResource StrokeBrush}" Margin="2,3" />
-                <MenuItem Header="Tamanho da Dock" Style="{StaticResource DarkMenuItemStyle}">
+                <Separator Style="{StaticResource DarkMenuSeparatorStyle}" />
+                <MenuItem Header="Recarregar a dock" Command="{Binding RefreshAllCommand}" Style="{StaticResource DarkMenuItemStyle}">
                     <MenuItem.Icon>
-                        <controls:Icon Kind="scaling" Size="13" Foreground="{DynamicResource AccentColorBrush}" />
-                    </MenuItem.Icon>
-                    <MenuItem Header="Compacto (38px)" Command="{Binding SetBarHeightCommand}" CommandParameter="38" Style="{StaticResource DarkMenuItemStyle}" />
-                    <MenuItem Header="Padrão (48px)" Command="{Binding SetBarHeightCommand}" CommandParameter="48" Style="{StaticResource DarkMenuItemStyle}" />
-                    <MenuItem Header="Médio (58px)" Command="{Binding SetBarHeightCommand}" CommandParameter="58" Style="{StaticResource DarkMenuItemStyle}" />
-                    <MenuItem Header="Grande (68px)" Command="{Binding SetBarHeightCommand}" CommandParameter="68" Style="{StaticResource DarkMenuItemStyle}" />
-                </MenuItem>
-                <MenuItem Header="Personalizar WinDock / Configurações"
-                          Command="{Binding OpenCustomizationCommand}"
-                          Style="{StaticResource DarkMenuItemStyle}"
-                          FontWeight="SemiBold">
-                    <MenuItem.Icon>
-                        <controls:Icon Kind="settings" Size="13" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <controls:Icon Kind="rotate-cw" Size="14" Foreground="{DynamicResource TextSecondaryBrush}" />
                     </MenuItem.Icon>
                 </MenuItem>
-                <MenuItem Header="Alternar Widgets no Desktop"
-                          Command="{Binding ToggleWidgetsCommand}"
-                          Style="{StaticResource DarkMenuItemStyle}">
+                <MenuItem Header="Barra do Windows" Command="{Binding ToggleNativeTaskbarCommand}" Style="{StaticResource DarkMenuItemStyle}"
+                          IsChecked="{Binding IsNativeTaskbarHidden, Mode=OneWay, Converter={StaticResource InverseBoolConverter}}">
                     <MenuItem.Icon>
-                        <controls:Icon Kind="layout-grid" Size="13" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <controls:Icon Kind="panel-bottom" Size="14" Foreground="{DynamicResource TextSecondaryBrush}" />
                     </MenuItem.Icon>
                 </MenuItem>
-                <MenuItem Header="{Binding NativeTaskbarStatusText, FallbackValue='Ocultar/Exibir Barra do Windows'}"
-                          Command="{Binding ToggleNativeTaskbarCommand}"
-                          Style="{StaticResource DarkMenuItemStyle}">
+                <MenuItem Header="Widgets na área de trabalho" Command="{Binding ToggleWidgetsCommand}" Style="{StaticResource DarkMenuItemStyle}"
+                          IsChecked="{Binding AreWidgetsVisible, Mode=OneWay}">
                     <MenuItem.Icon>
-                        <controls:Icon Kind="panel-bottom" Size="13" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <controls:Icon Kind="layout-grid" Size="14" Foreground="{DynamicResource TextSecondaryBrush}" />
                     </MenuItem.Icon>
                 </MenuItem>
-                <MenuItem Header="Sincronizar / Atualizar"
-                          Command="{Binding RefreshAllCommand}"
-                          Style="{StaticResource DarkMenuItemStyle}">
+                <MenuItem Header="Tamanho da dock" Style="{StaticResource DarkMenuItemStyle}">
                     <MenuItem.Icon>
-                        <controls:Icon Kind="rotate-cw" Size="13" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <controls:Icon Kind="scaling" Size="14" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    </MenuItem.Icon>
+                    <MenuItem Header="Compacto" InputGestureText="38 px" Command="{Binding SetBarHeightCommand}" CommandParameter="38" Style="{StaticResource DarkMenuItemStyle}"
+                              IsChecked="{Binding BarHeightDip, Mode=OneWay, Converter={StaticResource EqualsParameter}, ConverterParameter=38}" />
+                    <MenuItem Header="Padrão" InputGestureText="48 px" Command="{Binding SetBarHeightCommand}" CommandParameter="48" Style="{StaticResource DarkMenuItemStyle}"
+                              IsChecked="{Binding BarHeightDip, Mode=OneWay, Converter={StaticResource EqualsParameter}, ConverterParameter=48}" />
+                    <MenuItem Header="Médio" InputGestureText="58 px" Command="{Binding SetBarHeightCommand}" CommandParameter="58" Style="{StaticResource DarkMenuItemStyle}"
+                              IsChecked="{Binding BarHeightDip, Mode=OneWay, Converter={StaticResource EqualsParameter}, ConverterParameter=58}" />
+                    <MenuItem Header="Grande" InputGestureText="68 px" Command="{Binding SetBarHeightCommand}" CommandParameter="68" Style="{StaticResource DarkMenuItemStyle}"
+                              IsChecked="{Binding BarHeightDip, Mode=OneWay, Converter={StaticResource EqualsParameter}, ConverterParameter=68}" />
+                </MenuItem>
+                <Separator Style="{StaticResource DarkMenuSeparatorStyle}" />
+                <MenuItem Header="Configurações" Command="{Binding OpenCustomizationCommand}" Style="{StaticResource DarkMenuItemStyle}">
+                    <MenuItem.Icon>
+                        <controls:Icon Kind="settings" Size="14" Foreground="{DynamicResource TextSecondaryBrush}" />
                     </MenuItem.Icon>
                 </MenuItem>
             </ContextMenu>
@@ -3035,11 +3072,11 @@
                         ClipToBounds="False">
                     <Button.ContextMenu>
                         <ContextMenu Style="{StaticResource DarkContextMenuStyle}">
-                            <MenuItem Header="Menu Win + X"
+                            <MenuItem Header="Menu avançado do Windows" InputGestureText="Win+X"
                                       Command="{Binding OpenWinXMenuCommand}"
                                       Style="{StaticResource DarkMenuItemStyle}">
                                 <MenuItem.Icon>
-                                    <controls:Icon Kind="settings" Size="13" Foreground="{DynamicResource AccentCyanBrush}" />
+                                    <controls:Icon Kind="square-terminal" Size="14" Foreground="{DynamicResource TextSecondaryBrush}" />
                                 </MenuItem.Icon>
                             </MenuItem>
                         </ContextMenu>
@@ -3193,7 +3230,7 @@
                             <Setter Property="Background" Value="Transparent" />
                             <Setter Property="BorderBrush" Value="Transparent" />
                             <Setter Property="BorderThickness" Value="0" />
-                            <Setter Property="Padding" Value="6,2" />
+                            <Setter Property="Padding" Value="9,3" />
                             <Setter Property="Template">
                                 <Setter.Value>
                                     <ControlTemplate TargetType="Button">
@@ -3229,7 +3266,8 @@
                         </Style>
                     </Button.Style>
 
-                    <!-- Ícones (Win + A) e, embaixo, a hora (Win + N). Altura total 14 + 12 cabe no botão de 34. -->
+                    <!-- Ícones (Win + A) e, embaixo, a hora (Win + N): 14 + 2 de respiro + 12 = 28, dentro do botão de 34 com 3 de folga em cima e embaixo.
+                         A folga lateral (9) é maior que o raio do canto (8), então os ícones ficam dentro da curva. -->
                     <StackPanel Orientation="Vertical" VerticalAlignment="Center">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center" IsHitTestVisible="False">
                         <!-- 1. Bateria (Status de Carga / AC) - Oculto em computadores desktop sem bateria -->
@@ -3254,7 +3292,7 @@
                         </Grid>
                     </StackPanel>
                     <!-- Hora sempre visível (opção "Hora na barra"); clique abre calendário e notificações -->
-                    <Border Background="Transparent" Cursor="Hand" HorizontalAlignment="Stretch" Margin="0,1,0,0"
+                    <Border Background="Transparent" Cursor="Hand" HorizontalAlignment="Stretch" Margin="0,2,0,0"
                             ToolTip="{Binding CurrentDateText, StringFormat='{}{0} · calendário e notificações (Win + N)'}"
                             PreviewMouseLeftButtonDown="TrayClock_PreviewMouseLeftButtonDown"
                             Visibility="{Binding ShowTrayClock, Converter={StaticResource BoolToVis}}">

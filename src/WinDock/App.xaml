@@ -13,6 +13,7 @@
         <BooleanToVisibilityConverter x:Key="BoolToVis" />
         <converters:InverseBoolConverter x:Key="InverseBoolConverter" />
         <converters:PercentageToDashArrayConverter x:Key="PercentageToDashArrayConverter" />
+        <converters:EqualsParameterConverter x:Key="EqualsParameter" />
 
         <!-- Font family cascades used by each window (font sizes and UI fonts: Themes/Tokens.xaml). -->
         <FontFamily x:Key="ConfigAppFont">Segoe UI Variable Display, Segoe UI Variable Text, Segoe UI Variable, Plus Jakarta Sans, Poppins, Nunito, Segoe UI, sans-serif</FontFamily>
