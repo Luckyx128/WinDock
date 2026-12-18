@@ -108,9 +108,12 @@ public static class WallpaperAccent
 
     /// <summary>
     /// The "Monitor{n}" keys keep entries of monitors that are gone, and their numbers do not follow the Windows screen
-    /// order, so the index alone can name a wallpaper nobody sees. The wallpaper on screen is told apart by the kind of
-    /// window Wallpaper Engine draws behind the desktop icons (a browser window for web wallpapers): prefer the entry of
-    /// that kind, by index first.
+    /// order, so the index alone can name a wallpaper nobody sees. The entry on screen is found, in order, by:
+    /// 1. the entry whose file just changed (the user picked a new wallpaper; stale entries never change), remembered in
+    ///    %APPDATA%\WinDock\wallpaper-engine-monitor.txt for the next start;
+    /// 2. the kind of window Wallpaper Engine draws behind the desktop icons (browser window = web wallpaper), when only
+    ///    one entry has that kind (also remembered);
+    /// 3. the remembered entry; 4. "Monitor{index}"; 5. the first entry.
     /// </summary>
     private static System.Text.Json.JsonElement PickSelectedWallpaper(System.Text.Json.JsonElement selected, int monitorIndex)
     {
@@ -118,16 +121,66 @@ public static class WallpaperAccent
         foreach (var e in selected.EnumerateObject())
             if (e.Value.ValueKind == System.Text.Json.JsonValueKind.Object && e.Value.TryGetProperty("file", out _)) entries.Add((e.Name, e.Value));
         if (entries.Count == 0) return default;
+        if (entries.Count == 1) return entries[0].Value;
 
-        string preferredKey = "Monitor" + monitorIndex;
-        var candidates = entries;
-        if (entries.Count > 1 && IsWebWallpaperOnScreen() is bool web)
+        var files = new System.Collections.Generic.Dictionary<string, string>();
+        foreach (var e in entries) files[e.Key] = e.Value.GetProperty("file").GetString() ?? string.Empty;
+
+        string? changed = null;
+        if (_lastSelectedFiles != null)
+        {
+            foreach (var kv in files)
+                if (!_lastSelectedFiles.TryGetValue(kv.Key, out var before) || before != kv.Value) { changed = changed == null ? kv.Key : "\0many"; }
+        }
+        _lastSelectedFiles = files;
+        if (changed != null && changed != "\0many") { Remember(changed); return Entry(changed); }
+
+        if (IsWebWallpaperOnScreen() is bool web)
         {
             var sameKind = entries.FindAll(e => IsWebWallpaperFile(e.Value) == web);
-            if (sameKind.Count > 0) candidates = sameKind;
+            if (sameKind.Count == 1) { Remember(sameKind[0].Key); return sameKind[0].Value; }
         }
-        int i = candidates.FindIndex(e => e.Key == preferredKey);
-        return candidates[i >= 0 ? i : 0].Value;
+
+        string? learned = LearnedKey;
+        if (learned != null && files.ContainsKey(learned)) return Entry(learned);
+        string preferredKey = "Monitor" + monitorIndex;
+        return files.ContainsKey(preferredKey) ? Entry(preferredKey) : entries[0].Value;
+
+        System.Text.Json.JsonElement Entry(string key) => entries.Find(e => e.Key == key).Value;
+    }
+
+    private static System.Collections.Generic.Dictionary<string, string>? _lastSelectedFiles;
+    private static string? _learnedKey;
+    private static bool _learnedLoaded;
+
+    private static string LearnedKeyPath => Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "WinDock", "wallpaper-engine-monitor.txt");
+
+    /// <summary>The "Monitor{n}" key last seen as the one on screen (survives restarts).</summary>
+    private static string? LearnedKey
+    {
+        get
+        {
+            if (!_learnedLoaded)
+            {
+                _learnedLoaded = true;
+                try { if (File.Exists(LearnedKeyPath)) _learnedKey = File.ReadAllText(LearnedKeyPath).Trim(); } catch { }
+            }
+            return string.IsNullOrEmpty(_learnedKey) ? null : _learnedKey;
+        }
+    }
+
+    private static void Remember(string key)
+    {
+        if (LearnedKey == key) return;
+        _learnedKey = key;
+        if (App.IsSnapshotMode) return; // off-screen rendering never writes the user's files
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(LearnedKeyPath)!);
+            File.WriteAllText(LearnedKeyPath, key);
+        }
+        catch { }
     }
 
     private static bool IsWebWallpaperFile(System.Text.Json.JsonElement entry)
