@@ -88,10 +88,7 @@ public static class WallpaperAccent
                     !wc.TryGetProperty("selectedwallpapers", out var selected) ||
                     selected.ValueKind != System.Text.Json.JsonValueKind.Object) continue;
 
-                if (!selected.TryGetProperty("Monitor" + monitorIndex, out var mon))
-                {
-                    foreach (var any in selected.EnumerateObject()) { mon = any.Value; break; }
-                }
+                var mon = PickSelectedWallpaper(selected, monitorIndex);
                 if (mon.ValueKind != System.Text.Json.JsonValueKind.Object || !mon.TryGetProperty("file", out var file)) continue;
                 string? dir = Path.GetDirectoryName(file.GetString()?.Replace('/', '\\'));
                 if (dir == null) continue;
@@ -107,6 +104,75 @@ public static class WallpaperAccent
         }
         catch { }
         return null;
+    }
+
+    /// <summary>
+    /// The "Monitor{n}" keys keep entries of monitors that are gone, and their numbers do not follow the Windows screen
+    /// order, so the index alone can name a wallpaper nobody sees. The wallpaper on screen is told apart by the kind of
+    /// window Wallpaper Engine draws behind the desktop icons (a browser window for web wallpapers): prefer the entry of
+    /// that kind, by index first.
+    /// </summary>
+    private static System.Text.Json.JsonElement PickSelectedWallpaper(System.Text.Json.JsonElement selected, int monitorIndex)
+    {
+        var entries = new System.Collections.Generic.List<(string Key, System.Text.Json.JsonElement Value)>();
+        foreach (var e in selected.EnumerateObject())
+            if (e.Value.ValueKind == System.Text.Json.JsonValueKind.Object && e.Value.TryGetProperty("file", out _)) entries.Add((e.Name, e.Value));
+        if (entries.Count == 0) return default;
+
+        string preferredKey = "Monitor" + monitorIndex;
+        var candidates = entries;
+        if (entries.Count > 1 && IsWebWallpaperOnScreen() is bool web)
+        {
+            var sameKind = entries.FindAll(e => IsWebWallpaperFile(e.Value) == web);
+            if (sameKind.Count > 0) candidates = sameKind;
+        }
+        int i = candidates.FindIndex(e => e.Key == preferredKey);
+        return candidates[i >= 0 ? i : 0].Value;
+    }
+
+    private static bool IsWebWallpaperFile(System.Text.Json.JsonElement entry)
+    {
+        string f = entry.GetProperty("file").GetString() ?? string.Empty;
+        return f.EndsWith(".html", StringComparison.OrdinalIgnoreCase) || f.EndsWith(".htm", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private delegate bool EnumWindowsProc(IntPtr hwnd, IntPtr lParam);
+    [DllImport("user32.dll")] private static extern bool EnumWindows(EnumWindowsProc proc, IntPtr lParam);
+    [DllImport("user32.dll")] private static extern bool EnumChildWindows(IntPtr parent, EnumWindowsProc proc, IntPtr lParam);
+    [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr hwnd, out uint pid);
+    [DllImport("user32.dll")] private static extern bool IsWindowVisible(IntPtr hwnd);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int GetClassName(IntPtr hwnd, StringBuilder name, int max);
+
+    /// <summary>
+    /// True when the visible window of wallpaper64/32 parented to the desktop (WorkerW/Progman) is its embedded browser
+    /// (class "WPEDesktopCEFWindow"), false for any other visible desktop window of it, null when none is found.
+    /// </summary>
+    private static bool? IsWebWallpaperOnScreen()
+    {
+        var pids = new System.Collections.Generic.HashSet<uint>();
+        foreach (string name in new[] { "wallpaper64", "wallpaper32" })
+            foreach (var p in System.Diagnostics.Process.GetProcessesByName(name)) { pids.Add((uint)p.Id); p.Dispose(); }
+        if (pids.Count == 0) return null;
+
+        bool? result = null;
+        var sb = new StringBuilder(256);
+        EnumWindows((top, _) =>
+        {
+            sb.Clear(); GetClassName(top, sb, sb.Capacity);
+            string cls = sb.ToString();
+            if (cls != "WorkerW" && cls != "Progman") return true;
+            EnumChildWindows(top, (child, _) =>
+            {
+                GetWindowThreadProcessId(child, out uint pid);
+                if (!pids.Contains(pid) || !IsWindowVisible(child)) return true;
+                sb.Clear(); GetClassName(child, sb, sb.Capacity);
+                bool web = sb.ToString().Contains("CEF", StringComparison.OrdinalIgnoreCase);
+                result = (result ?? false) || web;
+                return true;
+            }, IntPtr.Zero);
+            return true;
+        }, IntPtr.Zero);
+        return result;
     }
 
     public static Color? FromImage(string path)
