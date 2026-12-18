@@ -3230,7 +3230,7 @@
                             <Setter Property="Background" Value="Transparent" />
                             <Setter Property="BorderBrush" Value="Transparent" />
                             <Setter Property="BorderThickness" Value="0" />
-                            <Setter Property="Padding" Value="6,5,6,5" />
+                            <Setter Property="Padding" Value="6,6" />
                             <Setter Property="Template">
                                 <Setter.Value>
                                     <ControlTemplate TargetType="Button">
@@ -3266,9 +3266,9 @@
                         </Style>
                     </Button.Style>
 
-                    <!-- Ícones (Win + A) e, embaixo, a hora (Win + N). Folga visual ~5 px em cima, embaixo e nas laterais (padding 6 + margem 2
-                         dos ícones = 8 nas laterais). Medido no snapshot: 5 em cima, 4 entre ícones e hora, 5 embaixo. -->
-                    <StackPanel Orientation="Vertical" VerticalAlignment="Center">
+                    <!-- Uma linha só: ícones (Win + A) e, à direita, a hora (Win + N). Empilhar a hora embaixo cortava o texto em
+                         docks mais baixas. Folga de 8 nas laterais (padding 6 + margem 2 dos ícones), 8 entre ícones e hora. -->
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center" IsHitTestVisible="False">
                         <!-- 1. Bateria (Status de Carga / AC) - Oculto em computadores desktop sem bateria -->
                         <Grid Margin="2,0" Visibility="{Binding HasBattery, Converter={StaticResource BoolToVis}}">
@@ -3292,13 +3292,12 @@
                         </Grid>
                     </StackPanel>
                     <!-- Hora sempre visível (opção "Hora na barra"); clique abre calendário e notificações -->
-                    <Border Background="Transparent" Cursor="Hand" HorizontalAlignment="Stretch" Margin="0,3,0,0"
+                    <Border Background="Transparent" Cursor="Hand" VerticalAlignment="Center" Margin="6,0,2,0"
                             ToolTip="{Binding CurrentDateText, StringFormat='{}{0} · calendário e notificações (Win + N)'}"
                             PreviewMouseLeftButtonDown="TrayClock_PreviewMouseLeftButtonDown"
                             Visibility="{Binding ShowTrayClock, Converter={StaticResource BoolToVis}}">
-                        <TextBlock Text="{Binding CurrentTimeText}" FontSize="10" FontWeight="SemiBold"
-                                   LineHeight="12" LineStackingStrategy="BlockLineHeight"
-                                   Foreground="{DynamicResource TextPrimaryBrush}" HorizontalAlignment="Center" />
+                        <TextBlock Text="{Binding CurrentTimeText}" FontSize="11" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
                     </Border>
                     </StackPanel>
                 </Button>

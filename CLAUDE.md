@@ -10,7 +10,7 @@ uma mudança visual, rode `--render-snapshots` e confira os pontos abaixo na ima
 - **Moldura simétrica**: um ícone dentro de uma pílula ou moldura tem a mesma folga nos quatro lados. Slots de app da dock
   são quadrados (38×38); não crie slot mais largo que alto.
 - **Folga lateral ≥ raio do canto**: o conteúdo nunca entra na curva. Raio 8 → padding horizontal mínimo 8 (o grupo de
-  rede, volume e hora usa 9,3).
+  rede, volume e hora usa 6 + 2 de margem dos ícones = 8, numa linha só: ícones e hora à direita).
 - **Respiro entre linhas empilhadas**: ícone e texto empilhados têm no mínimo 2 px entre si; folga de cima igual à de baixo.
 
 ## 2. Alinhamento
