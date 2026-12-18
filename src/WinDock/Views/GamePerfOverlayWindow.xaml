@@ -21,7 +21,7 @@
         RenderOptions.ClearTypeHint="Auto"
         FontFamily="{DynamicResource UiFont}">
     <!-- In-game performance panel: a small pill over a fullscreen game, click-through, never activated. -->
-    <Border Background="{DynamicResource SurfaceOverlayBrush}" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1"
+    <Border controls:Motion.Enter="Fade" Background="{DynamicResource SurfaceOverlayBrush}" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1"
             CornerRadius="{StaticResource RadiusPill}" Height="28" Padding="12,0">
         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
             <controls:Icon Kind="gauge" Size="14" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />

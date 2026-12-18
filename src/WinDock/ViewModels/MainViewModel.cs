@@ -87,6 +87,16 @@ public sealed class DockWidgetItem : IDockOrderableItem, INotifyPropertyChanged
     public string DockOrderKey => $"widget:{Id}";
     public bool IsWidget => true;
 
+    /// <summary>Title without the group prefix ("Steam: Jogos Recentes" → "Jogos Recentes"), for lists grouped by app.</summary>
+    public string ShortTitle
+    {
+        get
+        {
+            int sep = Title.IndexOf(": ", StringComparison.Ordinal);
+            return sep > 0 && sep < Title.Length - 2 ? Title[(sep + 2)..] : Title;
+        }
+    }
+
     public bool IsDragging
     {
         get => _isDragging;
@@ -2628,6 +2638,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         bool active = IsGameModeActive;
         if (active == _gameModeApplied) return;
         _gameModeApplied = active;
+        WinDock.Controls.Motion.Suspended = active;
         OnPropertyChanged(nameof(IsGameModeActive));
         if (_telemetryTimer == null) return;
         if (active)

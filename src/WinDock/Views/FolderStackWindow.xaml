@@ -85,7 +85,7 @@
     </Window.Resources>
 
     <!-- Folder stack: recent files of a folder (Downloads or a pinned folder), dragged out or opened. Same look as the shelf. -->
-    <Grid Margin="16">
+    <Grid Margin="16" controls:Motion.Enter="Up">
         <!-- Shadow on its own layer, behind the content (effects rasterize text). -->
         <Border CornerRadius="{StaticResource RadiusXl}" Background="{DynamicResource SurfaceBrush}" IsHitTestVisible="False">
             <Border.Effect>

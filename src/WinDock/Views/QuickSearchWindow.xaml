@@ -21,7 +21,7 @@
         FontFamily="{DynamicResource UiFont}">
 
     <!-- Quick search (global shortcut): apps, recent files and settings pages. Same surface as the shelf and stacks. -->
-    <Grid Margin="16">
+    <Grid Margin="16" controls:Motion.Enter="Down">
         <!-- Shadow on its own layer, behind the content (effects rasterize text). -->
         <Border CornerRadius="{StaticResource RadiusXl}" Background="{DynamicResource SurfaceBrush}" IsHitTestVisible="False">
             <Border.Effect>

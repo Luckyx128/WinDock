@@ -236,6 +236,8 @@
         </Style>
 
         <!-- Sidebar ListBox Item Style -->
+        <!-- Item da barra lateral: ícone e rótulo começam na mesma linha vertical (10 px) que o ícone da busca e o rótulo de seção.
+             Ícone Lucide monocromático: cinza em repouso, claro quando selecionado. Fundo entra com fade. -->
         <Style x:Key="SidebarItemStyle" TargetType="ListBoxItem">
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderThickness" Value="0" />
@@ -246,32 +248,36 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ListBoxItem">
-                        <Border x:Name="ItemBorder"
-                                Background="Transparent"
-                                CornerRadius="{StaticResource RadiusMd}"
-                                Padding="8,7"
-                                BorderBrush="Transparent"
-                                BorderThickness="0">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="3" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-
-                                <!-- Left active indicator bar -->
-                                <Border x:Name="ActiveIndicator"
-                                        Grid.Column="0"
-                                        Background="{DynamicResource AccentColorBrush}"
-                                        CornerRadius="1.5"
-                                        Visibility="Collapsed"
-                                        Margin="-6,2,6,2" />
-
-                                <ContentPresenter Grid.Column="1" />
-                            </Grid>
-                        </Border>
+                        <Grid>
+                            <Border x:Name="ItemBackground" Background="{DynamicResource SurfaceRaisedBrush}"
+                                    CornerRadius="{StaticResource RadiusMd}" Opacity="0" />
+                            <Border x:Name="ItemBorder"
+                                    Background="Transparent"
+                                    CornerRadius="{StaticResource RadiusMd}"
+                                    Padding="10,7"
+                                    TextElement.Foreground="{DynamicResource TextSecondaryBrush}">
+                                <ContentPresenter />
+                            </Border>
+                        </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsSelected" Value="True">
-                                <Setter TargetName="ItemBorder" Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
+                                <Setter TargetName="ItemBorder" Property="TextElement.Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+                                <Trigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="ItemBackground" Storyboard.TargetProperty="Opacity"
+                                                             To="1" Duration="{StaticResource MotionFast}" EasingFunction="{StaticResource EaseOutCubic}" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.EnterActions>
+                                <Trigger.ExitActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="ItemBackground" Storyboard.TargetProperty="Opacity"
+                                                             To="0" Duration="{StaticResource MotionFast}" EasingFunction="{StaticResource EaseInCubic}" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.ExitActions>
                             </Trigger>
                             <MultiTrigger>
                                 <MultiTrigger.Conditions>
@@ -279,7 +285,7 @@
                                     <Condition Property="IsSelected" Value="False" />
                                 </MultiTrigger.Conditions>
                                 <Setter TargetName="ItemBorder" Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
-                                <Setter TargetName="ItemBorder" Property="Opacity" Value="0.7" />
+                                <Setter TargetName="ItemBorder" Property="Opacity" Value="0.85" />
                             </MultiTrigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -335,7 +341,7 @@
 
                                 <!-- 4. SISTEMA & HARDWARE (Lightning bolt) -->
                                 <Grid x:Name="SystemGroupIcon" Visibility="Collapsed">
-                                    <controls:Icon Kind="zap" Size="13" Foreground="{DynamicResource AccentCyanBrush}" />
+                                    <controls:Icon Kind="zap" Size="13" Foreground="{DynamicResource TextSecondaryBrush}" />
                                 </Grid>
                             </Grid>
                         </Border>
@@ -350,7 +356,7 @@
                     <!-- Widget Count Badge -->
                     <Border Grid.Column="1" Background="{DynamicResource SurfaceRaisedBrush}" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1"
                             CornerRadius="{StaticResource RadiusLg}" Padding="8,3" VerticalAlignment="Center">
-                        <TextBlock Text="{Binding ItemCount, StringFormat='{}{0} widgets'}" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentCyanBrush}" />
+                        <TextBlock Text="{Binding ItemCount, StringFormat='{}{0} widgets'}" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
                     </Border>
                 </Grid>
             </Border>
@@ -734,23 +740,12 @@
                                     <Border CornerRadius="6.5">
                                         <Border.Background>
                                             <ImageBrush ImageSource="{Binding DataContext.LastPlayedGameHeader, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                       Stretch="UniformToFill" Opacity="0.32"
+                                                       Stretch="UniformToFill" Opacity="0.2"
                                                        RenderOptions.BitmapScalingMode="HighQuality" />
                                         </Border.Background>
                                     </Border>
                                     <Border CornerRadius="6.5" Background="{DynamicResource ScrimBrush}" />
-                                    <Grid Margin="5,0" VerticalAlignment="Center">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-                                        <Border Grid.Column="0" CornerRadius="4" Width="22" Height="22" Margin="0,0,5,0">
-                                            <Border.Background>
-                                                <ImageBrush ImageSource="{Binding DataContext.LastPlayedGameIcon, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                           Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality" />
-                                            </Border.Background>
-                                        </Border>
-                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <StackPanel Margin="8,0" VerticalAlignment="Center">
                                             <TextBlock Text="{Binding DataContext.LastPlayedGameTitle, RelativeSource={RelativeSource AncestorType=Window}}"
                                                        FontSize="8.0" FontWeight="SemiBold"
                                                        Foreground="{DynamicResource TextPrimaryBrush}"
@@ -760,30 +755,18 @@
                                                        Foreground="{DynamicResource AccentCyanBrush}"
                                                        TextTrimming="CharacterEllipsis" />
                                         </StackPanel>
-                                    </Grid>
                                 </Grid>
                                 <!-- 1x3: Header + Icon + Full Title (Responsive) -->
                                 <Grid Visibility="{Binding IsSize1x3, Converter={StaticResource BoolToVis}}">
                                     <Border CornerRadius="6.5">
                                         <Border.Background>
                                             <ImageBrush ImageSource="{Binding DataContext.LastPlayedGameHeader, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                       Stretch="UniformToFill" Opacity="0.35"
+                                                       Stretch="UniformToFill" Opacity="0.2"
                                                        RenderOptions.BitmapScalingMode="HighQuality" />
                                         </Border.Background>
                                     </Border>
                                     <Border CornerRadius="6.5" Background="{DynamicResource ScrimBrush}" />
-                                    <Grid Margin="5,0" VerticalAlignment="Center">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-                                        <Border Grid.Column="0" CornerRadius="5" Width="24" Height="24" Margin="0,0,6,0">
-                                            <Border.Background>
-                                                <ImageBrush ImageSource="{Binding DataContext.LastPlayedGameIcon, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                           Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality" />
-                                            </Border.Background>
-                                        </Border>
-                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <StackPanel Margin="8,0" VerticalAlignment="Center">
                                             <TextBlock Text="{Binding DataContext.LastPlayedGameTitle, RelativeSource={RelativeSource AncestorType=Window}}"
                                                        FontSize="8.5" FontWeight="SemiBold"
                                                        Foreground="{DynamicResource TextPrimaryBrush}"
@@ -793,7 +776,6 @@
                                                        Foreground="{DynamicResource AccentCyanBrush}"
                                                        TextTrimming="CharacterEllipsis" />
                                         </StackPanel>
-                                    </Grid>
                                 </Grid>
                             </Grid>
 
@@ -1712,113 +1694,133 @@
             </DataTemplate.Triggers>
         </DataTemplate>
 
-        <!-- ================= MINIMALIST 52PX WIDGET ROW TEMPLATE (LIST VIEW) ================= -->
+
+        <!-- Botão de um controle segmentado (tamanho do widget): neutro; o segmento escolhido (Tag = True) fica em relevo. -->
+        <Style x:Key="SegmentButtonStyle" TargetType="Button">
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="FontSize" Value="10.5" />
+            <Setter Property="MinWidth" Value="34" />
+            <Setter Property="Height" Value="22" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Seg" Background="{TemplateBinding Background}" CornerRadius="5" Padding="8,0">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+                            </Trigger>
+                            <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="True">
+                                <Setter TargetName="Seg" Property="Background" Value="{DynamicResource SurfaceBrush}" />
+                                <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+                                <Setter Property="FontWeight" Value="SemiBold" />
+                            </DataTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ================= WIDGET ROW (LIST VIEW) =================
+             Uma linha = nome + descrição curta + liga/desliga. Prévia, tamanho e posição só interessam com o widget ligado:
+             aparecem abaixo, numa faixa que abre e fecha com animação (LayoutTransform ScaleY + fade). Sem ícones coloridos;
+             o nome do grupo (Steam, Discord...) já está no cabeçalho, então o título vem sem o prefixo. -->
         <DataTemplate x:Key="CompactWidgetRowTemplate">
             <Border Background="{DynamicResource SurfaceBrush}"
                     BorderBrush="{DynamicResource StrokeBrush}"
                     BorderThickness="1"
                     CornerRadius="{StaticResource RadiusMd}"
-                    Padding="10,6"
+                    Padding="14,10"
                     Margin="0,0,0,6">
-                <Grid Height="40">
-                    <Grid.ColumnDefinitions>
-                        <!-- Live Mini-Stage (40 / 82 / 124px) -->
-                        <ColumnDefinition Width="134" />
-                        <!-- Title & Glyph -->
-                        <ColumnDefinition Width="*" />
-                        <!-- Size Selector (1x1 | 1x2 | 1x3) -->
-                        <ColumnDefinition Width="Auto" />
-                        <!-- Reorder ◄ / ► -->
-                        <ColumnDefinition Width="Auto" />
-                        <!-- Toggle Switch -->
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-
-                    <!-- 1. LIVE WIDGET MINI-STAGE -->
-                    <ContentControl Grid.Column="0"
-                                    Content="{Binding}"
-                                    ContentTemplate="{StaticResource DockWidgetLiveStageTemplate}"
-                                    HorizontalAlignment="Left"
-                                    VerticalAlignment="Center" />
-
-                    <!-- 2. TITLE & GLYPH -->
-                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0">
-                        <controls:Icon Kind="{Binding IconKind}" Size="16" Foreground="{DynamicResource AccentCyanBrush}" Margin="0,0,8,0" VerticalAlignment="Center" />
-                        <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="{Binding Title}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
-                            <TextBlock Text="{Binding Description}" FontSize="9.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" MaxHeight="26" TextTrimming="CharacterEllipsis" />
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                            <TextBlock Text="{Binding ShortTitle}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                            <TextBlock Text="{Binding Description}" FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}"
+                                       TextTrimming="CharacterEllipsis" ToolTip="{Binding Description}" Margin="0,1,0,0" />
                         </StackPanel>
-                    </StackPanel>
+                        <CheckBox Grid.Column="1"
+                                  Style="{StaticResource ModernToggleSwitchStyle}"
+                                  IsChecked="{Binding IsVisible}"
+                                  VerticalAlignment="Center"
+                                  ToolTip="Mostrar este widget na dock" />
+                    </Grid>
 
-                    <!-- 3. COMPACT SIZE SELECTOR (1x1 | 1x2 | 1x3) -->
-                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0">
-                        <Button Content="1x1" ToolTip="1x1 (40px) - Compacto" Command="{Binding SetSize1x1Command}" Padding="7,3" Margin="0,0,2,0">
-                            <Button.Style>
-                                <Style TargetType="Button" BasedOn="{StaticResource CardActionButtonStyle}">
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding IsSize1x1}" Value="True">
-                                            <Setter Property="BorderBrush" Value="{DynamicResource AccentColorBrush}" />
-                                            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
-                                            <Setter Property="Foreground" Value="{DynamicResource AccentColorBrush}" />
-                                            <Setter Property="FontWeight" Value="SemiBold" />
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </Button.Style>
-                        </Button>
-                        <Button Content="1x2" ToolTip="1x2 (82px) - Médio" Command="{Binding SetSize1x2Command}" Padding="7,3" Margin="0,0,2,0">
-                            <Button.Style>
-                                <Style TargetType="Button" BasedOn="{StaticResource CardActionButtonStyle}">
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding IsSize1x2}" Value="True">
-                                            <Setter Property="BorderBrush" Value="{DynamicResource AccentColorBrush}" />
-                                            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
-                                            <Setter Property="Foreground" Value="{DynamicResource AccentColorBrush}" />
-                                            <Setter Property="FontWeight" Value="SemiBold" />
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </Button.Style>
-                        </Button>
-                        <Button Content="1x3" ToolTip="1x3 (124px) - Expandido" Command="{Binding SetSize1x3Command}" Padding="7,3">
-                            <Button.Style>
-                                <Style TargetType="Button" BasedOn="{StaticResource CardActionButtonStyle}">
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding IsSize1x3}" Value="True">
-                                            <Setter Property="BorderBrush" Value="{DynamicResource AccentColorBrush}" />
-                                            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
-                                            <Setter Property="Foreground" Value="{DynamicResource AccentColorBrush}" />
-                                            <Setter Property="FontWeight" Value="SemiBold" />
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </Button.Style>
-                        </Button>
-                    </StackPanel>
-
-                    <!-- 4. REORDER ◄ / ► -->
-                    <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center" Margin="6,0">
-                        <Button Style="{StaticResource CardActionButtonStyle}" ToolTip="Mover para esquerda na Dock"
-                                Command="{Binding MoveLeftCommand}"
-                                Padding="7,3" Margin="0,0,3,0">
-                            <controls:Icon Kind="chevron-left" Size="11" />
-                        </Button>
-                        <Button Style="{StaticResource CardActionButtonStyle}" ToolTip="Mover para direita na Dock"
-                                Command="{Binding MoveRightCommand}"
-                                Padding="7,3">
-                            <controls:Icon Kind="chevron-right" Size="11" />
-                        </Button>
-                    </StackPanel>
-
-                    <!-- 5. TOGGLE SWITCH -->
-                    <CheckBox Grid.Column="4"
-                              Style="{StaticResource ModernToggleSwitchStyle}"
-                              IsChecked="{Binding IsVisible}"
-                              VerticalAlignment="Center"
-                              Margin="8,0,0,0"
-                              ToolTip="Ativar / Desativar este widget na Dock" />
-                </Grid>
+                    <Border x:Name="OptionsStrip" Opacity="0">
+                        <Border.LayoutTransform>
+                            <ScaleTransform x:Name="OptionsScale" ScaleY="0" />
+                        </Border.LayoutTransform>
+                        <Grid Margin="0,10,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.ColumnSpan="3" Height="1" Background="{DynamicResource StrokeBrush}" VerticalAlignment="Top" Margin="0,-10,0,0" />
+                            <ContentControl Grid.Column="0" Margin="0,10,0,0"
+                                            Content="{Binding}"
+                                            ContentTemplate="{StaticResource DockWidgetLiveStageTemplate}"
+                                            HorizontalAlignment="Left"
+                                            VerticalAlignment="Center" />
+                            <StackPanel Grid.Column="1" Margin="16,10,0,0" VerticalAlignment="Center">
+                                <TextBlock Text="TAMANHO" FontSize="{StaticResource FontSizeCaption}" FontWeight="SemiBold" Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,0,4" />
+                                <Border Background="{DynamicResource SurfaceRaisedBrush}" CornerRadius="7" Padding="2">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Button Style="{StaticResource SegmentButtonStyle}" Content="1x1" Tag="{Binding IsSize1x1}" Command="{Binding SetSize1x1Command}" ToolTip="Compacto (40 px)" />
+                                        <Button Style="{StaticResource SegmentButtonStyle}" Content="1x2" Tag="{Binding IsSize1x2}" Command="{Binding SetSize1x2Command}" ToolTip="Médio (82 px)" />
+                                        <Button Style="{StaticResource SegmentButtonStyle}" Content="1x3" Tag="{Binding IsSize1x3}" Command="{Binding SetSize1x3Command}" ToolTip="Largo (124 px)" />
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Margin="16,10,0,0" VerticalAlignment="Center">
+                                <TextBlock Text="POSIÇÃO" FontSize="{StaticResource FontSizeCaption}" FontWeight="SemiBold" Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,0,4" />
+                                <Border Background="{DynamicResource SurfaceRaisedBrush}" CornerRadius="7" Padding="2">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Button Style="{StaticResource SegmentButtonStyle}" MinWidth="28" Command="{Binding MoveLeftCommand}" ToolTip="Mover para a esquerda na dock">
+                                            <controls:Icon Kind="chevron-left" Size="12" />
+                                        </Button>
+                                        <Button Style="{StaticResource SegmentButtonStyle}" MinWidth="28" Command="{Binding MoveRightCommand}" ToolTip="Mover para a direita na dock">
+                                            <controls:Icon Kind="chevron-right" Size="12" />
+                                        </Button>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </StackPanel>
             </Border>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsVisible}" Value="True">
+                    <DataTrigger.EnterActions>
+                        <BeginStoryboard>
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetName="OptionsScale" Storyboard.TargetProperty="ScaleY" To="1"
+                                                 Duration="{StaticResource MotionMedium}" EasingFunction="{StaticResource EaseOutCubic}" />
+                                <DoubleAnimation Storyboard.TargetName="OptionsStrip" Storyboard.TargetProperty="Opacity" To="1"
+                                                 Duration="{StaticResource MotionMedium}" EasingFunction="{StaticResource EaseOutCubic}" />
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </DataTrigger.EnterActions>
+                    <DataTrigger.ExitActions>
+                        <BeginStoryboard>
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetName="OptionsScale" Storyboard.TargetProperty="ScaleY" To="0"
+                                                 Duration="{StaticResource MotionFast}" EasingFunction="{StaticResource EaseInCubic}" />
+                                <DoubleAnimation Storyboard.TargetName="OptionsStrip" Storyboard.TargetProperty="Opacity" To="0"
+                                                 Duration="{StaticResource MotionFast}" EasingFunction="{StaticResource EaseInCubic}" />
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </DataTrigger.ExitActions>
+                </DataTrigger>
+            </DataTemplate.Triggers>
         </DataTemplate>
 
         <!-- ================= GALLERY DIRECT DOCK WIDGET CARD TEMPLATE (MINIMALIST RESPONSIVE SPRINT 32) ================= -->
@@ -2184,7 +2186,7 @@
         </DataTemplate>
     </Window.Resources>
 
-    <Grid>
+    <Grid controls:Motion.Enter="Up">
         <!-- ================= MAIN LAYOUT ================= -->
         <Grid>
             <Grid.ColumnDefinitions>
@@ -2211,7 +2213,7 @@
                             BorderBrush="{DynamicResource StrokeBrush}"
                             BorderThickness="{StaticResource StrokeThickness}"
                             CornerRadius="{StaticResource RadiusLg}"
-                            Padding="8,5"
+                            Padding="9,6"
                             Margin="0,0,0,16">
                         <Grid>
                             <Grid.ColumnDefinitions>
@@ -2220,7 +2222,7 @@
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
 
-                            <controls:Icon Kind="search" Size="14" Foreground="{DynamicResource TextMutedBrush}" Grid.Column="0" VerticalAlignment="Center" Margin="2,0,6,0" />
+                            <controls:Icon Kind="search" Size="16" Foreground="{DynamicResource TextMutedBrush}" Grid.Column="0" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="0,0,10,0" />
 
                             <TextBox x:Name="SearchBox"
                                      Grid.Column="1"
@@ -2260,7 +2262,7 @@
 
                     <!-- Section label (small uppercase grey, like Maestri's sidebar) -->
                     <TextBlock Grid.Row="1" Text="CONFIGURAÇÕES" FontSize="{StaticResource FontSizeCaption}" FontWeight="SemiBold"
-                               Foreground="{DynamicResource TextMutedBrush}" Margin="8,0,0,8" />
+                               Foreground="{DynamicResource TextMutedBrush}" Margin="10,0,0,8" />
 
                     <!-- CATEGORIES NAVIGATION LIST -->
                     <ListBox x:Name="SidebarList"
@@ -2278,12 +2280,12 @@
                         <ListBoxItem>
                             <Grid>
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="28" />
+                                    <ColumnDefinition Width="26" />
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
-                                <controls:Icon Kind="layout-grid" Size="16" Foreground="{DynamicResource AccentCyanBrush}" Grid.Column="0" VerticalAlignment="Center" />
+                                <controls:Icon Kind="layout-grid" Size="16" Grid.Column="0" VerticalAlignment="Center" HorizontalAlignment="Left" />
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                    <TextBlock Text="Widgets da Barra (Dock)" FontSize="12.5" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                    <TextBlock Text="Widgets da dock" FontSize="12.5" />
                                 </StackPanel>
                             </Grid>
                         </ListBoxItem>
@@ -2292,12 +2294,12 @@
                         <ListBoxItem>
                             <Grid>
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="28" />
+                                    <ColumnDefinition Width="26" />
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
-                                <controls:Icon Kind="monitor" Size="16" Foreground="{DynamicResource AccentGreenBrush}" Grid.Column="0" VerticalAlignment="Center" />
+                                <controls:Icon Kind="monitor" Size="16" Grid.Column="0" VerticalAlignment="Center" HorizontalAlignment="Left" />
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                    <TextBlock Text="Widgets da Área de Trabalho" FontSize="12.5" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                    <TextBlock Text="Widgets da área de trabalho" FontSize="12.5" />
                                 </StackPanel>
                             </Grid>
                         </ListBoxItem>
@@ -2306,12 +2308,12 @@
                         <ListBoxItem>
                             <Grid>
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="28" />
+                                    <ColumnDefinition Width="26" />
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
-                                <controls:Icon Kind="rocket" Size="16" Foreground="{DynamicResource AccentPurpleBrush}" Grid.Column="0" VerticalAlignment="Center" />
+                                <controls:Icon Kind="rocket" Size="16" Grid.Column="0" VerticalAlignment="Center" HorizontalAlignment="Left" />
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                    <TextBlock Text="Apps &amp; Ordem da Dock" FontSize="12.5" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                    <TextBlock Text="Apps e ordem" FontSize="12.5" />
                                 </StackPanel>
                             </Grid>
                         </ListBoxItem>
@@ -2320,12 +2322,12 @@
                         <ListBoxItem>
                             <Grid>
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="28" />
+                                    <ColumnDefinition Width="26" />
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
-                                <controls:Icon Kind="palette" Size="16" Foreground="{DynamicResource AccentAmberBrush}" Grid.Column="0" VerticalAlignment="Center" />
+                                <controls:Icon Kind="palette" Size="16" Grid.Column="0" VerticalAlignment="Center" HorizontalAlignment="Left" />
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                    <TextBlock Text="Temas &amp; Cores" FontSize="12.5" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                    <TextBlock Text="Temas e cores" FontSize="12.5" />
                                 </StackPanel>
                             </Grid>
                         </ListBoxItem>
@@ -2334,12 +2336,12 @@
                         <ListBoxItem>
                             <Grid>
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="28" />
+                                    <ColumnDefinition Width="26" />
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
-                                <controls:Icon Kind="settings" Size="16" Foreground="{DynamicResource AccentGreenBrush}" Grid.Column="0" VerticalAlignment="Center" />
+                                <controls:Icon Kind="settings" Size="16" Grid.Column="0" VerticalAlignment="Center" HorizontalAlignment="Left" />
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                    <TextBlock Text="Comportamento" FontSize="12.5" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                    <TextBlock Text="Comportamento" FontSize="12.5" />
                                 </StackPanel>
                             </Grid>
                         </ListBoxItem>
@@ -2348,12 +2350,12 @@
                         <ListBoxItem Visibility="Collapsed">
                             <Grid>
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="28" />
+                                    <ColumnDefinition Width="26" />
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
-                                <controls:Icon Kind="list" Size="16" Foreground="{DynamicResource TextSecondaryBrush}" Grid.Column="0" VerticalAlignment="Center" />
+                                <controls:Icon Kind="list" Size="16" Grid.Column="0" VerticalAlignment="Center" HorizontalAlignment="Left" />
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                    <TextBlock Text="Ver Tudo" FontSize="12.5" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                    <TextBlock Text="Ver Tudo" FontSize="12.5" />
                                 </StackPanel>
                             </Grid>
                         </ListBoxItem>
@@ -2386,9 +2388,15 @@
             <!-- ================= RIGHT CONTENT AREA ================= -->
             <Grid Grid.Column="2" Margin="18,14,18,16">
 
-                <TabControl SelectedIndex="{Binding SelectedIndex, ElementName=SidebarList}"
+                <!-- Troca de página: fade + deslize curto (SettingsPages_SelectionChanged). -->
+                <TabControl x:Name="SettingsPages"
+                            SelectedIndex="{Binding SelectedIndex, ElementName=SidebarList}"
+                            SelectionChanged="SettingsPages_SelectionChanged"
                             Background="Transparent"
                             BorderThickness="0">
+                    <TabControl.RenderTransform>
+                        <TranslateTransform x:Name="SettingsPagesShift" />
+                    </TabControl.RenderTransform>
                     <TabControl.ItemContainerStyle>
                         <Style TargetType="TabItem">
                             <Setter Property="Visibility" Value="Collapsed" />

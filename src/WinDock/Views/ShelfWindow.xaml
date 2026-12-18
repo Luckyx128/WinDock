@@ -65,7 +65,7 @@
     </Window.Resources>
 
     <!-- Shelf panel (Yoink/Dropover style). Layered window (rounded, floating): grayscale text, per AGENTS.md. -->
-    <Grid Margin="16">
+    <Grid Margin="16" controls:Motion.Enter="Up">
         <!-- Shadow on its own layer, behind the content (effects rasterize text). -->
         <Border CornerRadius="{StaticResource RadiusXl}" Background="{DynamicResource SurfaceBrush}" IsHitTestVisible="False">
             <Border.Effect>

@@ -43,7 +43,7 @@
         </Style>
     </Window.Resources>
 
-    <Grid Background="{DynamicResource SurfaceBrush}">
+    <Grid Background="{DynamicResource SurfaceBrush}" controls:Motion.Enter="Up">
         <Grid.RowDefinitions>
             <!-- Header (Title & Close Button) -->
             <RowDefinition Height="32" />

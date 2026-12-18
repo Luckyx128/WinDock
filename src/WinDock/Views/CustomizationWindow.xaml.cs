@@ -114,6 +114,19 @@ public partial class CustomizationWindow : Window
         }
     }
 
+    /// <summary>Page change in Settings: the new page fades in while sliding up a few pixels (motion tokens).</summary>
+    private void SettingsPages_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!ReferenceEquals(e.OriginalSource, SettingsPages) || !IsLoaded) return;
+        var duration = (Duration)FindResource("MotionMedium");
+        var ease = (System.Windows.Media.Animation.IEasingFunction)FindResource("EaseOutCubic");
+        double distance = (double)FindResource("MotionSlideDistance");
+        SettingsPages.BeginAnimation(OpacityProperty,
+            new System.Windows.Media.Animation.DoubleAnimation(0, 1, duration) { EasingFunction = ease });
+        SettingsPagesShift.BeginAnimation(System.Windows.Media.TranslateTransform.YProperty,
+            new System.Windows.Media.Animation.DoubleAnimation(distance, 0, duration) { EasingFunction = ease });
+    }
+
     private void FilterAllCards(string query)
     {
         if (string.IsNullOrWhiteSpace(query))
