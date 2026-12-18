@@ -10,7 +10,7 @@
     <RootNamespace>WinDock</RootNamespace>
     <AssemblyName>WinDock</AssemblyName>
     <!-- Release version: the updater compares it with the latest GitHub release tag (vX.Y.Z). -->
-    <Version>6.0.4</Version>
+    <Version>6.0.5</Version>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <!-- WFO0003 (WinForms analyzer) suggests ApplicationHighDpiMode, which only applies to a WinForms Main.
          This is a WPF app (WinForms used only for interop), so PerMonitorV2 must come from app.manifest. -->
