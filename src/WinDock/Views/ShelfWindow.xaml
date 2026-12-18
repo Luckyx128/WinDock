@@ -110,6 +110,18 @@
                         CornerRadius="{StaticResource RadiusLg}"
                         MinHeight="112">
                     <Grid>
+                        <!-- Estado vazio: halftone suave na cor de destaque, sumindo nas bordas (mesmo motor do widget Halftone). -->
+                        <controls:HalftoneView IsHitTestVisible="False" Margin="2" CellSize="7" Ripple="True" Speed="0.5"
+                                               BackgroundColor="#00000000" Opacity="0.35"
+                                               Visibility="{Binding Visibility, ElementName=EmptyHint}">
+                            <controls:HalftoneView.OpacityMask>
+                                <RadialGradientBrush RadiusX="0.6" RadiusY="0.75">
+                                    <GradientStop Color="#00000000" Offset="0.25" />
+                                    <GradientStop Color="#FF000000" Offset="0.7" />
+                                    <GradientStop Color="#00000000" Offset="1" />
+                                </RadialGradientBrush>
+                            </controls:HalftoneView.OpacityMask>
+                        </controls:HalftoneView>
                         <StackPanel x:Name="EmptyHint" VerticalAlignment="Center" HorizontalAlignment="Center" IsHitTestVisible="False">
                             <controls:Icon Kind="inbox" Size="22" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Center" />
                             <TextBlock Text="Solte arquivos, textos ou imagens aqui" FontSize="{StaticResource FontSizeSmall}"
